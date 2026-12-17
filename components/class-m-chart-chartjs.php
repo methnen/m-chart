@@ -1011,7 +1011,7 @@ class M_Chart_Chartjs {
 	 * Build chart args for a chart from post meta you supply, without touching the cache or the instance state
 	 *
 	 * The admin preview uses this with unsaved meta, plugins use it to see what a chart would look like with masked or modified meta
-	 * The shared M_Chart_Parse instance is still driven, as with every render
+	 * The shared M_Chart_Parse instance is driven as with every render, and left the way it was found
 	 *
 	 * @param WP_Post|int $post      the chart post or its ID (a stub WP_Post with ID 0 is fine for an unsaved chart)
 	 * @param array       $post_meta validated chart post meta to build from
@@ -1030,6 +1030,9 @@ class M_Chart_Chartjs {
 
 		$saved = [ $this->args, $this->post, $this->post_meta, $this->colors, $this->points ];
 
+		// The shared parser is put back as it was found too, so this can be called in the middle of another render
+		$parser_state = get_object_vars( m_chart()->parse() );
+
 		$this->args      = wp_parse_args( $args, m_chart()->get_chart_default_args );
 		$this->post      = $post;
 		$this->post_meta = $post_meta;
@@ -1038,6 +1041,10 @@ class M_Chart_Chartjs {
 			return $this->get_chart_args( $post->ID, $this->args, true, false );
 		} finally {
 			[ $this->args, $this->post, $this->post_meta, $this->colors, $this->points ] = $saved;
+
+			foreach ( $parser_state as $property => $value ) {
+				m_chart()->parse()->$property = $value;
+			}
 		}
 	}
 

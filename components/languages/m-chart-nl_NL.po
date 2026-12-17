@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: M Chart 1.10.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/m-chart\n"
-"POT-Creation-Date: 2026-11-12T00:22:53+00:00\n"
+"POT-Creation-Date: 2026-12-08T21:27:29+00:00\n"
 "PO-Revision-Date: 2026-11-11 16:25-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,8 +16,7 @@ msgstr ""
 "X-Poedit-Basepath: ../..\n"
 "X-Poedit-WPHeader: m-chart.php\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: "
-"__;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
+"X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPath-1: components/block-src\n"
 "X-Poedit-SearchPath-2: components/admin-ui-src\n"
@@ -27,7 +26,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-2: components/external\n"
 
 #. Plugin Name of the plugin
-#: m-chart.php components/class-m-chart.php:331
+#: m-chart.php components/class-m-chart.php:362
 #: components/block-src/chart/edit.js:292
 msgid "M Chart"
 msgstr "M Chart"
@@ -39,13 +38,8 @@ msgstr "https://github.com/methnen/m-chart"
 
 #. Description of the plugin
 #: m-chart.php
-msgid ""
-"Manage data sets via a spreadsheet interface, display them as charts via the "
-"Chart.js chart library, and embed them via a shortcode or block."
-msgstr ""
-"Beheer datasets via een spreadsheet-interface, geef ze weer als grafieken "
-"met behulp van de Chart.js-grafiekbibliotheek en sluit ze in via een "
-"shortcode of een blok."
+msgid "Manage data sets via a spreadsheet interface, display them as charts via the Chart.js chart library, and embed them via a shortcode or block."
+msgstr "Beheer datasets via een spreadsheet-interface, geef ze weer als grafieken met behulp van de Chart.js-grafiekbibliotheek en sluit ze in via een shortcode of een blok."
 
 #. Author of the plugin
 #: m-chart.php
@@ -126,6 +120,7 @@ msgid "CNY"
 msgstr "Yuan"
 
 #: components/array-default-unit-terms.php:31
+#: components/settings-ui-src/tabs/AiTab.js:117
 msgid "Length"
 msgstr "Lengte"
 
@@ -193,7 +188,8 @@ msgstr "Ponden"
 msgid "Ounces"
 msgstr "Ounces"
 
-#: components/array-default-unit-terms.php:50 components/class-m-chart.php:1514
+#: components/array-default-unit-terms.php:50 components/class-m-chart.php:1588
+#: components/settings-ui-src/utils/buildTabs.js:36
 msgid "Other"
 msgstr "Anders"
 
@@ -243,189 +239,306 @@ msgstr "Eenheden"
 msgid "CPM"
 msgstr "Kosten per mijl"
 
-#: components/class-m-chart-admin.php:109
+#: components/class-m-chart-admin.php:125
 #: components/templates/m-chart-settings.php:3
 msgid "M Chart Settings"
 msgstr "M chart instellingen"
 
-#: components/class-m-chart-admin.php:110
+#: components/class-m-chart-admin.php:126
 msgid "Settings"
 msgstr "Instellingen"
 
-#: components/class-m-chart-admin.php:179
+#: components/class-m-chart-admin.php:195
 msgid "Upgrade"
 msgstr "Upgrade"
 
-#: components/class-m-chart-admin.php:208
+#: components/class-m-chart-admin.php:224
 msgid "Docs"
 msgstr "Documentatie"
 
-#: components/class-m-chart-admin.php:485
+#: components/class-m-chart-admin.php:439
+msgid "General"
+msgstr ""
+
+#: components/class-m-chart-admin.php:443
+msgid "Chart.js"
+msgstr ""
+
+#: components/class-m-chart-admin.php:447
+msgid "AI Descriptions"
+msgstr ""
+
+#: components/class-m-chart-admin.php:711
 msgid "Settings saved"
 msgstr "Instellingen opgeslagen"
 
 #. translators: %d: number of Highcharts charts
-#: components/class-m-chart-admin.php:541
+#: components/class-m-chart-admin.php:767
 #, php-format
-msgid ""
-"The M Chart Highcharts Library is deprecated and will not receive further "
-"updates. You have %d chart built with it."
-msgid_plural ""
-"The M Chart Highcharts Library is deprecated and will not receive further "
-"updates. You have %d charts built with it."
-msgstr[0] ""
-"De M Chart Highcharts-bibliotheek is verouderd en krijgt geen verdere "
-"updates meer. Je hebt %d grafieken die hiermee zijn gemaakt."
-msgstr[1] ""
-"De M Chart Highcharts-bibliotheek is verouderd en krijgt geen verdere "
-"updates meer. Je hebt %d grafieken die hiermee zijn gemaakt."
+msgid "The M Chart Highcharts Library is deprecated and will not receive further updates. You have %d chart built with it."
+msgid_plural "The M Chart Highcharts Library is deprecated and will not receive further updates. You have %d charts built with it."
+msgstr[0] "De M Chart Highcharts-bibliotheek is verouderd en krijgt geen verdere updates meer. Je hebt %d grafieken die hiermee zijn gemaakt."
+msgstr[1] "De M Chart Highcharts-bibliotheek is verouderd en krijgt geen verdere updates meer. Je hebt %d grafieken die hiermee zijn gemaakt."
 
 #. translators: %d: number of Highcharts charts
-#: components/class-m-chart-admin.php:554
+#: components/class-m-chart-admin.php:780
 #, php-format
-msgid ""
-"You have %d chart built with the Highcharts library, which is not active — "
-"that chart currently won't display. The M Chart Highcharts Library is "
-"deprecated and will not receive further updates."
-msgid_plural ""
-"You have %d charts built with the Highcharts library, which is not active — "
-"those charts currently won't display. The M Chart Highcharts Library is "
-"deprecated and will not receive further updates."
-msgstr[0] ""
-"Je hebt %d grafiek gemaakt met de Highcharts-bibliotheek, die niet actief is "
-"— die grafiek wordt momenteel niet weergegeven. De M Chart Highcharts-"
-"bibliotheek is verouderd en krijgt geen verdere updates meer."
-msgstr[1] ""
-"Je hebt %d grafiek gemaakt met de Highcharts-bibliotheek, die niet actief is "
-"— die grafiek wordt momenteel niet weergegeven. De M Chart Highcharts-"
-"bibliotheek is verouderd en krijgt geen verdere updates meer."
+msgid "You have %d chart built with the Highcharts library, which is not active — that chart currently won't display. The M Chart Highcharts Library is deprecated and will not receive further updates."
+msgid_plural "You have %d charts built with the Highcharts library, which is not active — those charts currently won't display. The M Chart Highcharts Library is deprecated and will not receive further updates."
+msgstr[0] "Je hebt %d grafiek gemaakt met de Highcharts-bibliotheek, die niet actief is — die grafiek wordt momenteel niet weergegeven. De M Chart Highcharts-bibliotheek is verouderd en krijgt geen verdere updates meer."
+msgstr[1] "Je hebt %d grafiek gemaakt met de Highcharts-bibliotheek, die niet actief is — die grafiek wordt momenteel niet weergegeven. De M Chart Highcharts-bibliotheek is verouderd en krijgt geen verdere updates meer."
 
-#: components/class-m-chart-admin.php:567
-msgid ""
-"You can migrate them to Chart.js with one click. The M Chart implementation "
-"of Chart.js now matches Highcharts feature-for-feature, supports additional "
-"chart types, works with M Chart Pro, is more performant, and isn't burdened "
-"by expensive commercial licensing requirements."
-msgstr ""
-"Je kunt ze met één klik naar Chart.js migreren. De M Chart-implementatie van "
-"Chart.js biedt nu dezelfde functionaliteit als Highcharts, ondersteunt extra "
-"grafiektypen, werkt samen met M Chart Pro, presteert beter en gaat niet "
-"gepaard met dure commerciële licentievereisten."
+#: components/class-m-chart-admin.php:793
+msgid "You can migrate them to Chart.js with one click. The M Chart implementation of Chart.js now matches Highcharts feature-for-feature, supports additional chart types, works with M Chart Pro, is more performant, and isn't burdened by expensive commercial licensing requirements."
+msgstr "Je kunt ze met één klik naar Chart.js migreren. De M Chart-implementatie van Chart.js biedt nu dezelfde functionaliteit als Highcharts, ondersteunt extra grafiektypen, werkt samen met M Chart Pro, presteert beter en gaat niet gepaard met dure commerciële licentievereisten."
 
-#: components/class-m-chart-admin.php:572
+#: components/class-m-chart-admin.php:798
 msgid "Migrate charts to Chart.js"
 msgstr "Grafieken migreren naar Chart.js"
 
-#: components/class-m-chart-admin.php:574
+#: components/class-m-chart-admin.php:800
 msgid "Dismiss"
 msgstr "Sluiten"
 
-#: components/class-m-chart-admin.php:576
+#: components/class-m-chart-admin.php:802
 msgid "or install the M Chart Highcharts Library plugin"
 msgstr "of installeer de plug-in ‘M Chart Highcharts Library’"
 
-#: components/class-m-chart-admin.php:592
-#: components/class-m-chart-admin.php:680
-#: components/class-m-chart-admin.php:1637
-#: components/class-m-chart-admin.php:1642
+#: components/class-m-chart-admin.php:818
+#: components/class-m-chart-admin.php:906
+#: components/class-m-chart-admin.php:1911
+#: components/class-m-chart-admin.php:1916
 msgid "Permission error"
 msgstr "Toegangsfout"
 
 #. translators: %d: number of migrated charts
-#: components/class-m-chart-admin.php:735
+#: components/class-m-chart-admin.php:961
 #, php-format
-msgid ""
-"Migrated %d chart to Chart.js. Chart images will refresh the next time each "
-"chart is saved."
-msgid_plural ""
-"Migrated %d charts to Chart.js. Chart images will refresh the next time each "
-"chart is saved."
-msgstr[0] ""
-"Grafiek %d is gemigreerd naar Chart.js. De afbeeldingen van de grafieken "
-"worden vernieuwd zodra elke grafiek opnieuw wordt opgeslagen."
-msgstr[1] ""
-"Grafiek %d is gemigreerd naar Chart.js. De afbeeldingen van de grafieken "
-"worden vernieuwd zodra elke grafiek opnieuw wordt opgeslagen."
+msgid "Migrated %d chart to Chart.js. Chart images will refresh the next time each chart is saved."
+msgid_plural "Migrated %d charts to Chart.js. Chart images will refresh the next time each chart is saved."
+msgstr[0] "Grafiek %d is gemigreerd naar Chart.js. De afbeeldingen van de grafieken worden vernieuwd zodra elke grafiek opnieuw wordt opgeslagen."
+msgstr[1] "Grafiek %d is gemigreerd naar Chart.js. De afbeeldingen van de grafieken worden vernieuwd zodra elke grafiek opnieuw wordt opgeslagen."
 
-#: components/class-m-chart-admin.php:1021
+#: components/class-m-chart-admin.php:1262
 msgid "Data"
 msgstr "Data"
 
-#: components/class-m-chart-admin.php:1031 components/class-m-chart.php:334
+#: components/class-m-chart-admin.php:1272 components/class-m-chart.php:365
 #: components/block-src/chart/edit.js:246
 msgid "Chart"
 msgstr "Grafiek"
 
-#: components/class-m-chart-admin.php:1118
+#: components/class-m-chart-admin.php:1286
+#: components/class-m-chart-admin.php:1317
+msgid "Chart Description"
+msgstr ""
+
+#: components/class-m-chart-admin.php:1319
+msgid "A short sentence or paragraph of text describing the chart for visitors who are unable to see it"
+msgstr ""
+
+#: components/class-m-chart-admin.php:1392
 msgid "Library not found"
 msgstr "Bibliotheek niet gevonden"
 
-#: components/class-m-chart-admin.php:1168
+#: components/class-m-chart-admin.php:1434
 #: components/admin-ui-src/components/TypeAndThemeRow.js:103
 msgid "Type"
 msgstr "Type"
 
-#: components/class-m-chart-admin.php:1171
+#: components/class-m-chart-admin.php:1437
 msgid "Library"
 msgstr "Bibliotheek"
 
-#: components/class-m-chart-admin.php:1385
-#: components/class-m-chart-admin.php:1397
+#: components/class-m-chart-admin.php:1656
+#: components/class-m-chart-admin.php:1668
 msgid "Wrong post type"
 msgstr "Verkeerd bericht type"
 
-#: components/class-m-chart-admin.php:1392
-#: components/class-m-chart-admin.php:1625
+#: components/class-m-chart-admin.php:1663
+#: components/class-m-chart-admin.php:1899
 msgid "Invalid nonce"
 msgstr "Ongeldige beveiligingssleutel"
 
-#: components/class-m-chart-admin.php:1402
+#: components/class-m-chart-admin.php:1673
 msgid "No file to import"
 msgstr "Geen bestand om te importeren"
 
-#: components/class-m-chart-admin.php:1407
+#: components/class-m-chart-admin.php:1678
 msgid "File upload error"
 msgstr "Fout bij het uploaden van een bestand"
 
-#: components/class-m-chart-admin.php:1411
+#: components/class-m-chart-admin.php:1682
 msgid "Invalid upload"
 msgstr "Upload mislukt"
 
-#: components/class-m-chart-admin.php:1422
+#: components/class-m-chart-admin.php:1693
 msgid "Only CSV files can be imported"
 msgstr "Er kunnen alleen CSV-bestanden worden geïmporteerd"
 
-#: components/class-m-chart-admin.php:1429
+#: components/class-m-chart-admin.php:1700
 msgid "File path not found"
 msgstr "Bestands pad niet gevonden"
 
-#: components/class-m-chart-admin.php:1434
+#: components/class-m-chart-admin.php:1705
 msgid "CSV file too large (max 2MB)"
 msgstr "CSV-bestand te groot (max. 2 MB)"
 
-#: components/class-m-chart-admin.php:1440
+#: components/class-m-chart-admin.php:1711
 msgid "CSV file was empty"
 msgstr "CSV bestand is leeg"
 
-#: components/class-m-chart-admin.php:1488
+#: components/class-m-chart-admin.php:1759
 msgid "Unauthorized access"
 msgstr "Onbevoegde toegang"
 
-#: components/class-m-chart-admin.php:1488
+#: components/class-m-chart-admin.php:1759
 msgid "You do not have permission to do that"
 msgstr "Je hebt geen toestemming om dat te doen"
 
-#: components/class-m-chart-admin.php:1633
+#: components/class-m-chart-admin.php:1907
 msgid "Invalid post"
 msgstr "Ongeldig bericht"
 
-#: components/class-m-chart-admin.php:1657
-#: components/class-m-chart-admin.php:1664
+#: components/class-m-chart-admin.php:1931
+#: components/class-m-chart-admin.php:1938
 msgid "Invalid library"
 msgstr "Ongeldige bibliotheek"
 
+#: components/class-m-chart-ai.php:264
+msgid "General audience"
+msgstr ""
+
+#: components/class-m-chart-ai.php:265
+msgid "Plain language at about an 8th grade reading level, with short sentences and specialist terms explained"
+msgstr ""
+
+#: components/class-m-chart-ai.php:269
+msgid "Simple language"
+msgstr ""
+
+#: components/class-m-chart-ai.php:270
+msgid "Very simple language at about a 5th grade reading level, with everyday words and round numbers"
+msgstr ""
+
+#: components/class-m-chart-ai.php:274
+msgid "Expert"
+msgstr ""
+
+#: components/class-m-chart-ai.php:275
+msgid "The chart's own terms and exact figures, with no basic concepts explained"
+msgstr ""
+
+#: components/class-m-chart-ai.php:299
+msgid "Brief"
+msgstr ""
+
+#: components/class-m-chart-ai.php:300
+msgid "One sentence of up to 30 words"
+msgstr ""
+
+#: components/class-m-chart-ai.php:304
+msgid "Standard"
+msgstr ""
+
+#: components/class-m-chart-ai.php:305
+msgid "Two or three sentences, about 50 to 70 words in all"
+msgstr ""
+
+#: components/class-m-chart-ai.php:309
+msgid "Detailed"
+msgstr ""
+
+#: components/class-m-chart-ai.php:310
+msgid "A short paragraph of four to six sentences, up to 150 words"
+msgstr ""
+
+#: components/class-m-chart-ai.php:564
+msgid "This chart has no data to describe yet"
+msgstr ""
+
+#: components/class-m-chart-ai.php:589
+msgid "The AI model returned an empty description, try again"
+msgstr ""
+
+#: components/class-m-chart-ai.php:612
+msgid "No AI model is set up on this site"
+msgstr ""
+
+#: components/class-m-chart-ai.php:690
+msgid "AI features are turned off on this site"
+msgstr ""
+
+#: components/class-m-chart-ai.php:694
+msgid "The AI provider could not be reached, try again in a moment"
+msgstr ""
+
+#: components/class-m-chart-ai.php:698
+msgid "This chart has more data than the AI model can read"
+msgstr ""
+
+#: components/class-m-chart-ai.php:702
+msgid "The AI provider had a problem, try again in a moment"
+msgstr ""
+
+#: components/class-m-chart-ai.php:706
+msgid "The AI provider turned the request down, check its API key under Settings > Connectors"
+msgstr ""
+
+#: components/class-m-chart-ai.php:710
+msgid "The AI provider is limiting requests right now, try again in a moment"
+msgstr ""
+
+#. translators: %s is the error message from the AI provider
+#. translators: %s: the underlying error message
+#: components/class-m-chart-ai.php:714
+#: components/admin-ui-src/components/DescriptionGenerator.js:212
+#, php-format
+msgid "The description could not be generated: %s"
+msgstr ""
+
+#: components/class-m-chart-ai.php:1037
+msgid "The description could not be generated after several tries"
+msgstr ""
+
+#: components/class-m-chart-ai.php:1264
+msgid "Generate Descriptions"
+msgstr ""
+
+#. translators: %d: number of charts
+#: components/class-m-chart-ai.php:1345
+#, php-format
+msgid "%d chart queued for a description, it will appear in the next few minutes."
+msgid_plural "%d charts queued for descriptions, they will appear over the next few minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of charts
+#: components/class-m-chart-ai.php:1358
+#, php-format
+msgid "%d chart was left alone because it already has an excerpt."
+msgid_plural "%d charts were left alone because they already have an excerpt."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of charts
+#: components/class-m-chart-ai.php:1371
+#, php-format
+msgid "%d chart was skipped: it is password protected, is not drawn by Chart.js, or you cannot edit it."
+msgid_plural "%d charts were skipped: they are password protected, are not drawn by Chart.js, or you cannot edit them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: components/class-m-chart-ai.php:1414
+msgid "Description queued"
+msgstr ""
+
+#: components/class-m-chart-ai.php:1416
+msgid "Description failed"
+msgstr ""
+
 #: components/class-m-chart-block.php:186
-#: components/class-m-chart-block.php:191 components/class-m-chart.php:1632
+#: components/class-m-chart-block.php:191 components/class-m-chart.php:1706
 msgid "Chart not found"
 msgstr "Grafiek niet gevonden"
 
@@ -511,129 +624,129 @@ msgstr "Euler"
 msgid "The CSV is too large: %1$s cells, the limit is %2$s"
 msgstr "Het CSV-bestand is te groot: %1$s cellen, de limiet is %2$s"
 
-#: components/class-m-chart.php:260 components/class-m-chart.php:261
-#: components/class-m-chart.php:262
+#: components/class-m-chart.php:273 components/class-m-chart.php:274
+#: components/class-m-chart.php:275
 msgid "Success"
 msgstr "Succes"
 
-#: components/class-m-chart.php:263
+#: components/class-m-chart.php:276
 msgid "Error"
 msgstr "Fout"
 
-#: components/class-m-chart.php:264
+#: components/class-m-chart.php:277
 msgid "Heads up"
 msgstr "Let op"
 
-#: components/class-m-chart.php:265
+#: components/class-m-chart.php:278
 msgid "Hello"
 msgstr "Hallo"
 
-#: components/class-m-chart.php:329 components/class-m-chart.php:333
+#: components/class-m-chart.php:360 components/class-m-chart.php:364
 msgid "Charts"
 msgstr "Grafieken"
 
-#: components/class-m-chart.php:335 components/class-m-chart.php:336
+#: components/class-m-chart.php:366 components/class-m-chart.php:367
 msgid "Add Chart"
 msgstr "Grafiek toevoegen"
 
-#: components/class-m-chart.php:337
+#: components/class-m-chart.php:368
 msgid "Edit"
 msgstr "Berwerken"
 
-#: components/class-m-chart.php:338
+#: components/class-m-chart.php:369
 msgid "Edit Chart"
 msgstr "Grafiek bewerken"
 
-#: components/class-m-chart.php:339
+#: components/class-m-chart.php:370
 msgid "New Chart"
 msgstr "Nieuwe grafiek"
 
-#: components/class-m-chart.php:340
+#: components/class-m-chart.php:371
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:70
 msgid "View"
 msgstr "Bekijken"
 
-#: components/class-m-chart.php:341
+#: components/class-m-chart.php:372
 msgid "View Chart"
 msgstr "Grafiek bekijken"
 
-#: components/class-m-chart.php:342
+#: components/class-m-chart.php:373
 msgid "Search Charts"
 msgstr "Grafieken doorzoeken"
 
-#: components/class-m-chart.php:343
+#: components/class-m-chart.php:374
 msgid "No Charts found"
 msgstr "Geen grafieken gevonden"
 
-#: components/class-m-chart.php:344
+#: components/class-m-chart.php:375
 msgid "No Charts found in the Trash"
 msgstr "Geen grafieken gevonden in de prullenbak"
 
-#: components/class-m-chart.php:356
+#: components/class-m-chart.php:389
 msgid "Manage data sets and display them as charts in WordPress."
 msgstr "Data sets beheren & als grafieken tonen in WordPress."
 
-#: components/class-m-chart.php:454 components/class-m-chart.php:464
+#: components/class-m-chart.php:487 components/class-m-chart.php:497
 msgid "Chart Units"
 msgstr "Grafiek eenheden"
 
-#: components/class-m-chart.php:455
+#: components/class-m-chart.php:488
 msgid "Chart Unit"
 msgstr "Grafiek eenheid"
 
-#: components/class-m-chart.php:456
+#: components/class-m-chart.php:489
 msgid "Search Chart Units"
 msgstr "Doorzoek grafiek eenheden"
 
-#: components/class-m-chart.php:457
+#: components/class-m-chart.php:490
 msgid "All Chart Units"
 msgstr "Alle grafiek eenheden"
 
-#: components/class-m-chart.php:458
+#: components/class-m-chart.php:491
 msgid "Parent Chart Unit"
 msgstr "Hoofd grafiek eenheid"
 
-#: components/class-m-chart.php:459
+#: components/class-m-chart.php:492
 msgid "Parent Chart Unit:"
 msgstr "Ouder grafiek eenheid:"
 
-#: components/class-m-chart.php:460
+#: components/class-m-chart.php:493
 msgid "Edit Chart Unit"
 msgstr "Grafiek eenheid bewerken"
 
-#: components/class-m-chart.php:461
+#: components/class-m-chart.php:494
 msgid "Update Chart Unit"
 msgstr "Grafiek eenheid updaten"
 
-#: components/class-m-chart.php:462
+#: components/class-m-chart.php:495
 msgid "Add New Chart Unit"
 msgstr "Nieuwe grafiek eenheid toevoegen"
 
-#: components/class-m-chart.php:463
+#: components/class-m-chart.php:496
 msgid "Chart Unit Name"
 msgstr "Grafiek eenheid naam"
 
-#: components/class-m-chart.php:1631
+#: components/class-m-chart.php:1705
 msgid "The chart could not be found"
 msgstr "De grafiek is niet gevonden"
 
-#: components/class-m-chart.php:1641
+#: components/class-m-chart.php:1715
 msgid "Embeds of this type are not enabled"
 msgstr "Het invoegen van dit type bestand is niet toegestaan"
 
-#: components/class-m-chart.php:1642
+#: components/class-m-chart.php:1716
 msgid "Embeds disabled"
 msgstr "Invoegen niet toegestaan"
 
-#: components/class-m-chart.php:1651
+#: components/class-m-chart.php:1725
 msgid "This chart is password protected"
 msgstr "Deze grafiek is met een wachtwoord beveiligd"
 
-#: components/class-m-chart.php:1652
+#: components/class-m-chart.php:1726
 msgid "Chart is password protected"
 msgstr "De grafiek is met een wachtwoord beveiligd"
 
-#: components/class-m-chart.php:2025
+#: components/class-m-chart.php:2220
 msgid "Source:"
 msgstr "Bron:"
 
@@ -678,162 +791,9 @@ msgstr "%d Hieronder volgen de gegevenstabellen."
 msgid "Data table with %1$d rows and %2$d columns follows."
 msgstr "Hieronder volgt een gegevenstabel met %1$d rijen en %2$d kolommen."
 
-#: components/templates/m-chart-settings-chartjs.php:2
-msgid "Chart.js Settings"
-msgstr "Chart.js Instellingen"
-
-#: components/templates/m-chart-settings-chartjs.php:8
-msgid "Default Chart.js Theme"
-msgstr "Standaard Chart.js Thema"
-
-#: components/templates/m-chart-settings-chartjs.php:24
-msgid "See the M Chart documentation for more info on how to use themes:"
+#: components/templates/m-chart-settings.php:7
+msgid "The M Chart settings need JavaScript to be switched on in your browser."
 msgstr ""
-"Lees de M Chart documentatie voor meer informatie over hoe de thema’s te "
-"gebruiken:"
-
-#: components/templates/m-chart-settings-chartjs.php:32
-msgid "Number Format Locale"
-msgstr "Regio nummer weergave"
-
-#: components/templates/m-chart-settings-chartjs.php:48
-msgid ""
-"The locale you want Intl.NumberFormat to use when parsing the numbers in the "
-"chart"
-msgstr ""
-"De gewenste landinstelling bij het weergeven van de getallen in het diagram"
-
-#: components/templates/m-chart-settings.php:6
-msgid "General Settings"
-msgstr "Algemene instellingen"
-
-#: components/templates/m-chart-settings.php:12
-msgid "Default Library"
-msgstr "Standaard bibliotheek"
-
-#: components/templates/m-chart-settings.php:28
-msgid "Chart.js is the GPL compatible default library:"
-msgstr "Chart.js is the GPL compatibele standaard bibliotheek:"
-
-#: components/templates/m-chart-settings.php:38
-msgid "Show Library in Edit Posts Screen"
-msgstr "Toon de bibliotheek in bewerk schermen"
-
-#: components/templates/m-chart-settings.php:39
-msgid ""
-"Displays an icon indicating the library used for a chart in Edit Posts "
-"Screen of the WP Admin"
-msgstr ""
-"Toont een icoon dat de gebruikte grafiek bibliotheek aangeeft in het bewerk "
-"bericht scherm van WP Admin"
-
-#: components/templates/m-chart-settings.php:44
-#: components/templates/m-chart-settings.php:48
-msgid "Performance"
-msgstr "Uitvoering"
-
-#: components/templates/m-chart-settings.php:52
-msgid "Default"
-msgstr "Standaard"
-
-#: components/templates/m-chart-settings.php:53
-msgid "Provides all functionality"
-msgstr "Alle functionaliteit: voorbeeld weergave en aanmaken van een beeld"
-
-#: components/templates/m-chart-settings.php:57
-msgid "No Images"
-msgstr "Geen beelden"
-
-#: components/templates/m-chart-settings.php:58
-msgid "No generation of chart images"
-msgstr "Van een grafiek wordt geen beeld gemaakt"
-
-#: components/templates/m-chart-settings.php:64
-#: components/templates/m-chart-settings.php:68
-msgid "Image Multiplier"
-msgstr "Beeld vergroter"
-
-#: components/templates/m-chart-settings.php:72
-msgid "1x"
-msgstr "1x"
-
-#: components/templates/m-chart-settings.php:76
-msgid "2x"
-msgstr "2x"
-
-#: components/templates/m-chart-settings.php:80
-msgid "3x"
-msgstr "3x"
-
-#: components/templates/m-chart-settings.php:84
-msgid "4x"
-msgstr "4x"
-
-#: components/templates/m-chart-settings.php:86
-msgid ""
-"The higher the multiplier the better the images will look on high DPI screens"
-msgstr ""
-"Hoe hoger de factor, des te beter de afbeeldingen er op schermen met een "
-"hoge resolutie uit zullen zien"
-
-#: components/templates/m-chart-settings.php:93
-msgid "Image Width"
-msgstr "Beeld breedte"
-
-#: components/templates/m-chart-settings.php:99
-msgid "The width of the image generated from your chart"
-msgstr "De breedte van het beeld van de grafiek"
-
-#: components/templates/m-chart-settings.php:106
-msgid "Default Chart Height"
-msgstr "Standaardhoogte van de grafiek"
-
-#. translators: 1: minimum chart height in pixels, 2: maximum chart height in pixels
-#: components/templates/m-chart-settings.php:114
-#, php-format
-msgid "The default starting height for new charts (%1$d–%2$d)"
-msgstr "De standaard starthoogte voor nieuwe grafieken (%1$d–%2$d)"
-
-#: components/templates/m-chart-settings.php:120
-msgid "Embeds"
-msgstr "Integraties"
-
-#: components/templates/m-chart-settings.php:124
-msgid "Enable iframe embeds"
-msgstr "Iframe integratie toestaan"
-
-#: components/templates/m-chart-settings.php:125
-msgid "Allow charts to be remotely embedded via iframes"
-msgstr "Toestaan dat een grafiek door een externe website gebruikt kan worden"
-
-#: components/templates/m-chart-settings.php:130
-msgid "Defer Rendering"
-msgstr "Weergave uitstellen"
-
-#: components/templates/m-chart-settings.php:135
-msgid "Defer chart rendering until scrolled into view"
-msgstr ""
-"Het weergeven van de grafiek uitstellen totdat deze in beeld is gekomen"
-
-#: components/templates/m-chart-settings.php:136
-msgid ""
-"Charts below the fold will not initialize (or animate) until they enter the "
-"viewport"
-msgstr ""
-"Grafieken onder de vouw worden pas geladen (of geanimeerd) zodra ze in het "
-"weergavegebied verschijnen"
-
-#: components/templates/m-chart-settings.php:143
-msgid "Default CSV Delimiter"
-msgstr "Standaard CSV scheidingsteken"
-
-#: components/templates/m-chart-settings.php:158
-msgid "Default used when importing/exporting CSV files"
-msgstr "Standaard gebruikt voor het importeren van CSV bestanden"
-
-#: components/templates/m-chart-settings.php:165
-msgid "Save Changes"
-msgstr "Opslaan"
 
 #: components/templates/share.php:20
 msgid "Share:"
@@ -935,24 +895,60 @@ msgstr "Bestand: %s"
 
 #: components/admin-ui-src/components/CsvControls.js:285
 msgid "Importing this file will replace all existing data in this sheet"
+msgstr "Dit bestand importeren zal alle bestaande data in dit werkblad overschrijven"
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:170
+msgid "Generating description"
 msgstr ""
-"Dit bestand importeren zal alle bestaande data in dit werkblad overschrijven"
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:199
+msgid "The description could not be generated"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:208
+msgid "Description generated and placed in the excerpt field"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:229
+msgid "Regenerate Description"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:229
+msgid "Generate Description"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:233
+msgid "Generating…"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:241
+msgid "Generate a description with AI"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:249
+msgid "AI Model Instructions"
+msgstr ""
+
+#. translators: %s: the name of an AI model, or "the AI model" when it isn't known
+#: components/admin-ui-src/components/DescriptionGenerator.js:252
+msgid "Additional instructions for %s when generating the description (e.g. focus on the last five years)"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:253
+msgid "the AI model"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:273
+msgid "Edit AI Model Instructions"
+msgstr ""
 
 #: components/admin-ui-src/components/JspreadsheetWrapper.js:162
-msgid ""
-"The spreadsheet grid has limited screen reader support. This spreadsheet is "
-"read only."
-msgstr ""
-"Het raster van de spreadsheet biedt beperkte ondersteuning voor "
-"schermlezers. Deze spreadsheet is alleen-lezen."
+msgid "The spreadsheet grid has limited screen reader support. This spreadsheet is read only."
+msgstr "Het raster van de spreadsheet biedt beperkte ondersteuning voor schermlezers. Deze spreadsheet is alleen-lezen."
 
 #: components/admin-ui-src/components/JspreadsheetWrapper.js:163
-msgid ""
-"The spreadsheet grid has limited screen reader support. Use the CSV Import "
-"control to load data."
-msgstr ""
-"Het raster van de spreadsheet biedt beperkte ondersteuning voor "
-"schermlezers. Gebruik het CSV-importveld om gegevens te laden."
+msgid "The spreadsheet grid has limited screen reader support. Use the CSV Import control to load data."
+msgstr "Het raster van de spreadsheet biedt beperkte ondersteuning voor schermlezers. Gebruik het CSV-importveld om gegevens te laden."
 
 #: components/admin-ui-src/components/ParseAndFlagsRow.js:7
 msgid "Columns"
@@ -1039,8 +1035,7 @@ msgstr "Het genereren van afbeeldingen is uitgeschakeld"
 
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:18
 msgid "Save/Update this post to generate the image version"
-msgstr ""
-"Sla dit bericht op of werk het bij om de afbeeldingsversie te genereren"
+msgstr "Sla dit bericht op of werk het bij om de afbeeldingsversie te genereren"
 
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:25
 msgid "Shortcode copied to clipboard"
@@ -1066,6 +1061,10 @@ msgstr "Afbeelding"
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:72
 msgid "(opens in a new tab)"
 msgstr "(opent in een nieuw tabblad)"
+
+#: components/admin-ui-src/components/ShowDescriptionField.js:26
+msgid "Show description under chart"
+msgstr ""
 
 #: components/admin-ui-src/components/SourceRow.js:24
 msgid "Source"
@@ -1099,11 +1098,11 @@ msgstr "Kleur per gegevenspunt"
 msgid "Height"
 msgstr "Hoogte"
 
-#: components/admin-ui-src/hooks/useChartRefresh.js:68
+#: components/admin-ui-src/hooks/useChartRefresh.js:69
 msgid "Chart refresh failed"
 msgstr "Het vernieuwen van de grafiek is mislukt"
 
-#: components/admin-ui-src/hooks/useChartRefresh.js:131
+#: components/admin-ui-src/hooks/useChartRefresh.js:100
 msgid "Chart refreshed"
 msgstr "Grafiek vernieuwd"
 
@@ -1168,6 +1167,224 @@ msgstr "Er is een probleem opgetreden bij het laden van de grafieken"
 msgid "Load more results"
 msgstr "Laad meer resultaten"
 
+#: components/settings-ui-src/components/SettingsApp.js:178
+msgid "Save Changes"
+msgstr "Opslaan"
+
+#: components/settings-ui-src/tabs/AiTab.js:23
+msgid "Let WordPress choose"
+msgstr ""
+
+#. translators: %s: the ID of an AI model
+#: components/settings-ui-src/tabs/AiTab.js:38
+msgid "%s (not offered at the moment)"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:62
+msgid "M Chart can have an AI model write the description of a chart that screen readers read out. This needs WordPress 7.0 or later and an AI provider set up under Settings > Connectors."
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:66
+msgid "Set up a connector"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:91
+msgid "Descriptions of your charts and data automatically written by the AI provider of your choice set up in <a>Connectors</a> so every chart is accessible:"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:102
+msgid "Audience"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:112
+msgid "Readers' Field"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:113
+msgid "The field your readers work in, for example \"public health\" or \"commercial real estate\". Leave empty when it varies from chart to chart."
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:120
+msgid "A screen reader reads the description in one go, shorter is easier to follow. The full data table is always available after it."
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:126
+msgid "Extra Instructions"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:127
+msgid "Optional guidance added to every description, for example \"Use British spelling\" or \"Always name the most recent year\""
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:131
+msgid "On Publish"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:132
+msgid "Automatically generate a description when a chart is published"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:133
+msgid "Generation is done in the background and becomes available as soon as it's finished"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:137
+msgid "Preferred Model"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:139
+msgid "A small, inexpensive model is generally plenty; WordPress will choose another if the one being used becomes unavailable"
+msgstr ""
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:16
+msgid "Default Chart.js Theme"
+msgstr "Standaard Chart.js Thema"
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:20
+msgid "See the M Chart documentation for more info on how to use themes:"
+msgstr "Lees de M Chart documentatie voor meer informatie over hoe de thema’s te gebruiken:"
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:27
+msgid "Number Format Locale"
+msgstr "Regio nummer weergave"
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:29
+msgid "The locale you want Intl.NumberFormat to use when parsing the numbers in the chart"
+msgstr "De gewenste landinstelling bij het weergeven van de getallen in het diagram"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:16
+msgid "Default Library"
+msgstr "Standaard bibliotheek"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:20
+msgid "Chart.js is the GPL compatible default library:"
+msgstr "Chart.js is the GPL compatibele standaard bibliotheek:"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:27
+msgid "Show Library in Edit Posts Screen"
+msgstr "Toon de bibliotheek in bewerk schermen"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:28
+msgid "Displays an icon indicating the library used for a chart in Edit Posts Screen of the WP Admin"
+msgstr "Toont een icoon dat de gebruikte grafiek bibliotheek aangeeft in het bewerk bericht scherm van WP Admin"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:34
+msgid "Performance"
+msgstr "Uitvoering"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:38
+msgid "Default"
+msgstr "Standaard"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:39
+msgid "Provides all functionality"
+msgstr "Alle functionaliteit: voorbeeld weergave en aanmaken van een beeld"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:43
+msgid "No Images"
+msgstr "Geen beelden"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:44
+msgid "No generation of chart images"
+msgstr "Van een grafiek wordt geen beeld gemaakt"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:50
+msgid "Image Multiplier"
+msgstr "Beeld vergroter"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:51
+msgid "The higher the multiplier the better the images will look on high DPI screens"
+msgstr "Hoe hoger de factor, des te beter de afbeeldingen er op schermen met een hoge resolutie uit zullen zien"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:53
+msgid "1x"
+msgstr "1x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:54
+msgid "2x"
+msgstr "2x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:55
+msgid "3x"
+msgstr "3x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:56
+msgid "4x"
+msgstr "4x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:62
+msgid "Image Width"
+msgstr "Beeld breedte"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:63
+msgid "The width of the image generated from your chart"
+msgstr "De breedte van het beeld van de grafiek"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:71
+msgid "Default Chart Height"
+msgstr "Standaardhoogte van de grafiek"
+
+#. translators: 1: minimum chart height in pixels, 2: maximum chart height in pixels
+#: components/settings-ui-src/tabs/GeneralTab.js:74
+msgid "The default starting height for new charts (%1$d–%2$d)"
+msgstr "De standaard starthoogte voor nieuwe grafieken (%1$d–%2$d)"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:81
+msgid "Show Descriptions"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:82
+msgid "Show the description under the chart"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:83
+msgid "The default for new charts and for charts last saved before M Chart 2.5, each chart has its own option under its description"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:87
+msgid "Embeds"
+msgstr "Integraties"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:88
+msgid "Enable iframe embeds"
+msgstr "Iframe integratie toestaan"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:89
+msgid "Allow charts to be remotely embedded via iframes"
+msgstr "Toestaan dat een grafiek door een externe website gebruikt kan worden"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:93
+msgid "Archive"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:94
+msgid "Enable the public chart archive"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:95
+msgid "A page listing all of your published charts at /charts/, charts in posts and embeds work either way"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:99
+msgid "Defer Rendering"
+msgstr "Weergave uitstellen"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:100
+msgid "Defer chart rendering until scrolled into view"
+msgstr "Het weergeven van de grafiek uitstellen totdat deze in beeld is gekomen"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:101
+msgid "Charts below the fold will not initialize (or animate) until they enter the viewport"
+msgstr "Grafieken onder de vouw worden pas geladen (of geanimeerd) zodra ze in het weergavegebied verschijnen"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:105
+msgid "Default CSV Delimiter"
+msgstr "Standaard CSV scheidingsteken"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:107
+msgid "Default used when importing/exporting CSV files"
+msgstr "Standaard gebruikt voor het importeren van CSV bestanden"
+
 #: components/block-src/chart/block.json
 msgctxt "block title"
 msgid "M Chart"
@@ -1177,1736 +1394,3 @@ msgstr "M Chart"
 msgctxt "block description"
 msgid "Embed a chart made with M Chart into your posts and pages"
 msgstr "Voeg een met M Chart gemaakte grafiek toe aan je berichten en pagina’s"
-
-#~ msgid "No Instant Preview"
-#~ msgstr "Geen voorbeeld weergave"
-
-#~ msgid "No instant preview and no generation of chart images"
-#~ msgstr "Geen voorbeeld weergave en geen grafiek beeld"
-
-#~ msgid "You have charts that require the M Chart Highcharts Library plugin."
-#~ msgstr "U hebt grafieken waarvoor de M Chart Highcharts plugin vereist is."
-
-#~ msgid "These charts will no longer display unless you install the plugin:"
-#~ msgstr ""
-#~ "Deze grafieken kunnen niet getoond worden tenzij u deze plugin "
-#~ "installeert:"
-
-#~ msgid "Afrikaans"
-#~ msgstr "Afrikaans"
-
-#~ msgid "Afrikaans (Namibia)"
-#~ msgstr "Afrikaans (Namibië)"
-
-#~ msgid "Afrikaans (South Africa)"
-#~ msgstr "Afrikaans (Zuid-Afrika)"
-
-#~ msgid "Akan"
-#~ msgstr "Akan"
-
-#~ msgid "Akan (Ghana)"
-#~ msgstr "Akan (Ghana)"
-
-#~ msgid "Albanian"
-#~ msgstr "Albanees"
-
-#~ msgid "Albanian (Albania)"
-#~ msgstr "Albanees (Albanië)"
-
-#~ msgid "Albanian (Kosovo)"
-#~ msgstr "Albanees (Kosovo)"
-
-#~ msgid "Albanian (Macedonia)"
-#~ msgstr "Albanees (Macedonië)"
-
-#~ msgid "Amharic"
-#~ msgstr "Amhaars"
-
-#~ msgid "Amharic (Ethiopia)"
-#~ msgstr "Amhaars (Ethiopië)"
-
-#~ msgid "Arabic"
-#~ msgstr "Arabisch"
-
-#~ msgid "Arabic (Algeria)"
-#~ msgstr "Arabisch (Algerije)"
-
-#~ msgid "Arabic (Bahrain)"
-#~ msgstr "Arabisch (Bahrein)"
-
-#~ msgid "Arabic (Chad)"
-#~ msgstr "Arabisch (Tsjaad)"
-
-#~ msgid "Arabic (Comoros)"
-#~ msgstr "Arabisch (Comoren)"
-
-#~ msgid "Arabic (Djibouti)"
-#~ msgstr "Arabisch (Djibouti)"
-
-#~ msgid "Arabic (Egypt)"
-#~ msgstr "Arabisch (Egypte)"
-
-#~ msgid "Arabic (Eritrea)"
-#~ msgstr "Arabisch (Eritrea)"
-
-#~ msgid "Arabic (Iraq)"
-#~ msgstr "Arabisch (Irak)"
-
-#~ msgid "Arabic (Israel)"
-#~ msgstr "Arabisch (Israël)"
-
-#~ msgid "Arabic (Jordan)"
-#~ msgstr "Arabisch (Jordanië)"
-
-#~ msgid "Arabic (Kuwait)"
-#~ msgstr "Arabisch (Koeweit)"
-
-#~ msgid "Arabic (Lebanon)"
-#~ msgstr "Arabisch (Libanon)"
-
-#~ msgid "Arabic (Libya)"
-#~ msgstr "Arabisch (Libië)"
-
-#~ msgid "Arabic (Mauritania)"
-#~ msgstr "Arabisch (Mauritanië)"
-
-#~ msgid "Arabic (Morocco)"
-#~ msgstr "Arabisch (Marokko)"
-
-#~ msgid "Arabic (Oman)"
-#~ msgstr "Arabisch (Oman)"
-
-#~ msgid "Arabic (Palestinian Territories)"
-#~ msgstr "Arabisch (Palestijnse Gebieden)"
-
-#~ msgid "Arabic (Qatar)"
-#~ msgstr "Arabisch (Qatar)"
-
-#~ msgid "Arabic (Saudi Arabia)"
-#~ msgstr "Arabisch (Saoedi-Arabië)"
-
-#~ msgid "Arabic (Somalia)"
-#~ msgstr "Arabisch (Somalië)"
-
-#~ msgid "Arabic (South Sudan)"
-#~ msgstr "Arabisch (Zuid-Soedan)"
-
-#~ msgid "Arabic (Sudan)"
-#~ msgstr "Arabisch (Soedan)"
-
-#~ msgid "Arabic (Syria)"
-#~ msgstr "Arabisch (Syrië)"
-
-#~ msgid "Arabic (Tunisia)"
-#~ msgstr "Arabisch (Tunesië)"
-
-#~ msgid "Arabic (United Arab Emirates)"
-#~ msgstr "Arabisch (Verenigde Arabische Emiraten)"
-
-#~ msgid "Arabic (Western Sahara)"
-#~ msgstr "Arabisch (Westelijke Sahara)"
-
-#~ msgid "Arabic (Yemen)"
-#~ msgstr "Arabisch (Jemen)"
-
-#~ msgid "Armenian"
-#~ msgstr "Armeens"
-
-#~ msgid "Armenian (Armenia)"
-#~ msgstr "Armeens (Armenië)"
-
-#~ msgid "Assamese"
-#~ msgstr "Assamees"
-
-#~ msgid "Assamese (India)"
-#~ msgstr "Assamees (India)"
-
-#~ msgid "Azerbaijani"
-#~ msgstr "Azerbeidzjaans"
-
-#~ msgid "Azerbaijani (Azerbaijan)"
-#~ msgstr "Azerbeidzjaans (Azerbeidzjan)"
-
-#~ msgid "Azerbaijani (Cyrillic, Azerbaijan)"
-#~ msgstr "Azerbeidzjaans (Cyrillisch, Azerbeidzjan)"
-
-#~ msgid "Azerbaijani (Cyrillic)"
-#~ msgstr "Azerbeidzjaans (Cyrillisch)"
-
-#~ msgid "Azerbaijani (Latin, Azerbaijan)"
-#~ msgstr "Azerbeidzjaans (Latijns alfabet, Azerbeidzjan)"
-
-#~ msgid "Azerbaijani (Latin)"
-#~ msgstr "Azerbeidzjaans (Latijns alfabet)"
-
-#~ msgid "Bambara"
-#~ msgstr "Bambara"
-
-#~ msgid "Bambara (Latin, Mali)"
-#~ msgstr "Bambara (Latijn, Mali)"
-
-#~ msgid "Bambara (Latin)"
-#~ msgstr "Bambara (Latijn)"
-
-#~ msgid "Basque"
-#~ msgstr "Baskisch"
-
-#~ msgid "Basque (Spain)"
-#~ msgstr "Baskisch (Spanje)"
-
-#~ msgid "Belarusian"
-#~ msgstr "Wit Russisch"
-
-#~ msgid "Belarusian (Belarus)"
-#~ msgstr "Wit-Russisch (Wit-Rusland)"
-
-#~ msgid "Bengali"
-#~ msgstr "Bengalees"
-
-#~ msgid "Bengali (Bangladesh)"
-#~ msgstr "Bengaals (Bangladesh)"
-
-#~ msgid "Bengali (India)"
-#~ msgstr "Bengaals (India)"
-
-#~ msgid "Bosnian"
-#~ msgstr "Bosnisch"
-
-#~ msgid "Bosnian (Bosnia & Herzegovina)"
-#~ msgstr "Bosnisch (Bosnië en Herzegovina)"
-
-#~ msgid "Bosnian (Cyrillic, Bosnia & Herzegovina)"
-#~ msgstr "Bosnisch (Cyrillisch, Bosnië en Herzegovina)"
-
-#~ msgid "Bosnian (Cyrillic)"
-#~ msgstr "Bosnisch (Cyrillisch)"
-
-#~ msgid "Bosnian (Latin, Bosnia & Herzegovina)"
-#~ msgstr "Bosnisch (Latijns alfabet, Bosnië en Herzegovina)"
-
-#~ msgid "Bosnian (Latin)"
-#~ msgstr "Bosnisch (Latijns alfabet)"
-
-#~ msgid "Breton"
-#~ msgstr "Bretons"
-
-#~ msgid "Breton (France)"
-#~ msgstr "Bretagne (Frankrijk)"
-
-#~ msgid "Bulgarian"
-#~ msgstr "Bulgaars"
-
-#~ msgid "Bulgarian (Bulgaria)"
-#~ msgstr "Bulgaars (Bulgarije)"
-
-#~ msgid "Burmese"
-#~ msgstr "Birmees"
-
-#~ msgid "Burmese (Myanmar (Burma))"
-#~ msgstr "Birmaans (Myanmar (Birma))"
-
-#~ msgid "Catalan"
-#~ msgstr "Catalaans"
-
-#~ msgid "Catalan (Andorra)"
-#~ msgstr "Catalaans (Andorra)"
-
-#~ msgid "Catalan (France)"
-#~ msgstr "Catalaans (Frankrijk)"
-
-#~ msgid "Catalan (Italy)"
-#~ msgstr "Catalaans (Italië)"
-
-#~ msgid "Catalan (Spain)"
-#~ msgstr "Catalaans (Spanje)"
-
-#~ msgid "Chinese"
-#~ msgstr "Chinees"
-
-#~ msgid "Chinese (China)"
-#~ msgstr "Chinees (China)"
-
-#~ msgid "Chinese (Hong Kong SAR China)"
-#~ msgstr "Chinees (Speciale Administratieve Regio Hongkong, China)"
-
-#~ msgid "Chinese (Macau SAR China)"
-#~ msgstr "Chinees (Speciale Administratieve Regio Macau, China)"
-
-#~ msgid "Chinese (Simplified, China)"
-#~ msgstr "Chinees (vereenvoudigd, China)"
-
-#~ msgid "Chinese (Simplified, Hong Kong SAR China)"
-#~ msgstr "Chinees (vereenvoudigd, Hongkong SAR, China)"
-
-#~ msgid "Chinese (Simplified, Macau SAR China)"
-#~ msgstr ""
-#~ "Chinees (vereenvoudigd, Speciale Administratieve Regio Macau, China)"
-
-#~ msgid "Chinese (Simplified, Singapore)"
-#~ msgstr "Chinees (vereenvoudigd, Singapore)"
-
-#~ msgid "Chinese (Simplified)"
-#~ msgstr "Chinees (vereenvoudigd)"
-
-#~ msgid "Chinese (Singapore)"
-#~ msgstr "Chinees (Singapore)"
-
-#~ msgid "Chinese (Taiwan)"
-#~ msgstr "Chinees (Taiwan)"
-
-#~ msgid "Chinese (Traditional, Hong Kong SAR China)"
-#~ msgstr ""
-#~ "Chinees (traditioneel, Hongkong, Speciale Administratieve Regio van China)"
-
-#~ msgid "Chinese (Traditional, Macau SAR China)"
-#~ msgstr "Chinees (traditioneel, Speciale Administratieve Regio Macau, China)"
-
-#~ msgid "Chinese (Traditional, Taiwan)"
-#~ msgstr "Chinees (traditioneel, Taiwan)"
-
-#~ msgid "Chinese (Traditional)"
-#~ msgstr "Chinees (Traditioneel)"
-
-#~ msgid "Cornish"
-#~ msgstr "Cornisch"
-
-#~ msgid "Cornish (United Kingdom)"
-#~ msgstr "Cornish (Verenigd Koninkrijk)"
-
-#~ msgid "Croatian"
-#~ msgstr "Kroatisch"
-
-#~ msgid "Croatian (Bosnia & Herzegovina)"
-#~ msgstr "Kroatisch (Bosnië en Herzegovina)"
-
-#~ msgid "Croatian (Croatia)"
-#~ msgstr "Kroatisch (Kroatië)"
-
-#~ msgid "Czech"
-#~ msgstr "Tsjechisch"
-
-#~ msgid "Czech (Czech Republic)"
-#~ msgstr "Tsjechisch (Tsjechië)"
-
-#~ msgid "Danish"
-#~ msgstr "Deens"
-
-#~ msgid "Danish (Denmark)"
-#~ msgstr "Deens (Denemarken)"
-
-#~ msgid "Danish (Greenland)"
-#~ msgstr "Deens (Groenland)"
-
-#~ msgid "Dutch"
-#~ msgstr "Nederlands"
-
-#~ msgid "Dutch (Aruba)"
-#~ msgstr "Nederlands (Aruba)"
-
-#~ msgid "Dutch (Belgium)"
-#~ msgstr "Nederlands (België)"
-
-#~ msgid "Dutch (Caribbean Netherlands)"
-#~ msgstr "Nederlands (Caribisch Nederland)"
-
-#~ msgid "Dutch (Curaçao)"
-#~ msgstr "Nederlands (Curaçao)"
-
-#~ msgid "Dutch (Netherlands)"
-#~ msgstr "Nederlands (Nederland)"
-
-#~ msgid "Dutch (Sint Maarten)"
-#~ msgstr "Nederlands (Sint Maarten)"
-
-#~ msgid "Dutch (Suriname)"
-#~ msgstr "Nederlands (Suriname)"
-
-#~ msgid "Dzongkha"
-#~ msgstr "Dzongkha"
-
-#~ msgid "Dzongkha (Bhutan)"
-#~ msgstr "Dzongkha (Bhutan)"
-
-#~ msgid "English"
-#~ msgstr "Engels"
-
-#~ msgid "English (American Samoa)"
-#~ msgstr "Engels (Amerikaans Samoa)"
-
-#~ msgid "English (Anguilla)"
-#~ msgstr "Engels (Anguilla)"
-
-#~ msgid "English (Antigua & Barbuda)"
-#~ msgstr "Engels (Antigua en Barbuda)"
-
-#~ msgid "English (Australia)"
-#~ msgstr "Nederlands (Nederland)"
-
-#~ msgid "English (Bahamas)"
-#~ msgstr "Engels (Bahama's)"
-
-#~ msgid "English (Barbados)"
-#~ msgstr "Engels (Barbados)"
-
-#~ msgid "English (Belgium)"
-#~ msgstr "Engels (België)"
-
-#~ msgid "English (Belize)"
-#~ msgstr "Engels (Belize)"
-
-#~ msgid "English (Bermuda)"
-#~ msgstr "Engels (Bermuda)"
-
-#~ msgid "English (Botswana)"
-#~ msgstr "Engels (Botswana)"
-
-#~ msgid "English (British Indian Ocean Territory)"
-#~ msgstr "Engels (Brits Indische Oceaanterritorium)"
-
-#~ msgid "English (British Virgin Islands)"
-#~ msgstr "Engels (Britse Maagdeneilanden)"
-
-#~ msgid "English (Cameroon)"
-#~ msgstr "Engels (Kameroen)"
-
-#~ msgid "English (Canada)"
-#~ msgstr "Engels (Canada)"
-
-#~ msgid "English (Cayman Islands)"
-#~ msgstr "Engels (Kaaimaneilanden)"
-
-#~ msgid "English (Christmas Island)"
-#~ msgstr "Engels (Kerst-eiland)"
-
-#~ msgid "English (Cocos (Keeling) Islands)"
-#~ msgstr "Nederlands (Cocos (Keeling) Eilanden)"
-
-#~ msgid "English (Cook Islands)"
-#~ msgstr "Engels (Cookeilanden)"
-
-#~ msgid "English (Diego Garcia)"
-#~ msgstr "Nederlands (Diego Garcia)"
-
-#~ msgid "English (Dominica)"
-#~ msgstr "Engels (Dominica)"
-
-#~ msgid "English (Eritrea)"
-#~ msgstr "Engels (Eritrea)"
-
-#~ msgid "English (Falkland Islands)"
-#~ msgstr "Engels (Falklandeilanden)"
-
-#~ msgid "English (Fiji)"
-#~ msgstr "Engels (Fiji)"
-
-#~ msgid "English (Gambia)"
-#~ msgstr "Engels (Gambia)"
-
-#~ msgid "English (Ghana)"
-#~ msgstr "Engels (Ghana)"
-
-#~ msgid "English (Gibraltar)"
-#~ msgstr "Engels (Gibraltar)"
-
-#~ msgid "English (Grenada)"
-#~ msgstr "Engels (Grenada)"
-
-#~ msgid "English (Guam)"
-#~ msgstr "Engels (Guam)"
-
-#~ msgid "English (Guernsey)"
-#~ msgstr "Engels (Guernsey)"
-
-#~ msgid "English (Guyana)"
-#~ msgstr "Engels (Guyana)"
-
-#~ msgid "English (Hong Kong SAR China)"
-#~ msgstr "Engels (Speciale Administratieve Regio Hongkong, China)"
-
-#~ msgid "English (India)"
-#~ msgstr "Engels (India)"
-
-#~ msgid "English (Ireland)"
-#~ msgstr "Engels (Ierland)"
-
-#~ msgid "English (Isle of Man)"
-#~ msgstr "Engels (Eiland Man)"
-
-#~ msgid "English (Jamaica)"
-#~ msgstr "Engels (Jamaica)"
-
-#~ msgid "English (Jersey)"
-#~ msgstr "Engels (Jersey)"
-
-#~ msgid "English (Kenya)"
-#~ msgstr "Engels (Kenia)"
-
-#~ msgid "English (Kiribati)"
-#~ msgstr "Engels (Kiribati)"
-
-#~ msgid "English (Lesotho)"
-#~ msgstr "Engels (Lesotho)"
-
-#~ msgid "English (Liberia)"
-#~ msgstr "Engels (Liberia)"
-
-#~ msgid "English (Macau SAR China)"
-#~ msgstr "Engels (Speciale Administratieve Regio Macau, China)"
-
-#~ msgid "English (Madagascar)"
-#~ msgstr "Engels (Madagaskar)"
-
-#~ msgid "English (Malawi)"
-#~ msgstr "Engels (Malawi)"
-
-#~ msgid "English (Malaysia)"
-#~ msgstr "Engels (Maleisië)"
-
-#~ msgid "English (Malta)"
-#~ msgstr "Engels (Malta)"
-
-#~ msgid "English (Marshall Islands)"
-#~ msgstr "Engels (Marshalleilanden)"
-
-#~ msgid "English (Mauritius)"
-#~ msgstr "Engels (Mauritius)"
-
-#~ msgid "English (Micronesia)"
-#~ msgstr "Engels (Micronesië)"
-
-#~ msgid "English (Montserrat)"
-#~ msgstr "Engels (Montserrat)"
-
-#~ msgid "English (Namibia)"
-#~ msgstr "Engels (Namibië)"
-
-#~ msgid "English (Nauru)"
-#~ msgstr "Engels (Nauru)"
-
-#~ msgid "English (New Zealand)"
-#~ msgstr "Engels (Nieuw-Zeeland)"
-
-#~ msgid "English (Nigeria)"
-#~ msgstr "Engels (Nigeria)"
-
-#~ msgid "English (Niue)"
-#~ msgstr "Engels (Niue)"
-
-#~ msgid "English (Norfolk Island)"
-#~ msgstr "Engels (Norfolk)"
-
-#~ msgid "English (Northern Mariana Islands)"
-#~ msgstr "Engels (Noordelijke Marianen)"
-
-#~ msgid "English (Pakistan)"
-#~ msgstr "Engels (Pakistan)"
-
-#~ msgid "English (Palau)"
-#~ msgstr "Engels (Palau)"
-
-#~ msgid "English (Papua New Guinea)"
-#~ msgstr "Engels (Papoea-Nieuw-Guinea)"
-
-#~ msgid "English (Philippines)"
-#~ msgstr "Engels (Filippijnen)"
-
-#~ msgid "English (Pitcairn Islands)"
-#~ msgstr "Engels (Pitcairneilanden)"
-
-#~ msgid "English (Puerto Rico)"
-#~ msgstr "Engels (Puerto Rico)"
-
-#~ msgid "English (Rwanda)"
-#~ msgstr "Engels (Rwanda)"
-
-#~ msgid "English (Samoa)"
-#~ msgstr "Engels (Samoa)"
-
-#~ msgid "English (Seychelles)"
-#~ msgstr "Engels (Seychellen)"
-
-#~ msgid "English (Sierra Leone)"
-#~ msgstr "Engels (Sierra Leone)"
-
-#~ msgid "English (Singapore)"
-#~ msgstr "Engels (Singapore)"
-
-#~ msgid "English (Sint Maarten)"
-#~ msgstr "Engels (Sint Maarten)"
-
-#~ msgid "English (Solomon Islands)"
-#~ msgstr "Engels (Salomonseilanden)"
-
-#~ msgid "English (South Africa)"
-#~ msgstr "Engels (Zuid-Afrika)"
-
-#~ msgid "English (South Sudan)"
-#~ msgstr "Engels (Zuid-Soedan)"
-
-#~ msgid "English (St. Helena)"
-#~ msgstr "Engels (Sint-Helena)"
-
-#~ msgid "English (St. Kitts & Nevis)"
-#~ msgstr "Engels (Saint Kitts en Nevis)"
-
-#~ msgid "English (St. Lucia)"
-#~ msgstr "Engels (Saint Lucia)"
-
-#~ msgid "English (St. Vincent & Grenadines)"
-#~ msgstr "Engels (Saint Vincent en de Grenadines)"
-
-#~ msgid "English (Sudan)"
-#~ msgstr "Engels (Soedan)"
-
-#~ msgid "English (Swaziland)"
-#~ msgstr "Engels (Swaziland)"
-
-#~ msgid "English (Tanzania)"
-#~ msgstr "Engels (Tanzania)"
-
-#~ msgid "English (Tokelau)"
-#~ msgstr "Engels (Tokelau)"
-
-#~ msgid "English (Tonga)"
-#~ msgstr "Engels (Tonga)"
-
-#~ msgid "English (Trinidad & Tobago)"
-#~ msgstr "Engels (Trinidad en Tobago)"
-
-#~ msgid "English (Turks & Caicos Islands)"
-#~ msgstr "Engels (Turks- en Caicoseilanden)"
-
-#~ msgid "English (Tuvalu)"
-#~ msgstr "Engels (Tuvalu)"
-
-#~ msgid "English (U.S. Outlying Islands)"
-#~ msgstr "Engels (Amerikaanse afgelegen eilanden)"
-
-#~ msgid "English (U.S. Virgin Islands)"
-#~ msgstr "Engels (Amerikaanse Maagdeneilanden)"
-
-#~ msgid "English (Uganda)"
-#~ msgstr "Engels (Oeganda)"
-
-#~ msgid "English (United Kingdom)"
-#~ msgstr "Engels (Verenigd Koninkrijk)"
-
-#~ msgid "English (United States)"
-#~ msgstr "Engels (Verenigde Staten)"
-
-#~ msgid "English (Vanuatu)"
-#~ msgstr "Engels (Vanuatu)"
-
-#~ msgid "English (Zambia)"
-#~ msgstr "Engels (Zambia)"
-
-#~ msgid "English (Zimbabwe)"
-#~ msgstr "Engels (Zimbabwe)"
-
-#~ msgid "Esperanto"
-#~ msgstr "Esperanto"
-
-#~ msgid "Estonian"
-#~ msgstr "Ests"
-
-#~ msgid "Estonian (Estonia)"
-#~ msgstr "Ests (Estland)"
-
-#~ msgid "Ewe"
-#~ msgstr "Ewe"
-
-#~ msgid "Ewe (Ghana)"
-#~ msgstr "Ewe (Ghana)"
-
-#~ msgid "Ewe (Togo)"
-#~ msgstr "Ewe (Togo)"
-
-#~ msgid "Faroese"
-#~ msgstr "Faeröers"
-
-#~ msgid "Faroese (Faroe Islands)"
-#~ msgstr "Faeröers (Faeröer)"
-
-#~ msgid "Finnish"
-#~ msgstr "Fins"
-
-#~ msgid "Finnish (Finland)"
-#~ msgstr "Fins (Finland)"
-
-#~ msgid "French"
-#~ msgstr "Frans"
-
-#~ msgid "French (Algeria)"
-#~ msgstr "Frans (Algerije)"
-
-#~ msgid "French (Belgium)"
-#~ msgstr "Frans (België)"
-
-#~ msgid "French (Benin)"
-#~ msgstr "Frans (Benin)"
-
-#~ msgid "French (Burkina Faso)"
-#~ msgstr "Frans (Burkina Faso)"
-
-#~ msgid "French (Burundi)"
-#~ msgstr "Frans (Burundi)"
-
-#~ msgid "French (Cameroon)"
-#~ msgstr "Frans (Kameroen)"
-
-#~ msgid "French (Canada)"
-#~ msgstr "Frans (Canada)"
-
-#~ msgid "French (Central African Republic)"
-#~ msgstr "Frans (Centraal-Afrikaanse Republiek)"
-
-#~ msgid "French (Chad)"
-#~ msgstr "Frans (Tsjaad)"
-
-#~ msgid "French (Comoros)"
-#~ msgstr "Frans (Comoren)"
-
-#~ msgid "French (Congo - Brazzaville)"
-#~ msgstr "Frans (Congo - Brazzaville)"
-
-#~ msgid "French (Congo - Kinshasa)"
-#~ msgstr "Frans (Congo - Kinshasa)"
-
-#~ msgid "French (Côte d’Ivoire)"
-#~ msgstr "Frans (Ivoorkust)"
-
-#~ msgid "French (Djibouti)"
-#~ msgstr "Frans (Djibouti)"
-
-#~ msgid "French (Equatorial Guinea)"
-#~ msgstr "Frans (Equatoriaal-Guinea)"
-
-#~ msgid "French (France)"
-#~ msgstr "Frans (Frankrijk)"
-
-#~ msgid "French (French Guiana)"
-#~ msgstr "Frans (Frans-Guyana)"
-
-#~ msgid "French (French Polynesia)"
-#~ msgstr "Frans (Frans-Polynesië)"
-
-#~ msgid "French (Gabon)"
-#~ msgstr "Frans (Gabon)"
-
-#~ msgid "French (Guadeloupe)"
-#~ msgstr "Frans (Guadeloupe)"
-
-#~ msgid "French (Guinea)"
-#~ msgstr "Frans (Guinee)"
-
-#~ msgid "French (Haiti)"
-#~ msgstr "Frans (Haïti)"
-
-#~ msgid "French (Luxembourg)"
-#~ msgstr "Frans (Luxemburg)"
-
-#~ msgid "French (Madagascar)"
-#~ msgstr "Frans (Madagaskar)"
-
-#~ msgid "French (Mali)"
-#~ msgstr "Frans (Mali)"
-
-#~ msgid "French (Martinique)"
-#~ msgstr "Frans (Martinique)"
-
-#~ msgid "French (Mauritania)"
-#~ msgstr "Frans (Mauritanië)"
-
-#~ msgid "French (Mauritius)"
-#~ msgstr "Frans (Mauritius)"
-
-#~ msgid "French (Mayotte)"
-#~ msgstr "Frans (Mayotte)"
-
-#~ msgid "French (Monaco)"
-#~ msgstr "Frans (Monaco)"
-
-#~ msgid "French (Morocco)"
-#~ msgstr "Frans (Marokko)"
-
-#~ msgid "French (New Caledonia)"
-#~ msgstr "Frans (Nieuw-Caledonië)"
-
-#~ msgid "French (Niger)"
-#~ msgstr "Frans (Niger)"
-
-#~ msgid "French (Réunion)"
-#~ msgstr "Frans (Réunion)"
-
-#~ msgid "French (Rwanda)"
-#~ msgstr "Frans (Rwanda)"
-
-#~ msgid "French (Senegal)"
-#~ msgstr "Frans (Senegal)"
-
-#~ msgid "French (Seychelles)"
-#~ msgstr "Frans (Seychellen)"
-
-#~ msgid "French (St. Barthélemy)"
-#~ msgstr "Frans (Saint-Barthélemy)"
-
-#~ msgid "French (St. Martin)"
-#~ msgstr "Frans (Sint-Maarten)"
-
-#~ msgid "French (St. Pierre & Miquelon)"
-#~ msgstr "Frans (Saint-Pierre en Miquelon)"
-
-#~ msgid "French (Switzerland)"
-#~ msgstr "Frans (Zwitserland)"
-
-#~ msgid "French (Syria)"
-#~ msgstr "Frans (Syrië)"
-
-#~ msgid "French (Togo)"
-#~ msgstr "Frans (Togo)"
-
-#~ msgid "French (Tunisia)"
-#~ msgstr "Frans (Tunesië)"
-
-#~ msgid "French (Vanuatu)"
-#~ msgstr "Frans (Vanuatu)"
-
-#~ msgid "French (Wallis & Futuna)"
-#~ msgstr "Frans (Wallis en Futuna)"
-
-#~ msgid "Fulah"
-#~ msgstr "Fula"
-
-#~ msgid "Fulah (Cameroon)"
-#~ msgstr "Fula (Kameroen)"
-
-#~ msgid "Fulah (Guinea)"
-#~ msgstr "Fula (Guinee)"
-
-#~ msgid "Fulah (Mauritania)"
-#~ msgstr "Fula (Mauritanië)"
-
-#~ msgid "Fulah (Senegal)"
-#~ msgstr "Fula (Senegal)"
-
-#~ msgid "Galician"
-#~ msgstr "Galicisch"
-
-#~ msgid "Galician (Spain)"
-#~ msgstr "Galicisch (Spanje)"
-
-#~ msgid "Ganda"
-#~ msgstr "Ganda"
-
-#~ msgid "Ganda (Uganda)"
-#~ msgstr "Ganda (Oeganda)"
-
-#~ msgid "Georgian"
-#~ msgstr "Georgisch"
-
-#~ msgid "Georgian (Georgia)"
-#~ msgstr "Georgië (Georgië)"
-
-#~ msgid "German"
-#~ msgstr "Duits"
-
-#~ msgid "German (Austria)"
-#~ msgstr "Duits (Oostenrijk)"
-
-#~ msgid "German (Belgium)"
-#~ msgstr "Duits (België)"
-
-#~ msgid "German (Germany)"
-#~ msgstr "Duits (Duitsland)"
-
-#~ msgid "German (Liechtenstein)"
-#~ msgstr "Duits (Liechtenstein)"
-
-#~ msgid "German (Luxembourg)"
-#~ msgstr "Duits (Luxemburg)"
-
-#~ msgid "German (Switzerland)"
-#~ msgstr "Duits (Zwitserland)"
-
-#~ msgid "Greek"
-#~ msgstr "Grieks"
-
-#~ msgid "Greek (Cyprus)"
-#~ msgstr "Grieks (Cyprus)"
-
-#~ msgid "Greek (Greece)"
-#~ msgstr "Grieks (Griekenland)"
-
-#~ msgid "Gujarati"
-#~ msgstr "Gujarati"
-
-#~ msgid "Gujarati (India)"
-#~ msgstr "Gujarati (India)"
-
-#~ msgid "Hausa"
-#~ msgstr "Hausa"
-
-#~ msgid "Hausa (Ghana)"
-#~ msgstr "Hausa (Ghana)"
-
-#~ msgid "Hausa (Latin, Ghana)"
-#~ msgstr "Hausa (Latijn, Ghana)"
-
-#~ msgid "Hausa (Latin, Niger)"
-#~ msgstr "Hausa (Latijn, Niger)"
-
-#~ msgid "Hausa (Latin, Nigeria)"
-#~ msgstr "Hausa (Latijn, Nigeria)"
-
-#~ msgid "Hausa (Latin)"
-#~ msgstr "Hausa (Latijn)"
-
-#~ msgid "Hausa (Niger)"
-#~ msgstr "Hausa (Niger)"
-
-#~ msgid "Hausa (Nigeria)"
-#~ msgstr "Hausa (Nigeria)"
-
-#~ msgid "Hebrew"
-#~ msgstr "Hebreeuws"
-
-#~ msgid "Hebrew (Israel)"
-#~ msgstr "Hebreeuws (Israël)"
-
-#~ msgid "Hindi"
-#~ msgstr "Hindi"
-
-#~ msgid "Hindi (India)"
-#~ msgstr "Hindi (India)"
-
-#~ msgid "Hungarian"
-#~ msgstr "Hongaars"
-
-#~ msgid "Hungarian (Hungary)"
-#~ msgstr "Hongaars (Hongarije)"
-
-#~ msgid "Icelandic"
-#~ msgstr "IJslands"
-
-#~ msgid "Icelandic (Iceland)"
-#~ msgstr "IJslands (IJsland)"
-
-#~ msgid "Igbo"
-#~ msgstr "Igbo"
-
-#~ msgid "Igbo (Nigeria)"
-#~ msgstr "Igbo (Nigeria)"
-
-#~ msgid "Indonesian"
-#~ msgstr "Indonesisch"
-
-#~ msgid "Indonesian (Indonesia)"
-#~ msgstr "Indonesisch (Indonesië)"
-
-#~ msgid "Irish"
-#~ msgstr "Iers"
-
-#~ msgid "Irish (Ireland)"
-#~ msgstr "Iers (Ierland)"
-
-#~ msgid "Italian"
-#~ msgstr "Italiaans"
-
-#~ msgid "Italian (Italy)"
-#~ msgstr "Italiaans (Italië)"
-
-#~ msgid "Italian (San Marino)"
-#~ msgstr "Italiaans (San Marino)"
-
-#~ msgid "Italian (Switzerland)"
-#~ msgstr "Italiaans (Zwitserland)"
-
-#~ msgid "Japanese"
-#~ msgstr "Japans"
-
-#~ msgid "Japanese (Japan)"
-#~ msgstr "Japans (Japan)"
-
-#~ msgid "Kalaallisut"
-#~ msgstr "Groenlands"
-
-#~ msgid "Kalaallisut (Greenland)"
-#~ msgstr "Kalaallisut (Groenland)"
-
-#~ msgid "Kannada"
-#~ msgstr "Canada"
-
-#~ msgid "Kannada (India)"
-#~ msgstr "Kannada (India)"
-
-#~ msgid "Kashmiri"
-#~ msgstr "Kasjmirs"
-
-#~ msgid "Kashmiri (Arabic, India)"
-#~ msgstr "Kashmiri (Arabisch, India)"
-
-#~ msgid "Kashmiri (Arabic)"
-#~ msgstr "Kashmiri (Arabisch)"
-
-#~ msgid "Kashmiri (India)"
-#~ msgstr "Kashmiri (India)"
-
-#~ msgid "Kazakh"
-#~ msgstr "Kazachs"
-
-#~ msgid "Kazakh (Cyrillic, Kazakhstan)"
-#~ msgstr "Kazachs (Cyrillisch, Kazachstan)"
-
-#~ msgid "Kazakh (Cyrillic)"
-#~ msgstr "Kazachs (Cyrillisch)"
-
-#~ msgid "Kazakh (Kazakhstan)"
-#~ msgstr "Kazachs (Kazachstan)"
-
-#~ msgid "Khmer"
-#~ msgstr "Khmer"
-
-#~ msgid "Khmer (Cambodia)"
-#~ msgstr "Khmer (Cambodja)"
-
-#~ msgid "Kikuyu"
-#~ msgstr "Gikuyu"
-
-#~ msgid "Kikuyu (Kenya)"
-#~ msgstr "Kikuyu (Kenia)"
-
-#~ msgid "Kinyarwanda"
-#~ msgstr "Kinyarwanda"
-
-#~ msgid "Kinyarwanda (Rwanda)"
-#~ msgstr "Kinyarwanda (Rwanda)"
-
-#~ msgid "Korean"
-#~ msgstr "Koreaans"
-
-#~ msgid "Korean (North Korea)"
-#~ msgstr "Koreaans (Noord-Korea)"
-
-#~ msgid "Korean (South Korea)"
-#~ msgstr "Koreaans (Zuid-Korea)"
-
-#~ msgid "Kyrgyz"
-#~ msgstr "Kirgizisch"
-
-#~ msgid "Kyrgyz (Cyrillic, Kyrgyzstan)"
-#~ msgstr "Kirgizisch (Cyrillisch, Kirgizië)"
-
-#~ msgid "Kyrgyz (Cyrillic)"
-#~ msgstr "Kirgizisch (Cyrillisch)"
-
-#~ msgid "Kyrgyz (Kyrgyzstan)"
-#~ msgstr "Kirgizisch (Kirgizië)"
-
-#~ msgid "Lao"
-#~ msgstr "LAO"
-
-#~ msgid "Lao (Laos)"
-#~ msgstr "Laotisch (Laos)"
-
-#~ msgid "Latvian"
-#~ msgstr "Lets"
-
-#~ msgid "Latvian (Latvia)"
-#~ msgstr "Lets (Letland)"
-
-#~ msgid "Lingala"
-#~ msgstr "Lingala"
-
-#~ msgid "Lingala (Angola)"
-#~ msgstr "Lingala (Angola)"
-
-#~ msgid "Lingala (Central African Republic)"
-#~ msgstr "Lingala (Centraal-Afrikaanse Republiek)"
-
-#~ msgid "Lingala (Congo - Brazzaville)"
-#~ msgstr "Lingala (Congo - Brazzaville)"
-
-#~ msgid "Lingala (Congo - Kinshasa)"
-#~ msgstr "Lingala (Congo - Kinshasa)"
-
-#~ msgid "Lithuanian"
-#~ msgstr "Litouws"
-
-#~ msgid "Lithuanian (Lithuania)"
-#~ msgstr "Litouws (Litouwen)"
-
-#~ msgid "Luba-Katanga"
-#~ msgstr "Luba Katanga"
-
-#~ msgid "Luba-Katanga (Congo - Kinshasa)"
-#~ msgstr "Luba-Katanga (Congo - Kinshasa)"
-
-#~ msgid "Luxembourgish"
-#~ msgstr "Luxemburgs"
-
-#~ msgid "Luxembourgish (Luxembourg)"
-#~ msgstr "Luxemburgs (Luxemburg)"
-
-#~ msgid "Macedonian"
-#~ msgstr "Macedonisch"
-
-#~ msgid "Macedonian (Macedonia)"
-#~ msgstr "Macedonisch (Macedonië)"
-
-#~ msgid "Malagasy"
-#~ msgstr "Malagassisch"
-
-#~ msgid "Malagasy (Madagascar)"
-#~ msgstr "Malagassisch (Madagaskar)"
-
-#~ msgid "Malay"
-#~ msgstr "Maleis"
-
-#~ msgid "Malay (Brunei)"
-#~ msgstr "Maleis (Brunei)"
-
-#~ msgid "Malay (Latin, Brunei)"
-#~ msgstr "Maleis (Latijns, Brunei)"
-
-#~ msgid "Malay (Latin, Malaysia)"
-#~ msgstr "Maleis (Latijn, Maleisië)"
-
-#~ msgid "Malay (Latin, Singapore)"
-#~ msgstr "Maleis (Latijns alfabet, Singapore)"
-
-#~ msgid "Malay (Latin)"
-#~ msgstr "Maleis (Latijn)"
-
-#~ msgid "Malay (Malaysia)"
-#~ msgstr "Maleis (Maleisië)"
-
-#~ msgid "Malay (Singapore)"
-#~ msgstr "Maleis (Singapore)"
-
-#~ msgid "Malayalam"
-#~ msgstr "Malayalam"
-
-#~ msgid "Malayalam (India)"
-#~ msgstr "Malayalam (India)"
-
-#~ msgid "Maltese"
-#~ msgstr "Maltees"
-
-#~ msgid "Maltese (Malta)"
-#~ msgstr "Maltese (Malta)"
-
-#~ msgid "Manx"
-#~ msgstr "Manx-Gaelisch"
-
-#~ msgid "Manx (Isle of Man)"
-#~ msgstr "Manx (Eiland Man)"
-
-#~ msgid "Marathi"
-#~ msgstr "Marathi"
-
-#~ msgid "Marathi (India)"
-#~ msgstr "Marathi (India)"
-
-#~ msgid "Mongolian"
-#~ msgstr "Mongools"
-
-#~ msgid "Mongolian (Cyrillic, Mongolia)"
-#~ msgstr "Mongools (Cyrillisch, Mongolië)"
-
-#~ msgid "Mongolian (Cyrillic)"
-#~ msgstr "Mongools (Cyrillisch)"
-
-#~ msgid "Mongolian (Mongolia)"
-#~ msgstr "Mongools (Mongolië)"
-
-#~ msgid "Nepali"
-#~ msgstr "Nepalees"
-
-#~ msgid "Nepali (India)"
-#~ msgstr "Nepalees (India)"
-
-#~ msgid "Nepali (Nepal)"
-#~ msgstr "Nepalees (Nepal)"
-
-#~ msgid "North Ndebele"
-#~ msgstr "Noord Ndebele"
-
-#~ msgid "North Ndebele (Zimbabwe)"
-#~ msgstr "Noord-Ndebele (Zimbabwe)"
-
-#~ msgid "Northern Sami"
-#~ msgstr "Noord Samisch"
-
-#~ msgid "Northern Sami (Finland)"
-#~ msgstr "Noord-Samisch (Finland)"
-
-#~ msgid "Northern Sami (Norway)"
-#~ msgstr "Noord-Samisch (Noorwegen)"
-
-#~ msgid "Northern Sami (Sweden)"
-#~ msgstr "Noord-Samisch (Zweden)"
-
-#~ msgid "Norwegian"
-#~ msgstr "Norwegisch"
-
-#~ msgid "Norwegian (Norway)"
-#~ msgstr "Noors (Noorwegen)"
-
-#~ msgid "Norwegian Bokmål"
-#~ msgstr "Noors (Bokmål)"
-
-#~ msgid "Norwegian Bokmål (Norway)"
-#~ msgstr "Noors Bokmål (Noorwegen)"
-
-#~ msgid "Norwegian Bokmål (Svalbard & Jan Mayen)"
-#~ msgstr "Noors (Bokmål) (Svalbard en Jan Mayen)"
-
-#~ msgid "Norwegian Nynorsk"
-#~ msgstr "Noors (Nynorsk)"
-
-#~ msgid "Norwegian Nynorsk (Norway)"
-#~ msgstr "Noors Nynorsk (Noorwegen)"
-
-#~ msgid "Oriya"
-#~ msgstr "Odia"
-
-#~ msgid "Oriya (India)"
-#~ msgstr "Oriya (India)"
-
-#~ msgid "Oromo"
-#~ msgstr "Afaan Oromo"
-
-#~ msgid "Oromo (Ethiopia)"
-#~ msgstr "Oromo (Ethiopië)"
-
-#~ msgid "Oromo (Kenya)"
-#~ msgstr "Oromo (Kenia)"
-
-#~ msgid "Ossetic"
-#~ msgstr "Ossetisch"
-
-#~ msgid "Ossetic (Georgia)"
-#~ msgstr "Ossetisch (Georgië)"
-
-#~ msgid "Ossetic (Russia)"
-#~ msgstr "Ossetisch (Rusland)"
-
-#~ msgid "Pashto"
-#~ msgstr "Pasjtoe"
-
-#~ msgid "Pashto (Afghanistan)"
-#~ msgstr "Pashto (Afghanistan)"
-
-#~ msgid "Persian"
-#~ msgstr "Perzisch"
-
-#~ msgid "Persian (Afghanistan)"
-#~ msgstr "Perzisch (Afghanistan)"
-
-#~ msgid "Persian (Iran)"
-#~ msgstr "Perzisch (Iran)"
-
-#~ msgid "Polish"
-#~ msgstr "Pools"
-
-#~ msgid "Polish (Poland)"
-#~ msgstr "Pools (Polen)"
-
-#~ msgid "Portuguese"
-#~ msgstr "Portugees"
-
-#~ msgid "Portuguese (Angola)"
-#~ msgstr "Portugees (Angola)"
-
-#~ msgid "Portuguese (Brazil)"
-#~ msgstr "Portugees (Brazilië)"
-
-#~ msgid "Portuguese (Cape Verde)"
-#~ msgstr "Portugees (Kaapverdië)"
-
-#~ msgid "Portuguese (Guinea-Bissau)"
-#~ msgstr "Portugees (Guinee-Bissau)"
-
-#~ msgid "Portuguese (Macau SAR China)"
-#~ msgstr "Portugees (Speciale Administratieve Regio Macau, China)"
-
-#~ msgid "Portuguese (Mozambique)"
-#~ msgstr "Portugees (Mozambique)"
-
-#~ msgid "Portuguese (Portugal)"
-#~ msgstr "Portugees (Portugal)"
-
-#~ msgid "Portuguese (São Tomé & Príncipe)"
-#~ msgstr "Portugees (São Tomé en Príncipe)"
-
-#~ msgid "Portuguese (Timor-Leste)"
-#~ msgstr "Portugees (Oost-Timor)"
-
-#~ msgid "Punjabi"
-#~ msgstr "Punjabi"
-
-#~ msgid "Punjabi (Arabic, Pakistan)"
-#~ msgstr "Punjabi (Arabisch, Pakistan)"
-
-#~ msgid "Punjabi (Arabic)"
-#~ msgstr "Punjabi (Arabisch)"
-
-#~ msgid "Punjabi (Gurmukhi, India)"
-#~ msgstr "Punjabi (Gurmukhi, India)"
-
-#~ msgid "Punjabi (Gurmukhi)"
-#~ msgstr "Punjabi (Gurmukhi)"
-
-#~ msgid "Punjabi (India)"
-#~ msgstr "Punjabi (India)"
-
-#~ msgid "Punjabi (Pakistan)"
-#~ msgstr "Punjabi (Pakistan)"
-
-#~ msgid "Quechua"
-#~ msgstr "Quechua"
-
-#~ msgid "Quechua (Bolivia)"
-#~ msgstr "Quechua (Bolivia)"
-
-#~ msgid "Quechua (Ecuador)"
-#~ msgstr "Quechua (Ecuador)"
-
-#~ msgid "Quechua (Peru)"
-#~ msgstr "Quechua (Peru)"
-
-#~ msgid "Romanian"
-#~ msgstr "Roemeens"
-
-#~ msgid "Romanian (Moldova)"
-#~ msgstr "Roemeens (Moldavië)"
-
-#~ msgid "Romanian (Romania)"
-#~ msgstr "Roemeens (Roemenië)"
-
-#~ msgid "Romansh"
-#~ msgstr "Reto-Romaans"
-
-#~ msgid "Romansh (Switzerland)"
-#~ msgstr "Reto-Romaans (Zwitserland)"
-
-#~ msgid "Rundi"
-#~ msgstr "Rundi"
-
-#~ msgid "Rundi (Burundi)"
-#~ msgstr "Rundi (Burundi)"
-
-#~ msgid "Russian"
-#~ msgstr "Russisch"
-
-#~ msgid "Russian (Belarus)"
-#~ msgstr "Russisch (Wit-Rusland)"
-
-#~ msgid "Russian (Kazakhstan)"
-#~ msgstr "Russisch (Kazachstan)"
-
-#~ msgid "Russian (Kyrgyzstan)"
-#~ msgstr "Russisch (Kirgizië)"
-
-#~ msgid "Russian (Moldova)"
-#~ msgstr "Russisch (Moldavië)"
-
-#~ msgid "Russian (Russia)"
-#~ msgstr "Russisch (Rusland)"
-
-#~ msgid "Russian (Ukraine)"
-#~ msgstr "Russisch (Oekraïne)"
-
-#~ msgid "Sango"
-#~ msgstr "Sango"
-
-#~ msgid "Sango (Central African Republic)"
-#~ msgstr "Sango (Centraal-Afrikaanse Republiek)"
-
-#~ msgid "Scottish Gaelic"
-#~ msgstr "Schots-Gaelisch"
-
-#~ msgid "Scottish Gaelic (United Kingdom)"
-#~ msgstr "Schots-Gaelisch (Verenigd Koninkrijk)"
-
-#~ msgid "Serbian"
-#~ msgstr "Servisch"
-
-#~ msgid "Serbian (Bosnia & Herzegovina)"
-#~ msgstr "Servisch (Bosnië en Herzegovina)"
-
-#~ msgid "Serbian (Cyrillic, Bosnia & Herzegovina)"
-#~ msgstr "Servisch (Cyrillisch, Bosnië en Herzegovina)"
-
-#~ msgid "Serbian (Cyrillic, Kosovo)"
-#~ msgstr "Servisch (Cyrillisch, Kosovo)"
-
-#~ msgid "Serbian (Cyrillic, Montenegro)"
-#~ msgstr "Servisch (Cyrillisch, Montenegro)"
-
-#~ msgid "Serbian (Cyrillic, Serbia)"
-#~ msgstr "Servisch (Cyrillisch, Servië)"
-
-#~ msgid "Serbian (Cyrillic)"
-#~ msgstr "Servisch (Cyrillisch)"
-
-#~ msgid "Serbian (Kosovo)"
-#~ msgstr "Servisch (Kosovo)"
-
-#~ msgid "Serbian (Latin, Bosnia & Herzegovina)"
-#~ msgstr "Servisch (Latijns alfabet, Bosnië en Herzegovina)"
-
-#~ msgid "Serbian (Latin, Kosovo)"
-#~ msgstr "Servisch (Latijns alfabet, Kosovo)"
-
-#~ msgid "Serbian (Latin, Montenegro)"
-#~ msgstr "Servisch (Latijns alfabet, Montenegro)"
-
-#~ msgid "Serbian (Latin, Serbia)"
-#~ msgstr "Servisch (Latijns alfabet, Servië)"
-
-#~ msgid "Serbian (Latin)"
-#~ msgstr "Servisch (Latijns alfabet)"
-
-#~ msgid "Serbian (Montenegro)"
-#~ msgstr "Servisch (Montenegro)"
-
-#~ msgid "Serbian (Serbia)"
-#~ msgstr "Servisch (Servië)"
-
-#~ msgid "Serbo-Croatian"
-#~ msgstr "Servo-Kroatisch"
-
-#~ msgid "Serbo-Croatian (Bosnia & Herzegovina)"
-#~ msgstr "Servo-Kroatisch (Bosnië en Herzegovina)"
-
-#~ msgid "Shona"
-#~ msgstr "Shona"
-
-#~ msgid "Shona (Zimbabwe)"
-#~ msgstr "Shona (Zimbabwe)"
-
-#~ msgid "Sichuan Yi"
-#~ msgstr "Sichuan Yi"
-
-#~ msgid "Sichuan Yi (China)"
-#~ msgstr "Sichuan Yi (China)"
-
-#~ msgid "Sinhala"
-#~ msgstr "Singalees"
-
-#~ msgid "Sinhala (Sri Lanka)"
-#~ msgstr "Sinhala (Sri Lanka)"
-
-#~ msgid "Slovak"
-#~ msgstr "Slowaaks"
-
-#~ msgid "Slovak (Slovakia)"
-#~ msgstr "Slowaaks (Slowakije)"
-
-#~ msgid "Slovenian"
-#~ msgstr "Sloveens"
-
-#~ msgid "Slovenian (Slovenia)"
-#~ msgstr "Sloveens (Slovenië)"
-
-#~ msgid "Somali"
-#~ msgstr "Somalisch"
-
-#~ msgid "Somali (Djibouti)"
-#~ msgstr "Somalisch (Djibouti)"
-
-#~ msgid "Somali (Ethiopia)"
-#~ msgstr "Somali (Ethiopië)"
-
-#~ msgid "Somali (Kenya)"
-#~ msgstr "Somalisch (Kenia)"
-
-#~ msgid "Somali (Somalia)"
-#~ msgstr "Somalisch (Somalië)"
-
-#~ msgid "Spanish"
-#~ msgstr "Spaans"
-
-#~ msgid "Spanish (Argentina)"
-#~ msgstr "Spaans (Argentinië)"
-
-#~ msgid "Spanish (Bolivia)"
-#~ msgstr "Spaans (Bolivia)"
-
-#~ msgid "Spanish (Canary Islands)"
-#~ msgstr "Spaans (Canarische Eilanden)"
-
-#~ msgid "Spanish (Ceuta & Melilla)"
-#~ msgstr "Spaans (Ceuta en Melilla)"
-
-#~ msgid "Spanish (Chile)"
-#~ msgstr "Spaans (Chili)"
-
-#~ msgid "Spanish (Colombia)"
-#~ msgstr "Spaans (Colombia)"
-
-#~ msgid "Spanish (Costa Rica)"
-#~ msgstr "Spaans (Costa Rica)"
-
-#~ msgid "Spanish (Cuba)"
-#~ msgstr "Spaans (Cuba)"
-
-#~ msgid "Spanish (Dominican Republic)"
-#~ msgstr "Spaans (Dominicaanse Republiek)"
-
-#~ msgid "Spanish (Ecuador)"
-#~ msgstr "Spaans (Ecuador)"
-
-#~ msgid "Spanish (El Salvador)"
-#~ msgstr "Spaans (El Salvador)"
-
-#~ msgid "Spanish (Equatorial Guinea)"
-#~ msgstr "Spaans (Equatoriaal-Guinea)"
-
-#~ msgid "Spanish (Guatemala)"
-#~ msgstr "Spaans (Guatemala)"
-
-#~ msgid "Spanish (Honduras)"
-#~ msgstr "Spaans (Honduras)"
-
-#~ msgid "Spanish (Mexico)"
-#~ msgstr "Spaans (Mexico)"
-
-#~ msgid "Spanish (Nicaragua)"
-#~ msgstr "Spaans (Nicaragua)"
-
-#~ msgid "Spanish (Panama)"
-#~ msgstr "Spaans (Panama)"
-
-#~ msgid "Spanish (Paraguay)"
-#~ msgstr "Spaans (Paraguay)"
-
-#~ msgid "Spanish (Peru)"
-#~ msgstr "Spaans (Peru)"
-
-#~ msgid "Spanish (Philippines)"
-#~ msgstr "Spaans (Filippijnen)"
-
-#~ msgid "Spanish (Puerto Rico)"
-#~ msgstr "Spaans (Puerto Rico)"
-
-#~ msgid "Spanish (Spain)"
-#~ msgstr "Spaans (Spanje)"
-
-#~ msgid "Spanish (United States)"
-#~ msgstr "Spaans (Verenigde Staten)"
-
-#~ msgid "Spanish (Uruguay)"
-#~ msgstr "Spaans (Uruguay)"
-
-#~ msgid "Spanish (Venezuela)"
-#~ msgstr "Spaans (Venezuela)"
-
-#~ msgid "Swahili"
-#~ msgstr "Swahili"
-
-#~ msgid "Swahili (Kenya)"
-#~ msgstr "Swahili (Kenia)"
-
-#~ msgid "Swahili (Tanzania)"
-#~ msgstr "Swahili (Tanzania)"
-
-#~ msgid "Swahili (Uganda)"
-#~ msgstr "Swahili (Oeganda)"
-
-#~ msgid "Swedish"
-#~ msgstr "Zweeds"
-
-#~ msgid "Swedish (Åland Islands)"
-#~ msgstr "Zweeds (Ålandseilanden)"
-
-#~ msgid "Swedish (Finland)"
-#~ msgstr "Zweeds (Finland)"
-
-#~ msgid "Swedish (Sweden)"
-#~ msgstr "Zweeds (Zweden)"
-
-#~ msgid "Tagalog"
-#~ msgstr "Tagalog"
-
-#~ msgid "Tagalog (Philippines)"
-#~ msgstr "Tagalog (Filippijnen)"
-
-#~ msgid "Tamil"
-#~ msgstr "Tamil"
-
-#~ msgid "Tamil (India)"
-#~ msgstr "Tamil (India)"
-
-#~ msgid "Tamil (Malaysia)"
-#~ msgstr "Tamil (Maleisië)"
-
-#~ msgid "Tamil (Singapore)"
-#~ msgstr "Tamil (Singapore)"
-
-#~ msgid "Tamil (Sri Lanka)"
-#~ msgstr "Tamil (Sri Lanka)"
-
-#~ msgid "Telugu"
-#~ msgstr "Telugu"
-
-#~ msgid "Telugu (India)"
-#~ msgstr "Telugu (India)"
-
-#~ msgid "Thai"
-#~ msgstr "Thais"
-
-#~ msgid "Thai (Thailand)"
-#~ msgstr "Thais (Thailand)"
-
-#~ msgid "Tibetan"
-#~ msgstr "Tibetaans"
-
-#~ msgid "Tibetan (China)"
-#~ msgstr "Tibetaans (China)"
-
-#~ msgid "Tibetan (India)"
-#~ msgstr "Tibetaans (India)"
-
-#~ msgid "Tigrinya"
-#~ msgstr "Tigrinya"
-
-#~ msgid "Tigrinya (Eritrea)"
-#~ msgstr "Tigrinya (Eritrea)"
-
-#~ msgid "Tigrinya (Ethiopia)"
-#~ msgstr "Tigrinya (Ethiopië)"
-
-#~ msgid "Tongan"
-#~ msgstr "Tongaans"
-
-#~ msgid "Tongan (Tonga)"
-#~ msgstr "Tongaans (Tonga)"
-
-#~ msgid "Turkish"
-#~ msgstr "Turks"
-
-#~ msgid "Turkish (Cyprus)"
-#~ msgstr "Turks (Cyprus)"
-
-#~ msgid "Turkish (Turkey)"
-#~ msgstr "Turks (Turkije)"
-
-#~ msgid "Ukrainian"
-#~ msgstr "Oekraïens"
-
-#~ msgid "Ukrainian (Ukraine)"
-#~ msgstr "Oekraïens (Oekraïne)"
-
-#~ msgid "Urdu"
-#~ msgstr "Urdu"
-
-#~ msgid "Urdu (India)"
-#~ msgstr "Urdu (India)"
-
-#~ msgid "Urdu (Pakistan)"
-#~ msgstr "Urdu (Pakistan)"
-
-#~ msgid "Uyghur"
-#~ msgstr "Oeigoeren"
-
-#~ msgid "Uyghur (Arabic, China)"
-#~ msgstr "Oeigoers (Arabisch, China)"
-
-#~ msgid "Uyghur (Arabic)"
-#~ msgstr "Oeigoers (Arabisch)"
-
-#~ msgid "Uyghur (China)"
-#~ msgstr "Oeigoers (China)"
-
-#~ msgid "Uzbek"
-#~ msgstr "Oezbeeks"
-
-#~ msgid "Uzbek (Afghanistan)"
-#~ msgstr "Oezbeeks (Afghanistan)"
-
-#~ msgid "Uzbek (Arabic, Afghanistan)"
-#~ msgstr "Oezbeeks (Arabisch, Afghanistan)"
-
-#~ msgid "Uzbek (Arabic)"
-#~ msgstr "Oezbeeks (Arabisch)"
-
-#~ msgid "Uzbek (Cyrillic, Uzbekistan)"
-#~ msgstr "Oezbeeks (Cyrillisch, Oezbekistan)"
-
-#~ msgid "Uzbek (Cyrillic)"
-#~ msgstr "Oezbeeks (Cyrillisch)"
-
-#~ msgid "Uzbek (Latin, Uzbekistan)"
-#~ msgstr "Oezbeeks (Latijns alfabet, Oezbekistan)"
-
-#~ msgid "Uzbek (Latin)"
-#~ msgstr "Oezbeeks (Latijns alfabet)"
-
-#~ msgid "Uzbek (Uzbekistan)"
-#~ msgstr "Oezbeeks (Oezbekistan)"
-
-#~ msgid "Vietnamese (Vietnam)"
-#~ msgstr "Vietnamees (Vietnam)"
-
-#~ msgid "Welsh"
-#~ msgstr "Welsh"
-
-#~ msgid "Welsh (United Kingdom)"
-#~ msgstr "Welsh (Verenigd Koninkrijk)"
-
-#~ msgid "Western Frisian"
-#~ msgstr "West Fries"
-
-#~ msgid "Western Frisian (Netherlands)"
-#~ msgstr "West-Fries (Nederland)"
-
-#~ msgid "Yiddish"
-#~ msgstr "Jiddisch"
-
-#~ msgid "Yoruba"
-#~ msgstr "Yoruba"
-
-#~ msgid "Yoruba (Benin)"
-#~ msgstr "Yoruba (Benin)"
-
-#~ msgid "Yoruba (Nigeria)"
-#~ msgstr "Yoruba (Nigeria)"
-
-#~ msgid "Zulu"
-#~ msgstr "Zoeloe"
-
-#~ msgid "Zulu (South Africa)"
-#~ msgstr "Zoeloe (Zuid-Afrika)"
-
-#~ msgid "Export CSV"
-#~ msgstr "CSV exporteren"
-
-#~ msgid "Select CSV File"
-#~ msgstr "Kies CSV bestand"
-
-#~ msgid "%d charts found"
-#~ msgstr "%d grafieken gevonden"
-
-#~ msgctxt "block title"
-#~ msgid "Chart"
-#~ msgstr "Grafiek"
-
-#~ msgid "Double click or long press tab to edit name"
-#~ msgstr "Dubbel klik of houdt lang ingedrukt om de naam te bewerken"
-
-#~ msgid " Delimited"
-#~ msgstr " Beperkt"
-
-#~ msgid "No charts were found using this search string"
-#~ msgstr "Geen grafieken gevonden met deze zoekterm"
-
-#~ msgid "Click on the chart to make a new selection"
-#~ msgstr "Klik op de grafiek om een nieuwe keuze te maken"
-
-#~ msgid "Click on a chart to select & insert"
-#~ msgstr "Klik op een grafiek om deze te kiezen en in te voegen"
-
-#~ msgid "Chart plugin not available or not active"
-#~ msgstr "M Chart is niet aanwezig of niet actief"

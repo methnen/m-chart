@@ -340,7 +340,7 @@ const test = baseTest.extend( {
 		const created = [];
 
 		const factory = async ( overrides = {} ) => {
-			const { title = 'Test chart', meta = {}, status = 'publish' } = overrides;
+			const { title = 'Test chart', meta = {}, status = 'publish', excerpt = '' } = overrides;
 
 			// A sane default merged with overrides
 			// This writes the meta row directly, it does not go through the plugin's save, so text fields
@@ -363,6 +363,7 @@ const test = baseTest.extend( {
 				'--post_type=m-chart',
 				`--post_status=${ status }`,
 				`--post_title=${ title }`,
+				`--post_excerpt=${ excerpt }`,
 				`--meta_input=${ JSON.stringify( { 'm-chart': fullMeta } ) }`,
 				'--porcelain',
 			] );

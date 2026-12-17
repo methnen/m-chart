@@ -43,7 +43,7 @@ $desc_id      = $canvas_id . '-desc';
 // Prefer the chart's excerpt as a human-written summary
 // Read the raw excerpt field rather than get_the_excerpt()
 // So an empty field is not auto-generated from post content
-$summary = trim( wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_excerpt', $post_id ) ) ) );
+$summary = m_chart()->get_chart_description( $post_id );
 
 $source_name = trim( (string) $post_meta['source'] );
 $source_url  = trim( (string) $post_meta['source_url'] );
@@ -98,6 +98,14 @@ if ( '' === $summary ) {
 		}
 	}
 }
+
+// A description printed under the chart is what describes the canvas (get_chart() prints it after this template)
+// The hidden copy is left out then, a screen reader would read the same text twice
+$description_shown = m_chart()->shows_description( $post_id, $post_meta );
+
+if ( $description_shown ) {
+	$summary_id = m_chart()->get_description_id( $post_id, $instance );
+}
 ?>
 <figure id="<?php echo esc_attr( $container_id ); ?>" class="m-chart-container chartjs">
 	<canvas id="<?php echo esc_attr( $canvas_id ); ?>" class="m-chart" height="<?php echo absint( $height ); ?>"<?php echo $width ? ' width="' . absint( $width ) . '"' : ''; ?> role="img" aria-labelledby="<?php echo esc_attr( $caption_id ); ?>" aria-describedby="<?php echo esc_attr( $summary_id ); ?>" aria-details="<?php echo esc_attr( $desc_id ); ?>" style="height: <?php echo absint( $height ); ?>px; max-width: 100%;">
@@ -106,9 +114,11 @@ if ( '' === $summary ) {
 	<figcaption id="<?php echo esc_attr( $caption_id ); ?>" class="screen-reader-text">
 		<?php echo esc_html( $title ); ?>
 	</figcaption>
+	<?php if ( ! $description_shown ) : ?>
 	<p id="<?php echo esc_attr( $summary_id ); ?>" class="m-chart-summary screen-reader-text">
 		<?php echo esc_html( $summary ); ?>
 	</p>
+	<?php endif; ?>
 	<div id="<?php echo esc_attr( $desc_id ); ?>" class="screen-reader-text">
 		<?php
 		// Render the data table(s) as an accessible description for screen-reader users.

@@ -6,9 +6,91 @@
 			color: $wp-admin-description-color;
 		}
 	}
+
+	.m-chart-settings-tabs {
+		margin-bottom: rem-calc( 12 );
+
+		// WordPress draws its focus ring round any link that was clicked, which on its own screens is gone with the next page
+		// A tab here doesn't load a page, so the ring would stay on it
+		// It is kept for the keyboard, where it shows which tab the arrow keys are on
+		.nav-tab {
+			&:focus:not( :focus-visible ) {
+				box-shadow: none;
+				outline: none;
+			}
+		}
+	}
+
+	// What a setting comes to as it is set now, in an info badge under the field
+	.m-chart-setting-note {
+		margin: rem-calc( 8 ) 0 0;
+	}
+
+	// WordPress clips a badge to one line with an ellipsis, ours is a sentence, so it wraps
+	// The icon stays on the first line: 16px icon against the 20px line height
+	.components-badge {
+		.components-badge__flex-wrapper {
+			align-items: flex-start;
+		}
+
+		.components-badge__icon {
+			margin-top: rem-calc( 2 );
+		}
+
+		.components-badge__content {
+			overflow: visible;
+			white-space: normal;
+			text-overflow: clip;
+		}
+	}
+
+	// The heading of a section that became a tab, wp-admin's own h2 rules would otherwise show it anyway
+	.m-chart-settings-panel {
+		h2 {
+			&[hidden] {
+				display: none;
+			}
+		}
+	}
 }
 
 #m-chart-settings-error {
 	padding-left: rem-calc( 10 );
 	padding-right: rem-calc( 10 );
+}
+
+// The badge of components/settings-ui-src/components/Badge.js
+// These are WordPress' own badge styles, the settings page doesn't load the stylesheet they are in
+// At no specificity so that WordPress' win wherever it has them
+:where( .components-badge ) {
+	box-sizing: border-box;
+	display: inline-block;
+	max-width: 100%;
+	min-height: 24px;
+	padding: 2px 8px;
+	border-radius: 2px;
+	line-height: 0;
+	background-color: color-mix( in srgb, #fff 90%, var( --base-color ) );
+	color: color-mix( in srgb, #000 50%, var( --base-color ) );
+}
+
+:where( .components-badge.has-icon ) {
+	padding-inline-start: 4px;
+}
+
+:where( .components-badge.is-info ) {
+	--base-color: #3858e9;
+}
+
+:where( .components-badge__flex-wrapper ) {
+	display: inline-flex;
+	gap: 2px;
+	max-width: 100%;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 20px;
+}
+
+:where( .components-badge__icon ) {
+	flex-shrink: 0;
 }

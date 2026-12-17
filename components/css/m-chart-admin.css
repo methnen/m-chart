@@ -148,6 +148,123 @@
   background-size: contain;
 }
 
+#postexcerpt #excerpt {
+  height: auto;
+}
+
+#m-chart-show-description-root {
+  margin-top: 0.75rem;
+}
+
+#m-chart-description {
+  background-color: var(--m-chart-bg-sectioned);
+  border-top: 1px solid var(--m-chart-border);
+  margin: 0.75rem -0.75rem -0.75rem;
+  padding: 0.75rem;
+}
+#m-chart-description .field {
+  position: relative;
+}
+#m-chart-description .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+#m-chart-description .actions .components-button {
+  margin-bottom: 0;
+}
+#m-chart-description .generate {
+  margin-left: auto;
+}
+#m-chart-description .generate .sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#m-chart-description .generate.is-generating {
+  justify-content: center;
+}
+#m-chart-description .generate.is-generating, #m-chart-description .generate.is-generating:hover {
+  background-color: transparent;
+  color: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+  cursor: default;
+  opacity: 1;
+}
+#m-chart-description .generate.is-generating .sparkle {
+  animation: m-chart-description-twinkle 1.2s ease-in-out infinite;
+}
+#m-chart-description .generate.is-generating .sparkle-2 {
+  animation-delay: 0.4s;
+}
+#m-chart-description .generate.is-generating .sparkle-3 {
+  animation-delay: 0.8s;
+}
+#m-chart-description .error {
+  color: var(--m-chart-alert-error);
+  margin: 0.625rem 0 0;
+}
+#m-chart-description.is-editing {
+  padding-top: 0.9375rem;
+}
+#m-chart-description.is-editing .instructions {
+  animation: m-chart-description-open 0.22s ease-out;
+}
+#m-chart-description.is-editing .instructions textarea {
+  display: block;
+  padding-right: calc(var(--m-chart-description-actions-width, 0px) + 0.75rem);
+  width: 100%;
+}
+#m-chart-description.is-editing .actions {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  position: absolute;
+  right: 0.25rem;
+  top: 1.6875rem;
+}
+#m-chart-description.is-editing .actions .components-button {
+  height: 2rem;
+}
+#m-chart-description.is-editing .actions .generate, #m-chart-description.is-editing .actions .generate.is-generating {
+  background-color: white;
+}
+#m-chart-description.is-editing .actions .generate:hover:not(.is-generating) {
+  background-color: color-mix(in srgb, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9)) 4%, #fff);
+}
+@media (max-width: 782px) {
+  #m-chart-description.is-editing .instructions textarea {
+    padding-right: 0.75rem;
+  }
+  #m-chart-description.is-editing .actions {
+    justify-content: flex-end;
+    margin-top: 0.625rem;
+    position: static;
+  }
+}
+
+@keyframes m-chart-description-open {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes m-chart-description-twinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.15;
+    transform: scale(0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #m-chart-description.is-editing .instructions,
+  #m-chart-description .generate.is-generating .sparkle {
+    animation: none;
+  }
+}
 #m-chart-spreadsheet {
   border-left: none;
 }
@@ -516,10 +633,67 @@
 #m-chart-settings-page span.description {
   color: var(--m-chart-text-muted);
 }
+#m-chart-settings-page .m-chart-settings-tabs {
+  margin-bottom: 0.75rem;
+}
+#m-chart-settings-page .m-chart-settings-tabs .nav-tab:focus:not(:focus-visible) {
+  box-shadow: none;
+  outline: none;
+}
+#m-chart-settings-page .m-chart-setting-note {
+  margin: 0.5rem 0 0;
+}
+#m-chart-settings-page .components-badge .components-badge__flex-wrapper {
+  align-items: flex-start;
+}
+#m-chart-settings-page .components-badge .components-badge__icon {
+  margin-top: 0.125rem;
+}
+#m-chart-settings-page .components-badge .components-badge__content {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+#m-chart-settings-page .m-chart-settings-panel h2[hidden] {
+  display: none;
+}
 
 #m-chart-settings-error {
   padding-left: 0.625rem;
   padding-right: 0.625rem;
+}
+
+:where(.components-badge) {
+  box-sizing: border-box;
+  display: inline-block;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  line-height: 0;
+  background-color: color-mix(in srgb, #fff 90%, var(--base-color));
+  color: color-mix(in srgb, #000 50%, var(--base-color));
+}
+
+:where(.components-badge.has-icon) {
+  padding-inline-start: 4px;
+}
+
+:where(.components-badge.is-info) {
+  --base-color: #3858e9;
+}
+
+:where(.components-badge__flex-wrapper) {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+:where(.components-badge__icon) {
+  flex-shrink: 0;
 }
 
 /*# sourceMappingURL=m-chart-admin.css.map */

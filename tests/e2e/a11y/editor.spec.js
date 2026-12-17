@@ -2,7 +2,8 @@
  * Axe-core accessibility gate for the chart edit screen.
  *
  * Scans the plugin's own React mounts (subtitle field, spreadsheet meta box,
- * chart preview meta box) against the WCAG 2.1 A/AA rule tags.
+ * chart preview meta box, the description generator in the excerpt box)
+ * against the WCAG 2.1 A/AA rule tags.
  *
  * The Jspreadsheet grid internals (.jss_container) are excluded: the vendored
  * grid has documented limited screen reader support, which is why the UI
@@ -45,6 +46,8 @@ test.describe( '@a11y chart edit screen', () => {
 			.include( '#m-chart-subtitle-root' )
 			.include( '#m-chart-spreadsheet-root' )
 			.include( '#m-chart-chart-root' )
+			// The excerpt box is WordPress' own with our field text and, when the site can generate descriptions, the generator
+			.include( '#postexcerpt' )
 			.exclude( '.jss_container' )
 			.analyze();
 

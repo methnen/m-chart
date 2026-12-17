@@ -27,7 +27,7 @@ $this->iframe_csp_nonce = $nonce;
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
         <title><?php echo esc_html( get_the_title( $post->ID ) ); ?></title>
-        <meta name="description" content="">
+        <meta name="description" content="<?php echo esc_attr( $this->is_password_locked( $post->ID ) ? '' : $this->get_chart_description( $post->ID ) ); ?>">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 		<?php wp_print_scripts( apply_filters( 'm_chart_iframe_scripts', $scripts, $post->ID ) ); ?>
 		<?php
