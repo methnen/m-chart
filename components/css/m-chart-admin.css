@@ -683,6 +683,10 @@
   --base-color: #3858e9;
 }
 
+:where(.components-badge.is-warning) {
+  --base-color: #f0b849;
+}
+
 :where(.components-badge__flex-wrapper) {
   display: inline-flex;
   gap: 2px;

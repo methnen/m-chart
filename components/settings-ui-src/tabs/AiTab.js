@@ -1,5 +1,6 @@
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import Badge from '../components/Badge';
 import { CheckboxRow, SelectRow, TextRow, TextareaRow } from '../components/SettingRows';
 import { useSettings } from '../context/SettingsContext';
 import { settingsFieldName } from '../utils/fieldName';
@@ -45,7 +46,8 @@ function modelOptions( groups, saved ) {
 /**
  * The AI Descriptions tab
  *
- * Without an AI provider there is nothing to tune, so the tab explains what is needed instead of showing fields
+ * Without an AI provider there is nothing to tune, so the tab shows its introduction and no fields:
+ * a button to the Connectors screen, or on a WordPress older than 7.0 a note that it is too old
  */
 export default function AiTab() {
 	const { settings, data } = useSettings();
@@ -55,21 +57,37 @@ export default function AiTab() {
 	const audience = String( settings.ai_audience ?? '' );
 	const length = String( settings.ai_length ?? '' );
 
+	// The same words with and without an AI provider, they say where one is set up
+	const intro = (
+		<p>
+			{ /* Connectors is a link to that screen, on a WordPress that has no such screen it is only the word */ }
+			{ createInterpolateElement(
+				__( 'Descriptions of your charts and data automatically written by the AI provider of your choice set up in <a>Connectors</a> so every chart is accessible:', 'm-chart' ),
+				// eslint-disable-next-line jsx-a11y/anchor-has-content -- the words between the tags become the link's content
+				{ a: ai.connectors_url ? <a href={ ai.connectors_url } /> : <span /> }
+			) }
+			{ ' ' }
+			<a href={ DOCS_URL }>{ DOCS_URL }</a>
+		</p>
+	);
+
 	if ( ! ai.available ) {
 		return (
 			<>
-				<p>
-					{ __( 'M Chart can have an AI model write the description of a chart that screen readers read out. This needs WordPress 7.0 or later and an AI provider set up under Settings > Connectors.', 'm-chart' ) }
-					{ ai.connectors_url && (
-						<>
-							{ ' ' }
-							<a href={ ai.connectors_url }>{ __( 'Set up a connector', 'm-chart' ) }</a>
-						</>
-					) }
-				</p>
-				<p className="description">
-					<a href={ DOCS_URL }>{ DOCS_URL }</a>
-				</p>
+				{ intro }
+				{ /* Only a WordPress with the Connectors screen (7.0 on) gives its address, this page is for people who may open it */ }
+				{ ai.connectors_url ? (
+					<p>
+						<a className="button button-secondary" href={ ai.connectors_url } target="_blank" rel="noreferrer">
+							{ __( 'Set up a Connector', 'm-chart' ) }
+							<span className="screen-reader-text"> { __( '(opens in a new tab)', 'm-chart' ) }</span>
+						</a>
+					</p>
+				) : (
+					<p>
+						<Badge intent="warning">{ __( 'This feature requires WordPress 7.0 or later', 'm-chart' ) }</Badge>
+					</p>
+				) }
 				{ /* The settings ride along unseen, a save while no provider is set up would otherwise put them back to their defaults */ }
 				{ AI_SETTINGS.map( ( setting ) => (
 					<input
@@ -85,16 +103,7 @@ export default function AiTab() {
 
 	return (
 		<>
-			<p>
-				{ /* Connectors is a link to that screen, on a WordPress that has no such screen it is only the word */ }
-				{ createInterpolateElement(
-					__( 'Descriptions of your charts and data automatically written by the AI provider of your choice set up in <a>Connectors</a> so every chart is accessible:', 'm-chart' ),
-					// eslint-disable-next-line jsx-a11y/anchor-has-content -- the words between the tags become the link's content
-					{ a: ai.connectors_url ? <a href={ ai.connectors_url } /> : <span /> }
-				) }
-				{ ' ' }
-				<a href={ DOCS_URL }>{ DOCS_URL }</a>
-			</p>
+			{ intro }
 			<table className="form-table" role="presentation">
 				<tbody>
 					<SelectRow

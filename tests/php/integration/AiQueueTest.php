@@ -289,6 +289,72 @@ final class AiQueueTest extends M_Chart_Integration_Test_Case {
 		$this->assertFalse( $this->is_queued( $post_id ) );
 	}
 
+	public function test_a_run_that_is_cut_short_mid_request_has_another_booked_to_take_over(): void {
+		$post_id = $this->chart();
+
+		m_chart()->ai()->enqueue( $post_id );
+
+		// WordPress takes a run off its schedule before it starts it
+		wp_clear_scheduled_hook( M_Chart_AI::QUEUE_HOOK );
+
+		// Nothing that follows the model's answer gets to run, which is as close as a test comes to a host killing the request
+		$this->answer = static function () {
+			throw new DomainException( 'Killed' );
+		};
+
+		$started   = time();
+		$cut_short = false;
+
+		try {
+			m_chart()->ai()->process_queue();
+		} catch ( DomainException $e ) {
+			$cut_short = true;
+		}
+
+		$booked = wp_next_scheduled( M_Chart_AI::QUEUE_HOOK );
+
+		$this->assertTrue( $cut_short );
+		$this->assertTrue( $this->is_queued( $post_id ) );
+		$this->assertNotFalse( $booked, 'a run is left on the schedule to take over' );
+		$this->assertGreaterThanOrEqual( $started + M_Chart_AI::LOCK_SECONDS, $booked, 'for when the dead run\'s claim on the queue has lapsed' );
+
+		// A killed run doesn't let go of the queue either, the run that takes over finds its claim there and lapsed
+		update_option( M_Chart_AI::LOCK_OPTION, time() - M_Chart_AI::LOCK_SECONDS );
+		wp_clear_scheduled_hook( M_Chart_AI::QUEUE_HOOK );
+
+		$this->answer = 'A generated description.';
+
+		m_chart()->ai()->process_queue();
+
+		$this->assertSame( 'A generated description.', $this->excerpt( $post_id ) );
+		$this->assertSame( 2, count( $this->asked ) );
+		$this->assertFalse( wp_next_scheduled( M_Chart_AI::QUEUE_HOOK ), 'nothing is left to come back for' );
+	}
+
+	public function test_a_run_that_is_turned_away_books_one_for_when_the_claim_has_lapsed(): void {
+		$post_id = $this->chart();
+
+		m_chart()->ai()->enqueue( $post_id );
+
+		// Another run holds the queue, and the only run on the schedule is this one
+		add_option( M_Chart_AI::LOCK_OPTION, time(), '', false );
+		wp_clear_scheduled_hook( M_Chart_AI::QUEUE_HOOK );
+
+		$started = time();
+
+		m_chart()->ai()->process_queue();
+
+		$this->assertSame( [], $this->asked );
+		$this->assertGreaterThanOrEqual( $started + M_Chart_AI::LOCK_SECONDS, wp_next_scheduled( M_Chart_AI::QUEUE_HOOK ) );
+	}
+
+	public function test_a_run_with_nothing_to_do_books_nothing(): void {
+		m_chart()->ai()->process_queue();
+
+		$this->assertFalse( wp_next_scheduled( M_Chart_AI::QUEUE_HOOK ) );
+		$this->assertFalse( get_option( M_Chart_AI::LOCK_OPTION ) );
+	}
+
 	public function test_only_one_run_works_the_queue_at_a_time(): void {
 		$post_id = $this->chart();
 

@@ -644,24 +644,64 @@ describe( 'the AI Descriptions tab without an AI provider', () => {
 		return data;
 	}
 
-	it( 'explains what is needed and where to set it up, and shows no fields', async () => {
+	// The same introduction the tab has with an AI provider
+	const INTRO = 'Descriptions of your charts and data automatically written by the AI provider of your choice set up in Connectors so every chart is accessible: https://docs.mch.art/guide/ai-descriptions';
+
+	it( 'shows the same introduction as with an AI provider, linked to where one is set up, and no fields', async () => {
 		const { user } = renderPage( { data: unavailable() } );
 
 		await openTab( user, 'AI Descriptions' );
 
 		const panel = screen.getByRole( 'tabpanel' );
 
-		expect( within( panel ).getByText( /This needs WordPress 7\.0 or later and an AI provider/ ) ).toBeInTheDocument();
-		expect( within( panel ).getByRole( 'link', { name: 'Set up a connector' } ) ).toHaveAttribute( 'href', 'http://localhost/wp-admin/options-connectors.php' );
+		expect( panel.querySelector( 'p' ) ).toHaveTextContent( INTRO, { normalizeWhitespace: true } );
+		expect( within( panel ).getByRole( 'link', { name: 'Connectors' } ) ).toHaveAttribute( 'href', 'http://localhost/wp-admin/options-connectors.php' );
+		expect( within( panel ).getByRole( 'link', { name: 'https://docs.mch.art/guide/ai-descriptions' } ) ).toHaveAttribute( 'href', 'https://docs.mch.art/guide/ai-descriptions' );
 		expect( screen.queryByLabelText( 'Audience' ) ).not.toBeInTheDocument();
 	} );
 
-	it( 'leaves the link out on a WordPress that has no Connectors screen', async () => {
+	it( 'has a button that opens the Connectors screen in a new tab, and no note about the WordPress version', async () => {
+		const { user } = renderPage( { data: unavailable() } );
+
+		await openTab( user, 'AI Descriptions' );
+
+		const panel  = screen.getByRole( 'tabpanel' );
+		const button = within( panel ).getByRole( 'link', { name: 'Set up a Connector (opens in a new tab)' } );
+
+		expect( button ).toHaveAttribute( 'href', 'http://localhost/wp-admin/options-connectors.php' );
+		expect( button ).toHaveAttribute( 'target', '_blank' );
+		expect( button ).toHaveClass( 'button', 'button-secondary' );
+		expect( within( panel ).queryByText( 'This feature requires WordPress 7.0 or later' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'says the feature needs WordPress 7.0 in place of the button on a WordPress that has no Connectors screen', async () => {
 		const { user } = renderPage( { data: unavailable( '' ) } );
 
 		await openTab( user, 'AI Descriptions' );
 
-		expect( screen.queryByRole( 'link', { name: 'Set up a connector' } ) ).not.toBeInTheDocument();
+		const panel = screen.getByRole( 'tabpanel' );
+
+		expect( within( panel ).getByText( 'This feature requires WordPress 7.0 or later' ).closest( '.components-badge' ) ).toHaveClass( 'is-warning', 'has-icon' );
+		expect( within( panel ).queryByRole( 'link', { name: /Set up a Connector/ } ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'has no button with an AI provider set up', async () => {
+		const { user } = renderPage();
+
+		await openTab( user, 'AI Descriptions' );
+
+		expect( screen.queryByRole( 'link', { name: /Set up a Connector/ } ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'says Connectors without a link on a WordPress that has no Connectors screen', async () => {
+		const { user } = renderPage( { data: unavailable( '' ) } );
+
+		await openTab( user, 'AI Descriptions' );
+
+		const panel = screen.getByRole( 'tabpanel' );
+
+		expect( panel.querySelector( 'p' ) ).toHaveTextContent( INTRO, { normalizeWhitespace: true } );
+		expect( within( panel ).queryByRole( 'link', { name: 'Connectors' } ) ).not.toBeInTheDocument();
 	} );
 
 	it( 'still posts every AI setting, so a save does not reset them', () => {

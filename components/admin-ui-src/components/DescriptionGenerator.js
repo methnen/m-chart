@@ -193,6 +193,12 @@ export default function DescriptionGenerator() {
 
 		body.append( 'instructions', instructions );
 
+		// The answer replaces what the excerpt field holds, anything typed there meanwhile would be gone with no undo
+		// Read only and not disabled, a chart saved while a description is being written still posts the field
+		const wasReadOnly = field.readOnly;
+
+		field.readOnly = true;
+
 		try {
 			const response = await fetch( `${ ajaxUrl }?action=m_chart_generate_description`, {
 				method: 'POST',
@@ -223,6 +229,9 @@ export default function DescriptionGenerator() {
 				fail( sprintf( __( 'The description could not be generated: %s', 'm-chart' ), err.message ) );
 			}
 		} finally {
+			// The field is WordPress' and outlives the editor, it is handed back whichever way the request ended
+			field.readOnly = wasReadOnly;
+
 			if ( isMountedRef.current ) {
 				setIsGenerating( false );
 			}

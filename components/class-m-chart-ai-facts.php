@@ -312,12 +312,20 @@ class M_Chart_AI_Facts {
 
 		if ( 'whole' === $shape ) {
 			$values = array_filter( $series[0]['values'], 'is_float' );
-			$total  = array_sum( $values );
 
-			$stats['total'] = $total;
+			$stats['total'] = array_sum( $values );
+
+			// Chart.js sizes a slice by how far its value is from zero, so that is what a share is a share of
+			// With no value under zero that is the total
+			$drawn = array_sum( array_map( 'abs', $values ) );
 
 			foreach ( $values as $index => $value ) {
-				$stats['shares'][ $index ] = 0.0 < $total ? $value / $total * 100 : null;
+				$stats['shares'][ $index ] = 0.0 < $drawn ? abs( $value ) / $drawn * 100 : null;
+			}
+
+			// Only there when a value under zero makes it differ from the total
+			if ( $drawn !== abs( $stats['total'] ) ) {
+				$stats['drawn_total'] = $drawn;
 			}
 
 			return $stats;
@@ -331,8 +339,9 @@ class M_Chart_AI_Facts {
 				$column = [];
 
 				foreach ( $series as $one ) {
+					// Not kept under the series' name, two series can share a name or have none
 					if ( isset( $one['values'][ $index ] ) ) {
-						$column[ $one['name'] ] = $one['values'][ $index ];
+						$column[] = $one['values'][ $index ];
 					}
 				}
 
@@ -1167,11 +1176,16 @@ class M_Chart_AI_Facts {
 		$whole = 'whole' === $facts['shape'];
 		$lines = self::render_affixes( [ $one ] );
 
+		// A value under zero is drawn as a slice the size of the value without its sign
+		// The shares then describe the circle and no longer add up the way the total does
+		$signed = $whole && isset( $facts['stats']['drawn_total'] );
+		$share  = $signed ? 'share of the circle' : 'share of total';
+
 		$lines[] = sprintf(
 			'Data: %d %s (%s), %s',
 			count( $facts['categories'] ),
 			$whole ? 'slices' : 'wedges',
-			$whole ? 'label, value, share of total' : 'label, value',
+			$whole ? 'label, value, ' . $share : 'label, value',
 			self::render_counts( $facts['counts'] )
 		);
 
@@ -1195,9 +1209,14 @@ class M_Chart_AI_Facts {
 			$computed[] = '- Total: ' . self::num( $facts['stats']['total'], 2 );
 		}
 
+		if ( $signed ) {
+			$computed[] = '- Some values are below zero. A slice is sized by its value without the sign, so the shares are of the circle and do not add up to the total';
+		}
+
 		if ( $one['stats'] ) {
-			$line = '- Largest ' . self::num( $one['stats']['max'] ) . ' (' . self::render_tied( $one['stats']['max_labels'] ) . ')'
-				. ', smallest ' . self::num( $one['stats']['min'] ) . ' (' . self::render_tied( $one['stats']['min_labels'] ) . ')';
+			// The slice of the lowest value isn't the smallest slice once a value is under zero
+			$line = '- ' . ( $signed ? 'Highest value ' : 'Largest ' ) . self::num( $one['stats']['max'] ) . ' (' . self::render_tied( $one['stats']['max_labels'] ) . ')'
+				. ( $signed ? ', lowest value ' : ', smallest ' ) . self::num( $one['stats']['min'] ) . ' (' . self::render_tied( $one['stats']['min_labels'] ) . ')';
 
 			if ( ! $whole ) {
 				$line .= ', mean ' . self::num( $one['stats']['mean'], 2 );

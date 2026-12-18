@@ -227,6 +227,45 @@ describe( 'DescriptionGenerator', () => {
 		expect( button ).toBeEnabled();
 	} );
 
+	it( 'keeps the excerpt field from being typed in while its text is about to be replaced', async () => {
+		let finish;
+
+		global.fetch = jest.fn( () => new Promise( ( resolve ) => {
+			finish = () => resolve( { json: () => Promise.resolve( { success: true, data: { description: 'Done.' } } ) } );
+		} ) );
+
+		const { field } = renderGenerator( { excerpt: 'Written by hand' } );
+
+		expect( field.readOnly ).toBe( false );
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'Regenerate Description' } ) );
+
+		await screen.findByRole( 'button', { name: 'Generating…' } );
+
+		// Read only and not disabled, a chart saved meanwhile still posts what the field holds
+		expect( field.readOnly ).toBe( true );
+		expect( field.disabled ).toBe( false );
+		expect( field.value ).toBe( 'Written by hand' );
+
+		await act( async () => finish() );
+		await waitFor( () => expect( field.value ).toBe( 'Done.' ) );
+
+		expect( field.readOnly ).toBe( false );
+	} );
+
+	it( 'hands the excerpt field back when the description could not be generated', async () => {
+		answer( { success: false, data: 'Something went wrong' } );
+
+		const { field } = renderGenerator( { excerpt: 'Written by hand' } );
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'Regenerate Description' } ) );
+
+		await screen.findByRole( 'alert' );
+
+		expect( field.readOnly ).toBe( false );
+		expect( field.value ).toBe( 'Written by hand' );
+	} );
+
 	it( 'marks the Generate button with stars and keeps the Edit button plain', () => {
 		renderGenerator();
 
@@ -527,6 +566,24 @@ describe( 'DescriptionGenerator', () => {
 		unmount();
 
 		expect( signal.aborted ).toBe( true );
+	} );
+
+	it( 'hands the excerpt field back when the editor goes away mid request', async () => {
+		// A request that ends the way a browser ends one that was dropped
+		global.fetch = jest.fn( ( url, request ) => new Promise( ( resolve, reject ) => {
+			request.signal.addEventListener( 'abort', () => reject( Object.assign( new Error( 'Aborted' ), { name: 'AbortError' } ) ) );
+		} ) );
+
+		const { field, unmount } = renderGenerator();
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'Generate Description' } ) );
+
+		await waitFor( () => expect( field.readOnly ).toBe( true ) );
+
+		unmount();
+
+		// The field is WordPress' own and is still on the page
+		await waitFor( () => expect( field.readOnly ).toBe( false ) );
 	} );
 
 	it( 'has no accessibility violations, idle, with the instructions open, while generating or with an error showing', async () => {

@@ -133,6 +133,23 @@ final class AiFactsTest extends TestCase {
 		$this->assertStringContainsString( '- Stacked totals: highest 31 (South), lowest 15 (North)', M_Chart_AI_Facts::render( $facts ) );
 	}
 
+	public function test_stacked_totals_count_every_series_when_they_have_no_name_or_share_one(): void {
+		$unnamed = $this->series_args( 'bar', [ 'North', 'South' ], [ [ 10, 20 ], [ 30, 5 ] ] );
+		$facts   = M_Chart_AI_Facts::from_chart_args( $unnamed, [ 'type' => 'stacked-column' ] );
+
+		$this->assertSame( [ 40.0, 25.0 ], $facts['stats']['totals'] );
+		$this->assertStringContainsString( '- Stacked totals: highest 40 (North), lowest 25 (South)', M_Chart_AI_Facts::render( $facts ) );
+
+		$same_name = $this->series_args( 'bar', [ 'North', 'South' ], [ 'One' => [ 10, 20 ], 'Two' => [ 30, 5 ], 'Three' => [ 1, 1 ] ] );
+
+		$same_name['data']['datasets'][0]['label'] = 'Sales';
+		$same_name['data']['datasets'][1]['label'] = 'Sales';
+
+		$facts = M_Chart_AI_Facts::from_chart_args( $same_name, [ 'type' => 'stacked-bar' ] );
+
+		$this->assertSame( [ 41.0, 26.0 ], $facts['stats']['totals'] );
+	}
+
 	public function test_a_stacked_chart_of_percentages_gets_no_totals(): void {
 		$args  = $this->series_args( 'bar', [ 'North', 'South' ], [ 'Apples' => [ 60, 70 ], 'Pears' => [ 40, 30 ] ], '', '%' );
 		$facts = M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'stacked-bar' ] );
@@ -157,6 +174,37 @@ final class AiFactsTest extends TestCase {
 		$this->assertStringContainsString( 'Zha cai,9,18%', $text );
 		$this->assertStringContainsString( '- Total: 50', $text );
 		$this->assertStringContainsString( '- Largest 33 (Pao cai), smallest 8 (Suan cai)', $text );
+		$this->assertStringContainsString( 'label, value, share of total', $text );
+		$this->assertStringNotContainsString( 'below zero', $text );
+		$this->assertArrayNotHasKey( 'drawn_total', $facts['stats'] );
+	}
+
+	public function test_a_pie_charts_shares_are_the_slices_as_drawn_when_a_value_is_below_zero(): void {
+		// Chart.js draws a slice the size of the value without its sign: a quarter and three quarters of the circle here
+		$facts = M_Chart_AI_Facts::from_chart_args( $this->series_args( 'pie', [ 'Returns', 'Sales' ], [ [ -10, 30 ] ] ), [ 'type' => 'pie' ] );
+
+		$this->assertSame( 20.0, $facts['stats']['total'] );
+		$this->assertSame( 40.0, $facts['stats']['drawn_total'] );
+		$this->assertSame( [ 25.0, 75.0 ], $facts['stats']['shares'] );
+
+		$text = M_Chart_AI_Facts::render( $facts );
+
+		$this->assertStringContainsString( 'Data: 2 slices (label, value, share of the circle)', $text );
+		$this->assertStringContainsString( 'Returns,-10,25%', $text );
+		$this->assertStringContainsString( 'Sales,30,75%', $text );
+		$this->assertStringContainsString( '- Total: 20', $text );
+		$this->assertStringContainsString( '- Some values are below zero. A slice is sized by its value without the sign', $text );
+		$this->assertStringContainsString( '- Highest value 30 (Sales), lowest value -10 (Returns)', $text );
+		$this->assertStringNotContainsString( 'Largest', $text );
+	}
+
+	public function test_a_pie_chart_of_values_that_are_all_below_zero_still_gets_shares(): void {
+		$facts = M_Chart_AI_Facts::from_chart_args( $this->series_args( 'doughnut', [ 'a', 'b' ], [ [ -10, -30 ] ] ), [ 'type' => 'doughnut' ] );
+
+		$this->assertSame( -40.0, $facts['stats']['total'] );
+		$this->assertSame( [ 25.0, 75.0 ], $facts['stats']['shares'] );
+		// Every share is the value's share of the total as well, there is nothing to tell the model apart from that
+		$this->assertArrayNotHasKey( 'drawn_total', $facts['stats'] );
 	}
 
 	public function test_a_polar_chart_gets_no_shares(): void {

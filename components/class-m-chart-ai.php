@@ -42,6 +42,9 @@ class M_Chart_AI {
 
 	const LOCK_OPTION = 'm_chart_ai_queue_lock';
 
+	// How long, in seconds, a run of the queue keeps its claim on it, a run that died without letting go is passed over after that
+	const LOCK_SECONDS = 300;
+
 	const BULK_ACTION = 'm_chart_generate_descriptions';
 
 	// How often a chart is tried before a failure that might pass (rate limit, network) is treated as final
@@ -992,11 +995,20 @@ class M_Chart_AI {
 	 *
 	 * One run handles as many as fit in its time budget and then books the next run
 	 * Whatever is still in the queue when a run is cut short is picked up by the next one, nothing is lost
+	 *
+	 * A run can be killed while it waits on the model (a host's time limit, say) and then gets to none of what follows
+	 * WordPress takes a run off its schedule before starting it, so a run books one to take over before it asks the model anything
 	 */
 	public function process_queue() {
+		// The run that holds the queue may be the one that gets killed, and its stand in may be the run that is turned away here
 		if ( ! $this->lock() ) {
+			$this->schedule_worker( time() + self::LOCK_SECONDS );
+
 			return;
 		}
+
+		// For when this run's claim on the queue has lapsed, a run before that would be turned away
+		$this->schedule_worker( time() + self::LOCK_SECONDS );
 
 		try {
 			/**
@@ -1017,6 +1029,10 @@ class M_Chart_AI {
 		} finally {
 			delete_option( self::LOCK_OPTION );
 		}
+
+		// This run got to its end, the one booked in case it didn't makes way for one booked for what is left
+		// Cleared before the queue is looked at, so a chart queued in between still has a run coming
+		wp_clear_scheduled_hook( self::QUEUE_HOOK );
 
 		$post_id = $this->get_next_queued();
 
@@ -1196,7 +1212,7 @@ class M_Chart_AI {
 		}
 
 		// A run that died without letting go would otherwise block the queue for good
-		if ( (int) get_option( self::LOCK_OPTION ) > time() - 5 * MINUTE_IN_SECONDS ) {
+		if ( (int) get_option( self::LOCK_OPTION ) > time() - self::LOCK_SECONDS ) {
 			return false;
 		}
 
