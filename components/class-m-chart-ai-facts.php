@@ -323,8 +323,8 @@ class M_Chart_AI_Facts {
 				$stats['shares'][ $index ] = 0.0 < $drawn ? abs( $value ) / $drawn * 100 : null;
 			}
 
-			// Only there when a value under zero makes it differ from the total
-			if ( $drawn !== abs( $stats['total'] ) ) {
+			// Only there when a value is under zero, the slices then aren't in the order of their values
+			if ( $values && 0.0 > min( $values ) ) {
 				$stats['drawn_total'] = $drawn;
 			}
 
@@ -598,12 +598,6 @@ class M_Chart_AI_Facts {
 
 				$total++;
 
-				if ( $sent >= $max ) {
-					continue;
-				}
-
-				$sent++;
-
 				$label = isset( $labels[ $index ] ) ? self::text( $labels[ $index ] ) : '';
 
 				$summaries[] = [ 'label' => '' !== $label ? $label : 'Item ' . ( $index + 1 ) ] + self::summarize_distribution( $values );
@@ -613,13 +607,34 @@ class M_Chart_AI_Facts {
 				continue;
 			}
 
+			// The figures come from every category, only the summaries that are sent are held to the limit
 			$medians = array_column( $summaries, 'median' );
 			$stats   = [];
+			$named   = [];
 
 			if ( 1 < count( $summaries ) ) {
-				$stats['highest_median'] = [ 'value' => max( $medians ), 'label' => $summaries[ array_search( max( $medians ), $medians, true ) ]['label'] ];
-				$stats['lowest_median']  = [ 'value' => min( $medians ), 'label' => $summaries[ array_search( min( $medians ), $medians, true ) ]['label'] ];
+				$named = [ array_search( max( $medians ), $medians, true ), array_search( min( $medians ), $medians, true ) ];
+
+				$stats['highest_median'] = [ 'value' => max( $medians ), 'label' => $summaries[ $named[0] ]['label'] ];
+				$stats['lowest_median']  = [ 'value' => min( $medians ), 'label' => $summaries[ $named[1] ]['label'] ];
 			}
+
+			$left = max( 0, $max - $sent );
+
+			if ( count( $summaries ) > $left ) {
+				// The categories the figures name come first, a model told about one it wasn't sent would have nothing to check it against
+				// After them the categories from the start, as many as there is room for
+				$keep = array_slice( array_unique( array_merge( $named, array_keys( $summaries ) ) ), 0, $left );
+
+				$summaries = array_values( array_intersect_key( $summaries, array_flip( $keep ) ) );
+			}
+
+			// Nothing of this sheet fits, its categories still count towards how many the chart has
+			if ( ! $summaries ) {
+				continue;
+			}
+
+			$sent += count( $summaries );
 
 			$groups[] = [
 				'name'      => self::text( $dataset['label'] ?? '' ),
@@ -1177,9 +1192,10 @@ class M_Chart_AI_Facts {
 		$lines = self::render_affixes( [ $one ] );
 
 		// A value under zero is drawn as a slice the size of the value without its sign
-		// The shares then describe the circle and no longer add up the way the total does
+		// With values on both sides of zero the shares describe the circle and no longer add up the way the total does
 		$signed = $whole && isset( $facts['stats']['drawn_total'] );
-		$share  = $signed ? 'share of the circle' : 'share of total';
+		$mixed  = $signed && abs( $facts['stats']['total'] ) !== $facts['stats']['drawn_total'];
+		$share  = $mixed ? 'share of the circle' : 'share of total';
 
 		$lines[] = sprintf(
 			'Data: %d %s (%s), %s',
@@ -1210,11 +1226,12 @@ class M_Chart_AI_Facts {
 		}
 
 		if ( $signed ) {
-			$computed[] = '- Some values are below zero. A slice is sized by its value without the sign, so the shares are of the circle and do not add up to the total';
+			$computed[] = '- Some values are below zero. A slice is sized by its value without the sign'
+				. ( $mixed ? ', so the shares are of the circle and do not add up to the total' : ', so the lowest value has the largest slice' );
 		}
 
 		if ( $one['stats'] ) {
-			// The slice of the lowest value isn't the smallest slice once a value is under zero
+			// The slice of the lowest value isn't the smallest slice once a value is under zero, with every value under zero it is the largest
 			$line = '- ' . ( $signed ? 'Highest value ' : 'Largest ' ) . self::num( $one['stats']['max'] ) . ' (' . self::render_tied( $one['stats']['max_labels'] ) . ')'
 				. ( $signed ? ', lowest value ' : ', smallest ' ) . self::num( $one['stats']['min'] ) . ' (' . self::render_tied( $one['stats']['min_labels'] ) . ')';
 

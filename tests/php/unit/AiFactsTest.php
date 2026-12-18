@@ -198,13 +198,23 @@ final class AiFactsTest extends TestCase {
 		$this->assertStringNotContainsString( 'Largest', $text );
 	}
 
-	public function test_a_pie_chart_of_values_that_are_all_below_zero_still_gets_shares(): void {
+	public function test_a_pie_chart_of_values_that_are_all_below_zero_is_not_said_to_have_its_largest_slice_at_the_highest_value(): void {
 		$facts = M_Chart_AI_Facts::from_chart_args( $this->series_args( 'doughnut', [ 'a', 'b' ], [ [ -10, -30 ] ] ), [ 'type' => 'doughnut' ] );
 
 		$this->assertSame( -40.0, $facts['stats']['total'] );
 		$this->assertSame( [ 25.0, 75.0 ], $facts['stats']['shares'] );
-		// Every share is the value's share of the total as well, there is nothing to tell the model apart from that
-		$this->assertArrayNotHasKey( 'drawn_total', $facts['stats'] );
+
+		$text = M_Chart_AI_Facts::render( $facts );
+
+		// Every share is the value's share of the total as well
+		$this->assertStringContainsString( 'label, value, share of total', $text );
+		$this->assertStringContainsString( 'b,-30,75%', $text );
+		// The slice of -30 is three times the slice of -10
+		$this->assertStringContainsString( '- Highest value -10 (a), lowest value -30 (b)', $text );
+		$this->assertStringContainsString( 'A slice is sized by its value without the sign, so the lowest value has the largest slice', $text );
+		$this->assertStringNotContainsString( 'Largest', $text );
+		$this->assertStringNotContainsString( 'smallest', $text );
+		$this->assertStringNotContainsString( 'of the circle', $text );
 	}
 
 	public function test_a_polar_chart_gets_no_shares(): void {
@@ -357,6 +367,62 @@ final class AiFactsTest extends TestCase {
 		$this->assertStringContainsString( 'Dill pickle,5,3.4,3.5,3.6,3.7,4,3.64,0', $text );
 		$this->assertStringContainsString( '- Highest median 4.2 (Kimchi), lowest median 3.6 (Dill pickle)', $text );
 		$this->assertStringNotContainsString( '3.4,3.5,3.6,3.7,4.0', $text );
+	}
+
+	public function test_a_boxplot_past_the_limit_names_its_highest_and_lowest_median_from_every_category(): void {
+		$labels = [];
+		$data   = [];
+
+		for ( $i = 1; $i <= 14; $i++ ) {
+			$labels[] = 'Batch ' . $i;
+			$data[]   = [ 4, 5, 6 ];
+		}
+
+		// Both past where the limit cuts the list off
+		$data[11] = [ 1, 2, 3 ];
+		$data[13] = [ 999, 1000, 1001 ];
+
+		$args = [
+			'type' => 'boxplot',
+			'data' => [
+				'labels'   => $labels,
+				'datasets' => [ [ 'data' => $data, 'mChartIsBoxplot' => true ] ],
+			],
+		];
+
+		$facts = M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'boxplot' ], [ 'max_values' => 10 ] );
+
+		$this->assertSame( [ 'values' => 14, 'sent' => 10 ], $facts['counts'] );
+		$this->assertSame( [ 'value' => 1000.0, 'label' => 'Batch 14' ], $facts['datasets'][0]['stats']['highest_median'] );
+		$this->assertSame( [ 'value' => 2.0, 'label' => 'Batch 12' ], $facts['datasets'][0]['stats']['lowest_median'] );
+
+		// The two it names are among the ten that are sent, in the order of the chart
+		$this->assertSame(
+			[ 'Batch 1', 'Batch 2', 'Batch 3', 'Batch 4', 'Batch 5', 'Batch 6', 'Batch 7', 'Batch 8', 'Batch 12', 'Batch 14' ],
+			array_column( $facts['datasets'][0]['summaries'], 'label' )
+		);
+
+		$text = M_Chart_AI_Facts::render( $facts );
+
+		$this->assertStringContainsString( 'a sample of 10 of the 14 values is shown, the computed figures come from all 14', $text );
+		$this->assertStringContainsString( '- Highest median 1000 (Batch 14), lowest median 2 (Batch 12)', $text );
+		$this->assertStringContainsString( 'Batch 14,3,999,', $text );
+	}
+
+	public function test_a_boxplot_sheet_that_does_not_fit_is_left_out_and_still_counted(): void {
+		$sheet = [ 'data' => array_fill( 0, 10, [ 1, 2, 3 ] ), 'mChartIsBoxplot' => true ];
+		$args  = [
+			'type' => 'boxplot',
+			'data' => [
+				'labels'   => array_map( 'strval', range( 1, 10 ) ),
+				'datasets' => [ $sheet, $sheet ],
+			],
+		];
+
+		$facts = M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'boxplot' ], [ 'max_values' => 10 ] );
+
+		$this->assertCount( 1, $facts['datasets'] );
+		$this->assertSame( [ 'values' => 20, 'sent' => 10 ], $facts['counts'] );
 	}
 
 	public function test_a_nested_treemap_gets_group_totals(): void {
