@@ -167,7 +167,8 @@ final class ShortcodeTest extends M_Chart_Integration_Test_Case {
 		$this->assertNotContains( 'CANVAS', $tags );
 		$this->assertNotContains( 'SCRIPT', $tags );
 		$this->assertSame( wp_get_attachment_url( $image_id ), $img['src'] );
-		$this->assertSame( 'Shortcode chart', $img['alt'] );
+		// The title, then the chart's excerpt as its description (the test factory gives every post one)
+		$this->assertSame( 'Shortcode chart. ' . get_post( $this->chart_id )->post_excerpt, $img['alt'] );
 
 		// The full size file at half its pixel size, so it stays sharp on a high density screen
 		$this->assertSame( '900', $img['width'] );
@@ -179,7 +180,8 @@ final class ShortcodeTest extends M_Chart_Integration_Test_Case {
 		$img  = $this->first( $html, 'IMG' );
 
 		$this->assertStringEndsWith( '/components/images/chart-placeholder.png', (string) $img['src'] );
-		$this->assertSame( 'Shortcode chart', $img['alt'] );
+		// The title, then the chart's excerpt as its description (the test factory gives every post one)
+		$this->assertSame( 'Shortcode chart. ' . get_post( $this->chart_id )->post_excerpt, $img['alt'] );
 		$this->assertSame( '640', $img['width'], 'The placeholder has a size' );
 		$this->assertSame( '480', $img['height'] );
 	}
@@ -380,7 +382,9 @@ final class ShortcodeTest extends M_Chart_Integration_Test_Case {
 
 		$iframe = $this->first( $html, 'IFRAME' );
 
-		$this->assertSame( [ 'id', 'class', 'width', 'height', 'title', 'src', 'loading' ], array_keys( $iframe ), "The iframe has an attribute it shouldn't for {$context}" );
+		$this->assertSame( [ 'id', 'class', 'width', 'height', 'style', 'title', 'src', 'loading' ], array_keys( $iframe ), "The iframe has an attribute it shouldn't for {$context}" );
+		// The style is the template's own, whatever a style attribute on the shortcode says
+		$this->assertSame( 'border: 0; display: block;', $iframe['style'], "The iframe's style is not the template's for {$context}" );
 		$this->assertStringStartsWith( home_url( '/' ), (string) $iframe['src'] );
 	}
 
@@ -418,6 +422,11 @@ final class ShortcodeTest extends M_Chart_Integration_Test_Case {
 		$this->assertSame( [ 'IFRAME' ], $this->tags( $offered ) );
 		$this->assertStringStartsWith( home_url( '/' ), (string) $this->first( $offered, 'IFRAME' )['src'] );
 		$this->assertStringNotContainsString( 'share=show', (string) $this->first( $offered, 'IFRAME' )['src'] );
+
+		// Neither has the border a browser gives an iframe, and both are blocks, which a theme can center
+		// On the tag itself: on another site the code in the box is all there is
+		$this->assertSame( 'border: 0; display: block;', $this->first( $html, 'IFRAME' )['style'] );
+		$this->assertSame( 'border: 0; display: block;', $this->first( $offered, 'IFRAME' )['style'] );
 	}
 
 	public function test_share_is_ignored_while_embeds_are_off(): void {

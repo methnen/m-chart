@@ -13,6 +13,7 @@
 /bin
 /build
 /components/admin-ui-src
+/components/settings-ui-src
 /components/block-src
 /components/js/m-chart-chartjs-helper.js
 /components/sass

@@ -7,6 +7,7 @@
  *
  * Handle mapping:
  *   components/admin-ui-src/** -> m-chart-admin-ui
+ *   components/settings-ui-src/** -> m-chart-settings-ui
  *   components/block-src/**   -> m-chart-editor
  */
 
@@ -19,6 +20,7 @@ const DOMAIN        = 'm-chart';
 // Map source path prefixes to script handles.
 const HANDLE_MAP = {
 	'components/admin-ui-src/': 'm-chart-admin-ui',
+	'components/settings-ui-src/': 'm-chart-settings-ui',
 	'components/block-src/':    'm-chart-editor',
 };
 

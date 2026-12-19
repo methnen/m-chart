@@ -11,9 +11,10 @@
     "WP_DEBUG_LOG": true
   },
   "mappings": {
-    "wp-content/plugins/m-chart-highcharts-library": "../m-chart-highcharts-library"
+    "wp-content/plugins/m-chart-highcharts-library": "../m-chart-highcharts-library",
+    "wp-content/plugins/m-chart-e2e-helpers": "./tests/e2e/plugins/m-chart-e2e-helpers"
   },
   "lifecycleScripts": {
-    "afterStart": "(npx wp-env run tests-cli wp theme activate twentytwentyfive || npx wp-env run tests-cli wp theme activate twentytwentyfour) && npx wp-env run tests-cli wp plugin activate m-chart && npx wp-env run tests-cli wp rewrite structure '/%postname%/' --hard && (npx wp-env run cli wp theme activate twentytwentyfive || npx wp-env run cli wp theme activate twentytwentyfour) && npx wp-env run cli wp plugin activate m-chart && npx wp-env run cli wp rewrite structure '/%postname%/' --hard"
+    "afterStart": "(npx wp-env run tests-cli wp theme activate twentytwentyfive || npx wp-env run tests-cli wp theme activate twentytwentyfour) && npx wp-env run tests-cli wp plugin activate m-chart m-chart-e2e-helpers && npx wp-env run tests-cli wp rewrite structure '/%postname%/' --hard && (npx wp-env run cli wp theme activate twentytwentyfive || npx wp-env run cli wp theme activate twentytwentyfour) && npx wp-env run cli wp plugin activate m-chart && npx wp-env run cli wp rewrite structure '/%postname%/' --hard"
   }
 }

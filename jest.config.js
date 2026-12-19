@@ -29,6 +29,7 @@ module.exports = {
 	],
 	collectCoverageFrom: [
 		'components/admin-ui-src/**/*.js',
+		'components/settings-ui-src/**/*.js',
 		'components/block-src/**/*.js',
 		'!**/index.js',
 	],

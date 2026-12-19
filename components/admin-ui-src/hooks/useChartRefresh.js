@@ -2,6 +2,7 @@ import { useEffect, useRef } from '@wordpress/element';
 import { speak } from '@wordpress/a11y';
 import { __ } from '@wordpress/i18n';
 import { useChartAdmin } from '../context/ChartAdminContext';
+import { buildChartRequestBody } from '../utils/buildChartRequestBody';
 
 /**
  * Fires an AJAX request to get updated chart args whenever postMeta, spreadsheetData, setNames, or title changes
@@ -77,39 +78,7 @@ export function useChartRefresh( title ) {
 			dispatch( { type: 'SET_FORM_ENABLED', payload: false } );
 
 			try {
-				const body = new URLSearchParams();
-				body.append( 'post_id', postId );
-				body.append( 'nonce', nonce );
-				body.append( 'library', library );
-				body.append( 'title', title || '' );
-
-				// Build post_meta matching the format the m_chart_get_chart_args expects
-				// Exclude set_names since it is sent separately as indexed PHP array values
-				const meta = { ...postMeta };
-				delete meta.set_names;
-				meta.data = JSON.stringify( spreadsheetData );
-
-				Object.entries( meta ).forEach( ( [ key, val ] ) => {
-					let serialized;
-
-					if ( typeof val === 'boolean' ) {
-						// PHP's (boolean) cast treats any non-empty string as true, including "false"
-						// Use 1/0 so unchecked checkboxes are correctly read as false
-						serialized = val ? '1' : '0';
-					} else if ( typeof val === 'object' && val !== null ) {
-						serialized = JSON.stringify( val );
-					} else {
-						serialized = val ?? '';
-					}
-
-					body.append( `post_meta[${ key }]`, serialized );
-				} );
-
-				// set_names must arrive in PHP as an array, not a JSON string
-				// Sending post_meta[set_names][0], [1], … lets PHP parse it as an array
-				( setNames || [] ).forEach( ( name, i ) => {
-					body.append( `post_meta[set_names][${ i }]`, name );
-				} );
+				const body = buildChartRequestBody( { postId, nonce, library, title, postMeta, spreadsheetData, setNames } );
 
 				// Make the actual request to the endpoint
 				const response = await fetch( ajaxUrl + '?action=m_chart_get_chart_args', {

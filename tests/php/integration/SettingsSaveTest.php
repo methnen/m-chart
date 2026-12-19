@@ -19,11 +19,19 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 		'image_multiplier' => '3',
 		'image_width'      => '1200',
 		'default_height'   => '750',
+		'show_description' => 'enabled',
 		'embeds'           => 'enabled',
+		'archive'          => '',
 		'defer_rendering'  => '',
 		'default_theme'    => 'color-blind-safe',
 		'locale'           => 'de-DE',
 		'csv_delimiter'    => ';',
+		'ai_audience'      => 'expert',
+		'ai_field'         => 'public health',
+		'ai_length'        => 'brief',
+		'ai_instructions'  => 'Use British spelling',
+		'ai_auto_generate' => 'enabled',
+		'ai_model'         => 'deepseek/deepseek-chat',
 	];
 
 	private int $admin_id;
@@ -263,6 +271,8 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 			'delimiter semicolon'      => [ 'csv_delimiter', ';', ';' ],
 			'defer rendering on'       => [ 'defer_rendering', 'enabled', 'enabled' ],
 			'defer rendering off'      => [ 'defer_rendering', '', '' ],
+			'archive on'               => [ 'archive', 'enabled', 'enabled' ],
+			'archive off'              => [ 'archive', '', '' ],
 			'height in range'          => [ 'default_height', '750', 750 ],
 			'height at the minimum'    => [ 'default_height', (string) M_Chart::HEIGHT_MIN, M_Chart::HEIGHT_MIN ],
 			'height at the maximum'    => [ 'default_height', (string) M_Chart::HEIGHT_MAX, M_Chart::HEIGHT_MAX ],
@@ -272,6 +282,8 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 			'locale'                   => [ 'locale', 'pt-BR', 'pt-BR' ],
 			'show library'             => [ 'show_library', 'yes', 'yes' ],
 			'embeds'                   => [ 'embeds', 'enabled', 'enabled' ],
+			'show descriptions on'     => [ 'show_description', 'enabled', 'enabled' ],
+			'show descriptions off'    => [ 'show_description', '', '' ],
 		];
 	}
 
@@ -289,6 +301,10 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 			'delimiter as a list'          => [ 'csv_delimiter', [ ';' ], ',' ],
 			'defer rendering unknown'      => [ 'defer_rendering', 'yes', 'enabled' ],
 			'defer rendering as a list'    => [ 'defer_rendering', [ '' ], 'enabled' ],
+			'archive unknown'              => [ 'archive', 'yes', 'enabled' ],
+			'archive as a list'            => [ 'archive', [ '' ], 'enabled' ],
+			'show descriptions unknown'    => [ 'show_description', 'yes', '' ],
+			'show descriptions as a list'  => [ 'show_description', [ 'enabled' ], '' ],
 
 			// The default height is kept inside the range a chart's own height has
 			'height too small'             => [ 'default_height', '10', M_Chart::HEIGHT_MIN ],
@@ -401,98 +417,5 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 		$this->assertSame( 'fr-FR', m_chart()->get_settings( 'locale' ) );
 		$this->assertCount( 2, $this->saved );
 		$this->assertSame( 'no-images', $this->saved[1][1]['performance'], 'The second save is told what the first one stored' );
-	}
-
-	public function test_the_form_the_settings_page_prints_saves_back_what_it_showed(): void {
-		// Settings as a site owner left them, different from the defaults wherever the page has a control for it
-		update_option( m_chart()->slug, [ 'default_height' => 750 ] + self::CHANGED );
-		m_chart()->reset_settings();
-
-		// The Chart.js rows are added to the page through this hook
-		$this->add_admin_hook( 'm_chart_settings_admin', 'm_chart_settings_admin' );
-
-		$page = $this->render( static function () {
-			m_chart()->admin()->m_chart_settings();
-		} );
-
-		// The page template is loaded with require_once, so it only prints the first time in a process
-		$this->assertStringContainsString( 'm-chart-settings-page', $page, 'The settings page printed (only one test in a run can render it)' );
-
-		$fields = $this->successful_controls( $page );
-
-		$this->assertArrayHasKey( 'nonce', $fields, 'The page carries the nonce the handler asks for' );
-
-		$nonce = $fields['nonce'];
-
-		unset( $fields['nonce'] );
-
-		delete_option( m_chart()->slug );
-		m_chart()->reset_settings();
-
-		$this->submit( $fields, $nonce );
-
-		$stored = get_option( m_chart()->slug );
-
-		$this->assertIsArray( $stored, 'The handler accepted the form' );
-
-		foreach ( self::CHANGED as $setting => $value ) {
-			$this->assertEquals( $value, $stored[ $setting ], "{$setting} survived being shown and saved" );
-		}
-	}
-
-	/**
-	 * The fields of the plugin's form that a browser would submit, keyed by setting
-	 *
-	 * Text, number and hidden inputs, ticked checkboxes and radios, and the selected option of each select
-	 * A later control with the same name wins, as it does in PHP's $_POST
-	 */
-	private function successful_controls( string $html ): array {
-		$processor = new WP_HTML_Tag_Processor( $html );
-		$fields    = [];
-		$select    = null;
-
-		while ( $processor->next_tag() ) {
-			$tag  = $processor->get_tag();
-			$name = $processor->get_attribute( 'name' );
-
-			if ( 'SELECT' === $tag ) {
-				$select = $this->setting_name( $name );
-
-				continue;
-			}
-
-			if ( 'OPTION' === $tag ) {
-				if ( null !== $select && null !== $processor->get_attribute( 'selected' ) ) {
-					$fields[ $select ] = (string) $processor->get_attribute( 'value' );
-				}
-
-				continue;
-			}
-
-			if ( 'INPUT' !== $tag || null === $this->setting_name( $name ) ) {
-				continue;
-			}
-
-			$type = $processor->get_attribute( 'type' );
-
-			if ( in_array( $type, [ 'checkbox', 'radio' ], true ) && null === $processor->get_attribute( 'checked' ) ) {
-				continue;
-			}
-
-			$fields[ $this->setting_name( $name ) ] = (string) $processor->get_attribute( 'value' );
-		}
-
-		return $fields;
-	}
-
-	/**
-	 * "m-chart[embeds]" => "embeds", null for a control that isn't one of the plugin's fields
-	 */
-	private function setting_name( $name ): ?string {
-		if ( is_string( $name ) && preg_match( '/^' . preg_quote( m_chart()->slug, '/' ) . '\[([^\]]+)\]$/', $name, $match ) ) {
-			return $match[1];
-		}
-
-		return null;
 	}
 }
