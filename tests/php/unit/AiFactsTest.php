@@ -629,7 +629,48 @@ final class AiFactsTest extends TestCase {
 		$this->assertSame( '0.5', M_Chart_AI_Facts::num( 0.50 ) );
 		$this->assertSame( '76.8', M_Chart_AI_Facts::num( 76.8, 2 ) );
 		$this->assertSame( '29.9', M_Chart_AI_Facts::num( 29.850746, 1 ) );
-		$this->assertSame( '0', M_Chart_AI_Facts::num( -0.0001, 2 ) );
 		$this->assertSame( '100', M_Chart_AI_Facts::num( 100 ) );
+		$this->assertSame( '0', M_Chart_AI_Facts::num( 0 ) );
+		$this->assertSame( '0', M_Chart_AI_Facts::num( -0.0, 2 ) );
+	}
+
+	public function test_a_small_number_is_not_rounded_away(): void {
+		// To two places these would be 0, 0.01 and 0.05
+		$this->assertSame( '0.004', M_Chart_AI_Facts::num( 0.004, 2 ) );
+		$this->assertSame( '0.0149', M_Chart_AI_Facts::num( 0.0149, 2 ) );
+		$this->assertSame( '0.0549', M_Chart_AI_Facts::num( 0.05488, 2 ) );
+		$this->assertSame( '-0.0001', M_Chart_AI_Facts::num( -0.0001, 2 ) );
+		// A share of under one percent
+		$this->assertSame( '0.44', M_Chart_AI_Facts::num( 0.44, 1 ) );
+		// Past the six places a value is written to
+		$this->assertSame( '0.0000001', M_Chart_AI_Facts::num( 0.0000001 ) );
+		$this->assertSame( '0.00000123', M_Chart_AI_Facts::num( 0.0000012345 ) );
+
+		// A number that keeps two digits is written as it always was
+		$this->assertSame( '0.12', M_Chart_AI_Facts::num( 0.1234, 2 ) );
+		$this->assertSame( '0.1', M_Chart_AI_Facts::num( 0.1, 2 ) );
+		$this->assertSame( '0.000015', M_Chart_AI_Facts::num( 0.0000149 ) );
+
+		// What is left of 0.1 + 0.2 - 0.3 is a rounding error and not a figure
+		$this->assertSame( '0', M_Chart_AI_Facts::num( 0.1 + 0.2 - 0.3 ) );
+		$this->assertSame( '0', M_Chart_AI_Facts::num( -0.0000000000001, 2 ) );
+	}
+
+	public function test_a_chart_of_very_small_values_reaches_the_model_with_its_numbers(): void {
+		$facts = M_Chart_AI_Facts::from_chart_args( $this->series_args( 'line', [ 'a', 'b' ], [ 'One' => [ 0.0000001, 0.0000002 ] ] ), [ 'type' => 'line' ] );
+		$text  = M_Chart_AI_Facts::render( $facts );
+
+		$this->assertStringContainsString( 'One,0.0000001,0.0000002', $text );
+		$this->assertStringContainsString( '- One: lowest 0.0000001 (a), highest 0.0000002 (b), first 0.0000001, last 0.0000002, change +0.0000001 (+100%), mean 0.00000015', $text );
+	}
+
+	public function test_a_series_with_a_single_number_counts_towards_the_highest_and_lowest_of_the_chart(): void {
+		$args  = $this->series_args( 'bar', [ 'A', 'B' ], [ 'Sparse' => [ 100, '' ], 'Full' => [ 1, 2 ] ] );
+		$facts = M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'column' ] );
+
+		$this->assertSame( [], $facts['datasets'][0]['stats'], 'one number is not enough for a series\' own statistics' );
+		$this->assertSame( [ 'value' => 100.0, 'series' => 'Sparse', 'label' => 'A' ], $facts['stats']['highest'] );
+		$this->assertSame( [ 'value' => 1.0, 'series' => 'Full', 'label' => 'A' ], $facts['stats']['lowest'] );
+		$this->assertStringContainsString( '- Overall: highest 100 (Sparse, A), lowest 1 (Full, A)', M_Chart_AI_Facts::render( $facts ) );
 	}
 }

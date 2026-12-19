@@ -25,6 +25,10 @@ class M_Chart_AI_Facts {
 	// How many labels are named when several share a lowest or highest value
 	const MAX_TIED_LABELS = 2;
 
+	// The smallest number that is written out, anything closer to zero is written as 0
+	// A sum of values that cancel out can leave a rounding error of the arithmetic behind, which is no figure to hand a model
+	const SMALLEST = 1e-12;
+
 	/**
 	 * Build the facts for a chart from its Chart.js args
 	 *
@@ -362,16 +366,22 @@ class M_Chart_AI_Facts {
 			$lowest  = null;
 
 			foreach ( $series as $one ) {
-				if ( ! $one['stats'] ) {
+				// Read from the values, a series with a single number has no statistics of its own and is on the chart all the same
+				$numeric = array_filter( $one['values'], 'is_float' );
+
+				if ( ! $numeric ) {
 					continue;
 				}
 
-				if ( null === $highest || $one['stats']['max'] > $highest['value'] ) {
-					$highest = [ 'value' => $one['stats']['max'], 'series' => $one['name'], 'label' => $one['stats']['max_labels'][0] ];
+				$max = max( $numeric );
+				$min = min( $numeric );
+
+				if ( null === $highest || $max > $highest['value'] ) {
+					$highest = [ 'value' => $max, 'series' => $one['name'], 'label' => self::labels_of( [ array_search( $max, $numeric, true ) ], $categories )[0] ];
 				}
 
-				if ( null === $lowest || $one['stats']['min'] < $lowest['value'] ) {
-					$lowest = [ 'value' => $one['stats']['min'], 'series' => $one['name'], 'label' => $one['stats']['min_labels'][0] ];
+				if ( null === $lowest || $min < $lowest['value'] ) {
+					$lowest = [ 'value' => $min, 'series' => $one['name'], 'label' => self::labels_of( [ array_search( $min, $numeric, true ) ], $categories )[0] ];
 				}
 			}
 
@@ -1728,13 +1738,28 @@ class M_Chart_AI_Facts {
 	 *
 	 * A locale formatted number such as 1.234 can be read two ways, this can't
 	 *
+	 * A number under 1 that the decimal places would round away to 0, or down to a single digit, keeps its first three digits
+	 * To two places 0.004 would be 0 and 0.0149 would be 0.01, and a model can't tell either from the number it was
+	 *
 	 * @param float|int $number
-	 * @param int       $decimals the most decimal places to keep
+	 * @param int       $decimals the most decimal places to keep, more are kept for a small number
 	 *
 	 * @return string
 	 */
 	public static function num( $number, int $decimals = 6 ): string {
-		$text = number_format( (float) $number, $decimals, '.', '' );
+		$number = (float) $number;
+		$size   = abs( $number );
+
+		if ( self::SMALLEST <= $size && 1.0 > $size ) {
+			// How many zeros follow the decimal point before the number's first digit
+			$zeros = (int) ceil( -log10( $size ) ) - 1;
+
+			if ( $zeros >= $decimals - 1 ) {
+				$decimals = $zeros + 3;
+			}
+		}
+
+		$text = number_format( $number, $decimals, '.', '' );
 
 		if ( str_contains( $text, '.' ) ) {
 			$text = rtrim( rtrim( $text, '0' ), '.' );
