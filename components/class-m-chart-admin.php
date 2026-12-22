@@ -1604,9 +1604,16 @@ class M_Chart_Admin {
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 		}
 
+		$uploads = wp_upload_dir();
+
+		if ( ! empty( $uploads['error'] ) ) {
+			return false;
+		}
+
 		// Write the new image before touching the old one, so a failed write leaves the chart with the image it had
-		// It waits outside the uploads folder, written there the sideload would find the name taken and add a -1 to its copy
-		$temp = wp_tempnam( $name );
+		// It waits in the uploads folder, where the image ends up, so a folder that can't take it is found out here
+		// Under a name of its own, written under the image's name the sideload would find that taken and add a -1 to its copy
+		$temp = wp_tempnam( $name, trailingslashit( $uploads['path'] ) );
 
 		if ( ! $temp || strlen( $decoded_img ) !== file_put_contents( $temp, $decoded_img ) ) {
 			if ( $temp ) {

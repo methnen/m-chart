@@ -569,12 +569,18 @@ class M_Chart_AI_Facts {
 		} );
 
 		if ( $sized ) {
+			// A bubble is drawn by its size without the sign, see preprocessBubbleData() in the helper
+			// So the smallest and largest are the ones nearest to and furthest from zero, each still given with its sign
 			usort( $sized, static function ( $a, $b ) {
-				return $a['r'] <=> $b['r'];
+				return abs( $a['r'] ) <=> abs( $b['r'] );
 			} );
 
 			$stats['r_min'] = [ 'value' => $sized[0]['r'], 'label' => $sized[0]['label'] ];
 			$stats['r_max'] = [ 'value' => end( $sized )['r'], 'label' => end( $sized )['label'] ];
+
+			if ( 0 > min( array_column( $sized, 'r' ) ) ) {
+				$stats['r_signed'] = true;
+			}
 		}
 
 		return $stats;
@@ -1317,8 +1323,15 @@ class M_Chart_AI_Facts {
 			}
 
 			if ( isset( $stats['r_max'] ) ) {
-				$parts[] = 'largest size ' . self::num( $stats['r_max']['value'] ) . ( '' !== $stats['r_max']['label'] ? ' (' . $stats['r_max']['label'] . ')' : '' );
-				$parts[] = 'smallest size ' . self::num( $stats['r_min']['value'] ) . ( '' !== $stats['r_min']['label'] ? ' (' . $stats['r_min']['label'] . ')' : '' );
+				// With a size under zero the largest bubble no longer has the largest size, so it is named for what it is
+				$what = ! empty( $stats['r_signed'] ) ? 'bubble' : 'size';
+
+				$parts[] = 'largest ' . $what . ' ' . self::num( $stats['r_max']['value'] ) . ( '' !== $stats['r_max']['label'] ? ' (' . $stats['r_max']['label'] . ')' : '' );
+				$parts[] = 'smallest ' . $what . ' ' . self::num( $stats['r_min']['value'] ) . ( '' !== $stats['r_min']['label'] ? ' (' . $stats['r_min']['label'] . ')' : '' );
+
+				if ( ! empty( $stats['r_signed'] ) ) {
+					$parts[] = 'some sizes are below zero, a bubble is sized by its value without the sign';
+				}
 			}
 
 			$lines[] = 'Computed from all ' . $group['total'] . ' points (use these, do not recalculate): ' . implode( ', ', $parts );

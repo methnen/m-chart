@@ -345,6 +345,43 @@ final class AiFactsTest extends TestCase {
 		$this->assertStringContainsString( 'largest size 100 (Turkey), smallest size 5 (Russia)', $text );
 	}
 
+	/**
+	 * A bubble chart with the given sizes, each point labelled with its place in the list
+	 */
+	private function bubble_text( array $sizes ): string {
+		$points = [];
+
+		foreach ( $sizes as $label => $size ) {
+			$points[] = [ 'x' => count( $points ) + 1, 'y' => count( $points ) + 1, 'r' => $size, 'label' => $label ];
+		}
+
+		$args = [ 'type' => 'bubble', 'data' => [ 'datasets' => [ [ 'label' => 'Trade', 'data' => $points ] ] ] ];
+
+		return M_Chart_AI_Facts::render( M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'bubble', 'data' => [ 'sets' => [ [ [ '', 'X', 'Y', 'Balance' ] ] ] ] ] ) );
+	}
+
+	public function test_a_bubble_with_a_size_under_zero_is_ranked_by_how_big_it_is_drawn(): void {
+		// The chart sizes a bubble by its value without the sign, so the loss of 100 is the biggest bubble on it
+		$text = $this->bubble_text( [ 'Loss' => -100, 'Gain' => 10, 'Middle' => 40 ] );
+
+		$this->assertStringContainsString( 'largest bubble -100 (Loss), smallest bubble 10 (Gain)', $text );
+		$this->assertStringContainsString( 'some sizes are below zero, a bubble is sized by its value without the sign', $text );
+		$this->assertStringNotContainsString( 'largest size', $text );
+	}
+
+	public function test_bubbles_all_under_zero_are_ranked_by_how_far_from_zero_they_are(): void {
+		$text = $this->bubble_text( [ 'Small' => -2, 'Big' => -90, 'Middle' => -30 ] );
+
+		$this->assertStringContainsString( 'largest bubble -90 (Big), smallest bubble -2 (Small)', $text );
+	}
+
+	public function test_bubbles_with_no_size_under_zero_are_described_as_they_always_were(): void {
+		$text = $this->bubble_text( [ 'Nothing' => 0, 'Big' => 90, 'Middle' => 30 ] );
+
+		$this->assertStringContainsString( 'largest size 90 (Big), smallest size 0 (Nothing)', $text );
+		$this->assertStringNotContainsString( 'below zero', $text );
+	}
+
 	public function test_quartiles_match_the_boxplot_library(): void {
 		// Type 7, the same as R's default and spreadsheet QUARTILE
 		$this->assertSame( 1.75, M_Chart_AI_Facts::quantile( [ 1, 2, 3, 4 ], 0.25 ) );

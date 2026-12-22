@@ -197,6 +197,58 @@ final class ChartImageAttachTest extends M_Chart_Integration_Test_Case {
 		$this->assertFileExists( get_attached_file( $first ) );
 	}
 
+	public function test_an_uploads_folder_that_cannot_be_written_keeps_the_image_the_chart_already_had(): void {
+		$chart = $this->create_image_chart();
+
+		$this->post_image( $this->png() );
+
+		$first = m_chart()->admin()->attach_image( $chart );
+		$file  = get_attached_file( $first );
+
+		// A folder can't be made under a file, which is how WordPress finds out it has nowhere to write
+		$nowhere = static function ( $uploads ) {
+			$uploads['path'] = __FILE__ . '/nowhere';
+
+			return $uploads;
+		};
+
+		add_filter( 'upload_dir', $nowhere );
+
+		$result = m_chart()->admin()->attach_image( $chart );
+
+		remove_filter( 'upload_dir', $nowhere );
+
+		$this->assertFalse( $result );
+		$this->assertSame( [ $first ], m_chart()->get_chart_image_attachments( $chart->ID ) );
+		$this->assertFileExists( $file );
+		$this->assertSame( $first, (int) get_post_meta( $chart->ID, '_thumbnail_id', true ) );
+	}
+
+	public function test_the_new_image_waits_in_the_uploads_folder_and_leaves_nothing_behind(): void {
+		$chart = $this->create_image_chart();
+
+		$this->post_image( $this->png() );
+
+		$waiting = '';
+
+		$watch = static function ( $file ) use ( &$waiting ) {
+			$waiting = $file['tmp_name'];
+
+			return $file;
+		};
+
+		add_filter( 'wp_handle_sideload_prefilter', $watch );
+
+		$file = get_attached_file( m_chart()->admin()->attach_image( $chart ) );
+
+		remove_filter( 'wp_handle_sideload_prefilter', $watch );
+
+		// Written where the image ends up, so a folder that can't take it is found out before the old image is deleted
+		$this->assertSame( dirname( $file ), dirname( $waiting ) );
+		$this->assertFileDoesNotExist( $waiting );
+		$this->assertSame( [ $file ], glob( dirname( $file ) . '/image-chart-' . $chart->ID . '*' ) );
+	}
+
 	public function test_a_password_protected_chart_gets_no_image_and_loses_the_one_it_had(): void {
 		$chart = $this->create_image_chart();
 
