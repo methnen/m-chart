@@ -117,7 +117,7 @@ export default function AiTab() {
 						setting="ai_field"
 						hidden={ EXPERT !== audience }
 						className="regular-text"
-						maxLength={ 100 }
+						maxLength={ ai.limits?.field }
 						label={ __( 'Readers\' Field', 'm-chart' ) }
 						description={ __( 'The field your readers work in, for example "public health" or "commercial real estate". Leave empty when it varies from chart to chart.', 'm-chart' ) }
 					/>
@@ -131,7 +131,7 @@ export default function AiTab() {
 					<TextareaRow
 						setting="ai_instructions"
 						rows={ 3 }
-						maxLength={ 500 }
+						maxLength={ ai.limits?.instructions }
 						label={ __( 'Extra Instructions', 'm-chart' ) }
 						description={ __( 'Optional guidance added to every description, for example "Use British spelling" or "Always name the most recent year"', 'm-chart' ) }
 					/>

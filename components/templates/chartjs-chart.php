@@ -53,8 +53,16 @@ if ( '' === $summary ) {
 	// No excerpt so generate one: chart type + subtitle + source + what follows
 	// The title is left out since it's already the canvas's accessible name via the figcaption
 	// Escaping happens once at output so the pieces stay plain text here
+	// The type's translated name, the one the editor's type menu shows
+	// Those names are stored escaped, so the entities come back out here
+	// A type the library has no name for gets one made from its slug
+	$type_names = m_chart()->library( 'chartjs' )->type_option_names;
+	$type_name  = isset( $type_names[ $post_meta['type'] ] )
+		? wp_specialchars_decode( $type_names[ $post_meta['type'] ], ENT_QUOTES )
+		: ucwords( str_replace( '-', ' ', $post_meta['type'] ) );
+
 	// translators: %s is the chart type (line, bar, pie, etc)
-	$summary = sprintf( __( '%s chart.', 'm-chart' ), ucwords( str_replace( '-', ' ', $post_meta['type'] ) ) );
+	$summary = sprintf( __( '%s chart.', 'm-chart' ), $type_name );
 
 	if ( '' != $subtitle ) {
 		$summary .= ' ' . trim( (string) $subtitle ) . '.';
@@ -74,23 +82,10 @@ if ( '' === $summary ) {
 		// translators: %d is the number of data tables
 		$summary .= ' ' . sprintf( __( '%d data tables follow.', 'm-chart' ), $set_count );
 	} else {
-		$row_count = 0;
-		$col_count = 0;
-
-		foreach ( (array) reset( $sets ) as $row ) {
-			$row_width = 0;
-
-			foreach ( array_values( (array) $row ) as $column => $cell ) {
-				if ( '' !== trim( (string) $cell ) ) {
-					$row_width = $column + 1;
-				}
-			}
-
-			if ( $row_width ) {
-				$row_count++;
-				$col_count = max( $col_count, $row_width );
-			}
-		}
+		$sheet     = reset( $sets );
+		$sheet     = is_array( $sheet ) ? $sheet : [];
+		$row_count = count( M_Chart_Parse::strip_empty_rows( $sheet ) );
+		$col_count = M_Chart_Parse::effective_max_columns( $sheet );
 
 		if ( $row_count ) {
 			// translators: 1: number of rows 2: number of columns

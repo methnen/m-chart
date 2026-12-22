@@ -37,6 +37,7 @@
 		&::after {
 			background-position: left center;
 			background-repeat: no-repeat;
+			background-size: contain;
 			bottom: 0;
 			content: '';
 			left: 0;
@@ -45,143 +46,13 @@
 			top: 0;
 		}
 
-		&.line {
-			&::after {
-				background-image: url( '../images/types/line.svg' );
-				background-size: contain;
-			}
-		}
+		@include chart-type-icons( '../images' );
 
-		&.spline {
-			&::after {
-				background-image: url( '../images/types/spline.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.area {
-			&::after {
-				background-image: url( '../images/types/area.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.column {
-			&::after {
-				background-image: url( '../images/types/column.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.stacked-column {
-			background-color: transparent;
-
-			&::after {
-				background-image: url( '../images/types/stacked-column.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.bar {
-			background-color: transparent;
-
-			&::after {
-				background-image: url( '../images/types/bar.svg' );
-				background-size: contain;
-			}
-		}
-
+		// WordPress has a .bar class of its own that comes with a grey background
+		&.stacked-column,
+		&.bar,
 		&.stacked-bar {
 			background-color: transparent;
-
-			&::after {
-				background-image: url( '../images/types/stacked-bar.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.pie {
-			&::after {
-				background-image: url( '../images/types/pie.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.doughnut {
-			&::after {
-				background-image: url( '../images/types/doughnut.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.scatter {
-			&::after {
-				background-image: url( '../images/types/scatter.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.bubble {
-			&::after {
-				background-image: url( '../images/types/bubble.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.radar {
-			&::after {
-				background-image: url( '../images/types/radar.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.radar-area {
-			&::after {
-				background-image: url( '../images/types/radar-area.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.polar {
-			&::after {
-				background-image: url( '../images/types/polar.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.treemap {
-			&::after {
-				background-image: url( '../images/types/treemap.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.boxplot {
-			&::after {
-				background-image: url( '../images/types/boxplot.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.violin {
-			&::after {
-				background-image: url( '../images/types/violin.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.venn {
-			&::after {
-				background-image: url( '../images/types/venn.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.euler {
-			&::after {
-				background-image: url( '../images/types/euler.svg' );
-				background-size: contain;
-			}
 		}
 	}
 }
@@ -262,7 +133,7 @@
 			&,
 			&:hover {
 				background-color: transparent;
-				color: var( --wp-components-color-accent, var( --wp-admin-theme-color, #3858e9 ) );
+				color: $wp-admin-accent;
 				cursor: default;
 				opacity: 1;
 			}

@@ -60,6 +60,9 @@ class M_Chart_AI {
 	// The most characters of extra instructions a prompt takes, from the settings or typed on the edit screen
 	const MAX_INSTRUCTIONS = 500;
 
+	// The most characters of the Readers' Field setting a prompt takes
+	const MAX_FIELD = 100;
+
 	private $available = null;
 
 	/**
@@ -82,7 +85,7 @@ class M_Chart_AI {
 	/**
 	 * Whether descriptions can be generated on this site
 	 *
-	 * True when WordPress has its AI client (7.0 on), AI hasn't been turned off, and a connector that can write text is set up
+	 * True when WordPress has its AI client (7.0 on), AI hasn't been turned off, and a connector is set up with a model a description request can go to
 	 * Nothing here calls a provider
 	 *
 	 * @return bool
@@ -112,7 +115,7 @@ class M_Chart_AI {
 	}
 
 	/**
-	 * Ask WordPress' AI client whether any configured model can write text
+	 * Ask WordPress' AI client whether any configured model can take a description request
 	 *
 	 * @return bool
 	 */
@@ -126,10 +129,34 @@ class M_Chart_AI {
 		}
 
 		try {
-			return true === wp_ai_client_prompt( 'test' )->is_supported_for_text_generation();
+			// Asked with everything a description request carries, a model that can't take all of it can't write one
+			return true === wp_ai_client_prompt( 'prompt' )
+				->using_model_config( $this->model_config( 'instructions' ) )
+				->is_supported_for_text_generation();
 		} catch ( Throwable $error ) {
 			return false;
 		}
+	}
+
+	/**
+	 * What a description request asks of a model: instructions, a ceiling on the answer, and text out
+	 *
+	 * Whether descriptions can be generated, which models are offered and the request itself all go by this,
+	 * so a model that is offered is one the request can be sent to
+	 * No temperature is set, some models reject one
+	 *
+	 * @param string $instructions the standing instruction the model is given
+	 *
+	 * @return ModelConfig
+	 */
+	private function model_config( string $instructions ): ModelConfig {
+		$config = new ModelConfig();
+
+		$config->setSystemInstruction( $instructions );
+		$config->setMaxTokens( self::MAX_TOKENS );
+		$config->setOutputModalities( [ ModalityEnum::text() ] );
+
+		return $config;
 	}
 
 	/**
@@ -225,16 +252,11 @@ class M_Chart_AI {
 	 * @return array the groups get_models() describes
 	 */
 	private function client_models(): array {
-		// What request_description() sets on its prompt: instructions, a ceiling, one message of text in and text out
-		$config = new ModelConfig();
-		$config->setSystemInstruction( 'instructions' );
-		$config->setMaxTokens( self::MAX_TOKENS );
-		$config->setOutputModalities( [ ModalityEnum::text() ] );
-
+		// What request_description() sends: one message of text, with the config every description request carries
 		$requirements = ModelRequirements::fromPromptData(
 			CapabilityEnum::textGeneration(),
 			[ new UserMessage( [ new MessagePart( 'prompt' ) ] ) ],
-			$config
+			$this->model_config( 'instructions' )
 		);
 
 		$groups = [];
@@ -368,8 +390,9 @@ class M_Chart_AI {
 			'title'      => null !== $title ? $title : M_Chart::decode_text( wp_strip_all_tags( $post->post_title ) ),
 			'type_name'  => $this->type_name( $type ),
 			'units'      => [
-				'x' => $this->unit_name( $post_meta['x_units'] ?? '' ),
-				'y' => $this->unit_name( $post_meta['y_units'] ?? '' ),
+				// WordPress stores term names HTML encoded
+				'x' => M_Chart::decode_text( m_chart()->get_unit_name( $post_meta['x_units'] ?? '' ) ),
+				'y' => M_Chart::decode_text( m_chart()->get_unit_name( $post_meta['y_units'] ?? '' ) ),
 			],
 			/**
 			 * Filter how many plotted values are sent to the model before the data is sampled
@@ -436,23 +459,6 @@ class M_Chart_AI {
 		}
 
 		return ucfirst( str_replace( '-', ' ', (string) $type ) );
-	}
-
-	/**
-	 * The name of a unit from its term slug
-	 *
-	 * @param mixed $slug a term slug from the units taxonomy
-	 *
-	 * @return string an empty string when there's no such unit
-	 */
-	private function unit_name( $slug ): string {
-		if ( ! is_string( $slug ) || '' === $slug ) {
-			return '';
-		}
-
-		$term = get_term_by( 'slug', $slug, m_chart()->slug . '-units' );
-
-		return $term instanceof WP_Term ? M_Chart::decode_text( $term->name ) : '';
 	}
 
 	/**
@@ -619,11 +625,8 @@ class M_Chart_AI {
 		$model  = trim( (string) m_chart()->get_settings( 'ai_model' ) );
 
 		try {
-			// No temperature is set, some models reject one
-			// client_models() lists the models that can take this request, keep the two in step
 			$builder = wp_ai_client_prompt( $prompt['user'] )
-				->using_system_instruction( $prompt['system'] )
-				->using_max_tokens( self::MAX_TOKENS );
+				->using_model_config( $this->model_config( $prompt['system'] ) );
 
 			// A preference and not a requirement, the client falls back to any model that can write text
 			if ( '' !== $model ) {
@@ -1206,19 +1209,27 @@ class M_Chart_AI {
 	 * @return bool false when another run holds it
 	 */
 	private function lock(): bool {
-		// add_option() only succeeds when the option isn't there, which makes it the test and the claim in one query
-		if ( add_option( self::LOCK_OPTION, time(), '', false ) ) {
+		global $wpdb;
+
+		// The row is only added when it isn't there, which makes this the test and the claim in one query
+		// add_option() looks first and then writes over whatever it finds, so of two runs that start together both could be told yes
+		// The way WP_Upgrader::create_lock() does it, which lives in a file that isn't loaded during cron
+		$claimed = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` ( `option_name`, `option_value`, `autoload` ) VALUES ( %s, %s, 'off' )", self::LOCK_OPTION, time() ) );
+
+		if ( $claimed ) {
 			return true;
 		}
 
+		// Read from the table and not through get_option(), whose cache hasn't heard of a row added the way it is above
+		$held = $wpdb->get_var( $wpdb->prepare( "SELECT `option_value` FROM `$wpdb->options` WHERE `option_name` = %s", self::LOCK_OPTION ) );
+
 		// A run that died without letting go would otherwise block the queue for good
-		if ( (int) get_option( self::LOCK_OPTION ) > time() - self::LOCK_SECONDS ) {
+		if ( null === $held || (int) $held > time() - self::LOCK_SECONDS ) {
 			return false;
 		}
 
-		delete_option( self::LOCK_OPTION );
-
-		return (bool) add_option( self::LOCK_OPTION, time(), '', false );
+		// Taken over only while it still holds the time that was just read, so of two runs that find it lapsed one gets it
+		return (bool) $wpdb->query( $wpdb->prepare( "UPDATE `$wpdb->options` SET `option_value` = %s WHERE `option_name` = %s AND `option_value` = %s", time(), self::LOCK_OPTION, $held ) );
 	}
 
 	/**

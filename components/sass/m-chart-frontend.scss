@@ -4,10 +4,12 @@
 // Scoped to the plugin's own containers and pins display:block
 // so a theme or utility framework that sets .sr-only { display: none } can't pull the aria-describedby target out of the accessibility tree
 //
-// The iframe embed inlines an equivalent rule in templates/iframe.php
+// The iframe embed prints this stylesheet into its own document (templates/iframe.php), theme styles don't load in there
+// Its <body> carries .m-chart-embed, so everything in the embed that is for screen readers only is covered whichever library or plugin drew the chart
 
 .m-chart-container .screen-reader-text,
-.m-chart-image-figure .screen-reader-text {
+.m-chart-image-figure .screen-reader-text,
+.m-chart-embed .screen-reader-text {
 	display: block;
 	position: absolute;
 	width: 1px;
@@ -24,7 +26,8 @@
 // The visually painted source line on the canvas isn't operable so the real link lives in a hidden paragraph
 // When a keyboard user tabs onto the link the paragraph un-hides below the chart so sighted keyboard users can see what has focus
 .m-chart-container .m-chart-source.screen-reader-text:focus-within,
-.m-chart-image-figure .m-chart-source.screen-reader-text:focus-within {
+.m-chart-image-figure .m-chart-source.screen-reader-text:focus-within,
+.m-chart-embed .m-chart-source.screen-reader-text:focus-within {
 	position: static;
 	width: auto;
 	height: auto;

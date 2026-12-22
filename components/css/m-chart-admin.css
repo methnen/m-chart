@@ -42,6 +42,7 @@
 .column-m-chart-type span.type::after {
   background-position: left center;
   background-repeat: no-repeat;
+  background-size: contain;
   bottom: 0;
   content: "";
   left: 0;
@@ -51,88 +52,63 @@
 }
 .column-m-chart-type span.type.line::after {
   background-image: url("../images/types/line.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.spline::after {
   background-image: url("../images/types/spline.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.area::after {
   background-image: url("../images/types/area.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.column::after {
   background-image: url("../images/types/column.svg");
-  background-size: contain;
-}
-.column-m-chart-type span.type.stacked-column {
-  background-color: transparent;
 }
 .column-m-chart-type span.type.stacked-column::after {
   background-image: url("../images/types/stacked-column.svg");
-  background-size: contain;
-}
-.column-m-chart-type span.type.bar {
-  background-color: transparent;
 }
 .column-m-chart-type span.type.bar::after {
   background-image: url("../images/types/bar.svg");
-  background-size: contain;
-}
-.column-m-chart-type span.type.stacked-bar {
-  background-color: transparent;
 }
 .column-m-chart-type span.type.stacked-bar::after {
   background-image: url("../images/types/stacked-bar.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.pie::after {
   background-image: url("../images/types/pie.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.doughnut::after {
   background-image: url("../images/types/doughnut.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.scatter::after {
   background-image: url("../images/types/scatter.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.bubble::after {
   background-image: url("../images/types/bubble.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.radar::after {
   background-image: url("../images/types/radar.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.radar-area::after {
   background-image: url("../images/types/radar-area.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.polar::after {
   background-image: url("../images/types/polar.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.treemap::after {
   background-image: url("../images/types/treemap.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.boxplot::after {
   background-image: url("../images/types/boxplot.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.violin::after {
   background-image: url("../images/types/violin.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.venn::after {
   background-image: url("../images/types/venn.svg");
-  background-size: contain;
 }
 .column-m-chart-type span.type.euler::after {
   background-image: url("../images/types/euler.svg");
-  background-size: contain;
+}
+.column-m-chart-type span.type.stacked-column, .column-m-chart-type span.type.bar, .column-m-chart-type span.type.stacked-bar {
+  background-color: transparent;
 }
 
 .column-m-chart-library span.library {

@@ -172,6 +172,14 @@ describe( 'what the form posts', () => {
 		expect( screen.getByRole( 'radio', { name: '2x', hidden: true } ) ).toHaveAttribute( 'name', 'm-chart[image_multiplier]' );
 	} );
 
+	it( 'stops the free text fields for the AI model where PHP says a save would cut them off', () => {
+		renderPage();
+
+		expect( screen.getByLabelText( 'Extra Instructions' ) ).toHaveAttribute( 'maxlength', '500' );
+		// Out of sight until the audience is Expert, and in the form all the same
+		expect( document.querySelector( '[name="m-chart[ai_field]"]' ) ).toHaveAttribute( 'maxlength', '100' );
+	} );
+
 	it( 'lays the settings out as the rows of a WordPress settings table', () => {
 		renderPage();
 

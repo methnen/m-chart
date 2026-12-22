@@ -274,7 +274,7 @@ export default function DescriptionGenerator() {
 						) }
 						value={ instructions }
 						rows={ 3 }
-						maxLength={ 500 }
+						maxLength={ ai.limits?.instructions }
 						// Saved with the chart once changed, a field with no name posts nothing and the chart keeps what it had
 						name={ instructions !== savedInstructions ? 'm-chart[ai_instructions]' : undefined }
 						// Not disabled, a chart saved while a description is being written would lose what the field holds

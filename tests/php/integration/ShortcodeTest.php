@@ -10,6 +10,14 @@
 
 declare( strict_types=1 );
 
+// What an AMP plugin defines, the plugin asks it whether the page is an AMP page
+// A function can't be taken away again, so this one answers from a switch only the AMP test turns on
+if ( ! function_exists( 'is_amp_endpoint' ) ) {
+	function is_amp_endpoint() {
+		return ! empty( $GLOBALS['m_chart_test_is_amp'] );
+	}
+}
+
 final class ShortcodeTest extends M_Chart_Integration_Test_Case {
 
 	private const MARKER = 'SHORTCODEROW';
@@ -173,6 +181,39 @@ final class ShortcodeTest extends M_Chart_Integration_Test_Case {
 		// The full size file at half its pixel size, so it stays sharp on a high density screen
 		$this->assertSame( '900', $img['width'] );
 		$this->assertSame( '600', $img['height'] );
+	}
+
+	public function test_on_an_amp_page_the_chart_is_its_image_in_the_tag_amp_has_for_one(): void {
+		$image_id = self::factory()->attachment->create_object( 'shortcode-chart.png', $this->chart_id, [ 'post_mime_type' => 'image/png' ] );
+
+		wp_update_attachment_metadata( $image_id, [ 'width' => 1800, 'height' => 1200, 'file' => 'shortcode-chart.png' ] );
+		update_post_meta( $this->chart_id, '_thumbnail_id', $image_id );
+
+		// Something for screen readers under the image, a plugin that adds a data table would do this
+		add_action( 'm_chart_screen_reader_text', static function () {
+			echo 'For screen readers';
+		} );
+
+		$as_image = $this->shortcode( 'id="' . $this->chart_id . '" show="image"' );
+
+		$GLOBALS['m_chart_test_is_amp'] = true;
+
+		try {
+			// Not asked for as an image, an AMP page can't run the script that draws the chart
+			$on_amp = $this->shortcode( 'id="' . $this->chart_id . '"' );
+		} finally {
+			unset( $GLOBALS['m_chart_test_is_amp'] );
+		}
+
+		$this->assertStringContainsString( '<amp-img src="' . wp_get_attachment_url( $image_id ) . '"', $on_amp );
+		$this->assertStringContainsString( '></amp-img>', $on_amp );
+		$this->assertStringNotContainsString( '<img', $on_amp );
+		$this->assertStringNotContainsString( '<canvas', $on_amp );
+		$this->assertStringContainsString( 'For screen readers', $on_amp );
+
+		// The tag is the only difference from the image a page that isn't AMP gets
+		$this->assertStringContainsString( '<img src="', $as_image );
+		$this->assertSame( $as_image, str_replace( [ '<amp-img ', '></amp-img>' ], [ '<img ', ' />' ], $on_amp ) );
 	}
 
 	public function test_show_image_prints_the_placeholder_when_the_chart_has_no_image_yet(): void {

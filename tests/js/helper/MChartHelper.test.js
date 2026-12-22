@@ -1,22 +1,18 @@
 /**
  * Tests for the public helpers on window.MChartHelper
  *
- * The helper is a classic script, so it is executed in this jsdom context with a Chart stub standing in for Chart.js
+ * The helper is a classic script, and so is the Chart.js it ships with, so both are executed in this jsdom context
+ * The real Chart.js is used so the helper's calls into Chart.helpers (numbers, fonts, padding) get the answers a page would
  */
 import fs from 'fs';
 import path from 'path';
 
 beforeAll( () => {
-	window.Chart = {
-		helpers: {
-			formatNumber: ( value, locale ) => new Intl.NumberFormat( locale || 'en-US' ).format( value ),
-		},
-	};
+	const read = ( file ) => fs.readFileSync( path.resolve( __dirname, '../../../components', file ), 'utf8' );
 
-	const source = fs.readFileSync( path.resolve( __dirname, '../../../components/js/m-chart-chartjs-helper.js' ), 'utf8' );
-
-	// Evaluate inside Jest's sandbox so the script sees this test's window and Chart globals
-	new Function( source )();
+	// Evaluate inside Jest's sandbox so each script sees this test's window, and the helper sees the Chart global
+	new Function( read( 'external/chartjs/chart.js' ) )();
+	new Function( read( 'js/m-chart-chartjs-helper.js' ) )();
 } );
 
 afterAll( () => {
@@ -220,6 +216,55 @@ describe( 'MChartHelper.afterDraw source line', () => {
 
 		expect( ctx.fillText ).toHaveBeenCalledTimes( 1 );
 		expect( ctx.fillText.mock.calls[ 0 ][ 0 ] ).toBe( source );
+	} );
+
+	/**
+	 * The font the source line was painted in
+	 *
+	 * @param {Object} mchart Extra options for the mchart block, beside the source itself
+	 * @return {string} The canvas font string
+	 */
+	function sourceFont( mchart = {} ) {
+		const ctx = {
+			save:        jest.fn(),
+			restore:     jest.fn(),
+			fillText:    jest.fn(),
+			measureText: () => ( { width: 100 } ),
+		};
+
+		window.MChartHelper.afterDraw( {
+			ctx,
+			width:   600,
+			height:  400,
+			options: { plugins: {
+				'm-chart-helper': { labels_pos: 'first_column' },
+				mchart:           { include_source: true, source: 'Source', ...mchart },
+			} },
+		} );
+
+		return ctx.font;
+	}
+
+	test( 'is painted at 12px in the default family', () => {
+		expect( sourceFont() ).toBe( `normal normal 12px ${ window.Chart.defaults.font.family }` );
+	} );
+
+	test( 'takes its font from the override when one is switched on', () => {
+		const font = { family: 'Georgia', size: '15', weight: 'bold', style: 'italic' };
+
+		expect( sourceFont( { overrideFont: true, font } ) ).toBe( 'italic bold 15px Georgia' );
+	} );
+
+	test( 'an override that is switched off is ignored', () => {
+		const font = { family: 'Georgia', size: 15, weight: 'bold', style: 'italic' };
+
+		expect( sourceFont( { font } ) ).toBe( sourceFont() );
+	} );
+
+	test( 'an override left empty falls back to the default for that part', () => {
+		const font = { family: '', size: 0, weight: '', style: '' };
+
+		expect( sourceFont( { overrideFont: true, font } ) ).toBe( sourceFont() );
 	} );
 } );
 
@@ -539,7 +584,18 @@ describe( 'MChartHelper.beforeLayout title and subtitle wrapping', () => {
 
 		const fonts = [ ...new Set( chart.ctx.measured.map( ( m ) => m.font ) ) ];
 
-		expect( fonts ).toEqual( [ 'bold 30px Georgia', '14px sans-serif' ] );
+		expect( fonts ).toEqual( [ 'normal bold 30px Georgia', `normal 14px ${ window.Chart.defaults.font.family }` ] );
+	} );
+
+	// An italic title is wider or narrower than an upright one, so the style has to be part of the measurement
+	test( 'the font style is part of the measurement', () => {
+		const chart = layoutChart( {
+			title: { display: true, text: LONG_TITLE, font: { size: 30, style: 'italic', family: 'Georgia' } },
+		} );
+
+		window.MChartHelper.beforeLayout( chart );
+
+		expect( [ ...new Set( chart.ctx.measured.map( ( m ) => m.font ) ) ] ).toEqual( [ 'italic 30px Georgia' ] );
 	} );
 
 	test( 'falls back to the theme default sizes, 21px for the title and 18px for the subtitle', () => {
@@ -549,7 +605,9 @@ describe( 'MChartHelper.beforeLayout title and subtitle wrapping', () => {
 
 		const fonts = [ ...new Set( chart.ctx.measured.map( ( m ) => m.font ) ) ];
 
-		expect( fonts ).toEqual( [ '21px sans-serif', '18px sans-serif' ] );
+		const family = window.Chart.defaults.font.family;
+
+		expect( fonts ).toEqual( [ `normal 21px ${ family }`, `normal 18px ${ family }` ] );
 	} );
 
 	test( 'leaves the canvas state as it found it', () => {
@@ -1147,6 +1205,16 @@ describe( 'MChartHelper.beforeUpdate scatter charts', () => {
 
 			expect( dataLabel( chart, 0 ) ).toBe( '6,500.5' );
 		} );
+
+		test( 'fall back to the plotted y value when the parsed cell holds neither a number nor text', () => {
+			const chart = scatterChart( {
+				points:  [ { x: 170, y: 65 } ],
+				rawData: [ cell( 170 ), { prefix: '$' } ],
+			} );
+
+			// And not a localized NaN with the prefix on it
+			expect( dataLabel( chart, 0 ) ).toBe( '65' );
+		} );
 	} );
 } );
 
@@ -1599,6 +1667,15 @@ describe( 'MChartHelper.afterDatasetsDraw treemap group captions', () => {
 		window.MChartHelper.afterDatasetsDraw( chart );
 
 		expect( painted( chart ) ).toHaveLength( 0 );
+	} );
+
+	test( 'captions are measured and painted in the font the dataset gives them, style included', () => {
+		const chart = captionChart( { captions: { font: { family: 'Georgia', size: 14, weight: 'bold', style: 'italic' } } } );
+
+		window.MChartHelper.afterDatasetsDraw( chart );
+
+		expect( chart.ctx.measured.length ).toBeGreaterThan( 0 );
+		expect( [ ...new Set( chart.ctx.measured.map( ( m ) => m.font ) ) ] ).toEqual( [ 'italic bold 14px Georgia' ] );
 	} );
 
 	test( 'a hovered group uses the hover color', () => {

@@ -342,6 +342,16 @@ test.describe( '@site-settings Settings and embeds', () => {
 			expect( await page.evaluate( () => window.Chart.getChart( document.querySelector( 'canvas.m-chart' ) ).data.labels.length ), 'the number of labels the embedded chart drew' ).toBeGreaterThan( 0 );
 			await expectNoPageErrors( seen );
 
+			// What is there for screen readers only is hidden by the stylesheet a chart on a page gets, printed into the document
+			const caption = page.locator( '.m-chart-container figcaption.screen-reader-text' );
+
+			await expect( page.locator( 'body' ), 'the class the embed\'s styles go by' ).toHaveClass( /(^|\s)m-chart-embed(\s|$)/ );
+			await expect( caption, 'how the chart title for screen readers is placed in the embed' ).toHaveCSS( 'position', 'absolute' );
+			await expect( caption, 'how the chart title for screen readers is clipped in the embed' ).toHaveCSS( 'clip-path', 'inset(50%)' );
+			await expect( caption, 'how the chart title for screen readers wraps in the embed' ).toHaveCSS( 'white-space', 'nowrap' );
+			await expect( caption, 'how the chart title for screen readers is laid out in the embed' ).toHaveCSS( 'display', 'block' );
+			await expect( page.locator( '.m-chart-container .screen-reader-text table' ).first(), 'the data table for screen readers in the embed' ).toBeAttached();
+
 			// The embed document describes itself with the chart's excerpt
 			await expect( page.locator( 'meta[name="description"]' ), 'the embed document\'s description' ).toHaveAttribute( 'content', 'North & South sold about the same.' );
 		} );

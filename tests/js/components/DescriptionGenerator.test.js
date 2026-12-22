@@ -354,6 +354,12 @@ describe( 'DescriptionGenerator', () => {
 		expect( document.getElementById( 'm-chart-description' ) ).toHaveClass( 'is-editing' );
 	} );
 
+	it( 'stops the instructions field where PHP says a save would cut it off', () => {
+		renderGenerator( { ai: { available: true, error: '', limits: { instructions: 500 } } } );
+
+		expect( editInstructions() ).toHaveAttribute( 'maxlength', '500' );
+	} );
+
 	it( 'sends the instructions the chart has, with the field never opened', async () => {
 		answer( { success: true, data: { description: 'Generated.' } } );
 

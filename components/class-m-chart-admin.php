@@ -13,12 +13,8 @@ class M_Chart_Admin {
 			'default',
 			'no-images',
 		],
-		'csv_delimiter' => [
-			',',
-			"\t",
-			' ',
-			';',
-		],
+		// The ones the CSV importer takes
+		'csv_delimiter' => M_Chart_Parse::CSV_DELIMITERS,
 		'defer_rendering' => [
 			'',
 			'enabled',
@@ -30,11 +26,6 @@ class M_Chart_Admin {
 		'show_description' => [
 			'',
 			'enabled',
-		],
-		'ai_length' => [
-			'brief',
-			'standard',
-			'detailed',
 		],
 		'ai_auto_generate' => [
 			'',
@@ -571,6 +562,11 @@ class M_Chart_Admin {
 				'audiences'      => $options( m_chart()->ai()->get_audiences() ),
 				'lengths'        => $options( m_chart()->ai()->get_lengths() ),
 				'models'         => $model_groups,
+				// How many characters the two free text settings take, so the fields stop where the save would cut them off
+				'limits'         => [
+					'field'        => M_Chart_AI::MAX_FIELD,
+					'instructions' => M_Chart_AI::MAX_INSTRUCTIONS,
+				],
 			],
 		];
 	}
@@ -678,9 +674,14 @@ class M_Chart_Admin {
 			return is_string( $value ) && array_key_exists( $value, m_chart()->ai()->get_audiences() ) ? $value : $default;
 		}
 
+		// The lengths are asked for as well, so there is one list of them
+		if ( 'ai_length' === $setting ) {
+			return is_string( $value ) && array_key_exists( $value, m_chart()->ai()->get_lengths() ) ? $value : $default;
+		}
+
 		// Free text someone typed for the AI model to read, kept as typed and escaped wherever it's printed
 		if ( 'ai_field' === $setting ) {
-			return is_string( $value ) ? mb_substr( trim( (string) preg_replace( '/\s+/u', ' ', M_Chart::plain_text( $value ) ) ), 0, 100 ) : $default;
+			return is_string( $value ) ? mb_substr( trim( (string) preg_replace( '/\s+/u', ' ', M_Chart::plain_text( $value ) ) ), 0, M_Chart_AI::MAX_FIELD ) : $default;
 		}
 
 		if ( 'ai_instructions' === $setting ) {
@@ -1068,18 +1069,12 @@ class M_Chart_Admin {
 			);
 
 			// Library and post ID feed the localized config and script choices below
+			// A new chart takes the library named in the query string when there is one, get_library() reads it
 			$post_id = $this->get_editor_post_id( $screen );
 			$library = m_chart()->get_library();
 
 			if ( ! empty( $post_id ) ) {
 				$library = m_chart()->get_post_meta( absint( $post_id ), 'library' );
-			} elseif (
-				   'post' === $screen->base
-				&& 'add' === $screen->action
-				&& isset( $_GET['library'] )
-				&& m_chart()->is_valid_library( $_GET['library'] )
-			) {
-				$library = $_GET['library'];
 			}
 
 			$post_meta = m_chart()->get_post_meta( $post_id );
@@ -1175,11 +1170,8 @@ class M_Chart_Admin {
 			// Allow extensions to modify or replace the chart args used for the editor's initial preview render
 			$initial_chart_args = apply_filters( 'm_chart_admin_initial_chart_args', $initial_chart_args, $post_id, $library );
 
-			// Build CSV delimiter map for React's CsvControls component
-			$csv_delimiters = [];
-			foreach ( m_chart()->csv_delimiters as $delimiter => $delimiter_name ) {
-				$csv_delimiters[ $delimiter ] = $delimiter_name;
-			}
+			// The CSV delimiter map for React's CsvControls component
+			$csv_delimiters = m_chart()->csv_delimiters;
 
 			$localize_data = [
 				'slug'                    => m_chart()->slug,
@@ -1216,6 +1208,8 @@ class M_Chart_Admin {
 					'available'    => m_chart()->ai()->is_available(),
 					// What the edit screen's instructions field starts out holding: the chart's own, or the Extra Instructions setting
 					'instructions' => m_chart()->ai()->get_instructions( $post_id ),
+					// How many characters of instructions are kept, so the field stops where the save would cut them off
+					'limits'       => [ 'instructions' => M_Chart_AI::MAX_INSTRUCTIONS ],
 					// Who those instructions are for
 					'model'        => m_chart()->ai()->is_available() ? m_chart()->ai()->get_model_name() : '',
 					// A failure the queue noted for this chart is only news while it still has no excerpt,
@@ -1586,18 +1580,21 @@ class M_Chart_Admin {
 			return false;
 		}
 
-		$existing = m_chart()->get_chart_image_attachments( $post->ID );
+		$name = sanitize_title( $post->post_title . '-' . $post->ID ) . '.png';
 
-		// Write the new file before touching the old one, so a failed upload leaves the chart with the image it had
-		$file = wp_upload_bits( sanitize_title( $post->post_title . '-' . $post->ID ) . '.png', null, $decoded_img );
+		// The image is sideloaded, which never consults this filter
+		// It is how a multisite upload limit (or a plugin) refuses a file, so it gets asked before the old image is touched
+		$allowed = apply_filters(
+			'wp_upload_bits',
+			[
+				'name' => $name,
+				'bits' => $decoded_img,
+				'time' => null,
+			]
+		);
 
-		// wp_upload_bits() reports a failure in the array it returns
-		if ( ! empty( $file['error'] ) || empty( $file['file'] ) ) {
+		if ( ! is_array( $allowed ) ) {
 			return false;
-		}
-
-		foreach ( $existing as $attachment_id ) {
-			wp_delete_attachment( $attachment_id, true );
 		}
 
 		// These are only loaded on wp-admin screens, a save can also arrive over REST
@@ -1607,16 +1604,33 @@ class M_Chart_Admin {
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 		}
 
-		// media_sideload_image() only accepts URLs, so hand the already uploaded file to the step it would run next
+		// Write the new image before touching the old one, so a failed write leaves the chart with the image it had
+		// It waits outside the uploads folder, written there the sideload would find the name taken and add a -1 to its copy
+		$temp = wp_tempnam( $name );
+
+		if ( ! $temp || strlen( $decoded_img ) !== file_put_contents( $temp, $decoded_img ) ) {
+			if ( $temp ) {
+				@unlink( $temp );
+			}
+
+			return false;
+		}
+
+		// The old image has the name the new one is about to take, so it goes first
+		foreach ( m_chart()->get_chart_image_attachments( $post->ID ) as $attachment_id ) {
+			wp_delete_attachment( $attachment_id, true );
+		}
+
+		// media_sideload_image() only accepts URLs, so hand the file to the step it would run next
 		$file_array = [
-			'name'     => basename( $file['file'] ),
-			'tmp_name' => $file['file'],
+			'name'     => $name,
+			'tmp_name' => $temp,
 		];
 
 		$img_id = media_handle_sideload( $file_array, $post->ID, $post->post_title );
 
 		if ( is_wp_error( $img_id ) ) {
-			@unlink( $file['file'] );
+			@unlink( $temp );
 			return $img_id;
 		}
 
@@ -1668,22 +1682,15 @@ class M_Chart_Admin {
 	 * @return array an array of the data from the imported CSV file ready for use in the chart meta
 	 */
 	public function ajax_import_csv() {
-		$post = get_post( absint( $_POST['post_id'] ?? 0 ) );
+		// Check the nonce and the permissions
+		$post = $this->check_edit_request( $_POST['nonce'] ?? '', $_POST['post_id'] ?? 0 );
+
+		if ( is_wp_error( $post ) ) {
+			wp_send_json_error( esc_html( $post->get_error_message() ) );
+		}
 
 		// Check post type
-		if ( ! isset( $post->post_type ) || m_chart()->slug !== $post->post_type ) {
-			wp_send_json_error( esc_html__( 'Wrong post type', 'm-chart' ) );
-		}
-
-		// Check the nonce
-		$nonce = $_POST['nonce'] ?? '';
-
-		if ( ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' ) ) {
-			wp_send_json_error( esc_html__( 'Invalid nonce', 'm-chart' ) );
-		}
-
-		// Check the permissions
-		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+		if ( ! $post instanceof WP_Post || m_chart()->slug !== $post->post_type ) {
 			wp_send_json_error( esc_html__( 'Wrong post type', 'm-chart' ) );
 		}
 
@@ -1767,18 +1774,13 @@ class M_Chart_Admin {
 	 * Converts data array into CSV and outputs it to the browser
 	 */
 	public function ajax_export_csv() {
-		$post_id = $_REQUEST['post_id'] ?? '';
-		$nonce   = $_REQUEST['nonce'] ?? '';
+		// Whatever is wrong with the request the answer is the same, a download has nowhere to show a reason
+		$post = $this->check_edit_request( $_REQUEST['nonce'] ?? '', $_REQUEST['post_id'] ?? 0 );
 
-		if (
-			   ! is_numeric( $post_id )
-			|| ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' )
-			|| ! current_user_can( 'edit_post', absint( $post_id ) )
-		) {
+		if ( ! $post instanceof WP_Post ) {
 			wp_die( esc_html__( 'Unauthorized access', 'm-chart' ), esc_html__( 'You do not have permission to do that', 'm-chart' ), [ 'response' => 401 ] );
 		}
 
-		$post     = get_post( absint( $post_id ) );
 		$set_name = is_string( $_REQUEST['set_name'] ?? null ) ? wp_unslash( $_REQUEST['set_name'] ) : '';
 
 		// If the user passed a data value in their request we'll use it after validation
@@ -1903,6 +1905,43 @@ class M_Chart_Admin {
 	}
 
 	/**
+	 * Check that a request from the chart edit screen may act on the post it names
+	 *
+	 * Shared by everything the edit screen asks for: the chart preview, the description generator, the CSV import and the CSV export
+	 * They all send the nonce the edit screen was handed and the ID of the post it is editing
+	 *
+	 * @param mixed $nonce   the nonce the request carries
+	 * @param mixed $post_id the post the request is about, nothing or 0 for a chart that hasn't been saved yet
+	 *
+	 * @return WP_Post|null|WP_Error the post, or null for a chart that hasn't been saved yet
+	 */
+	private function check_edit_request( $nonce, $post_id ) {
+		if ( ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' ) ) {
+			return new WP_Error( 'm_chart_invalid_nonce', __( 'Invalid nonce', 'm-chart' ) );
+		}
+
+		// Anything that isn't a number names no post
+		$post_id = is_numeric( $post_id ) ? absint( $post_id ) : 0;
+
+		// A chart that hasn't been saved yet has no post to check, the user has to be someone who could make one
+		if ( ! $post_id ) {
+			return current_user_can( 'edit_posts' ) ? null : new WP_Error( 'm_chart_permission', __( 'Permission error', 'm-chart' ) );
+		}
+
+		$post = get_post( $post_id );
+
+		if ( ! $post ) {
+			return new WP_Error( 'm_chart_invalid_post', __( 'Invalid post', 'm-chart' ) );
+		}
+
+		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new WP_Error( 'm_chart_permission', __( 'Permission error', 'm-chart' ) );
+		}
+
+		return $post;
+	}
+
+	/**
 	 * Read and check an edit screen request that carries the chart as it stands in the editor, saved or not
 	 *
 	 * Shared by the chart preview and the description generator, which read the same unsaved chart
@@ -1911,30 +1950,15 @@ class M_Chart_Admin {
 	 * @return array|WP_Error [ 'post' => WP_Post (a stub with ID 0 for a new chart), 'library_slug' => string, 'library' => object, 'post_meta' => array ]
 	 */
 	public function get_chart_request() {
-		// Check the nonce
-		$nonce = $_POST['nonce'] ?? '';
+		// Check the nonce and the permissions
+		$post = $this->check_edit_request( $_POST['nonce'] ?? '', $_POST['post_id'] ?? 0 );
 
-		if ( ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' ) ) {
-			return new WP_Error( 'm_chart_invalid_nonce', __( 'Invalid nonce', 'm-chart' ) );
+		if ( is_wp_error( $post ) ) {
+			return $post;
 		}
 
-		// Does the post exist? (post_id is 0 for new charts that haven't been saved yet)
-		$post_id = absint( $_POST['post_id'] ?? 0 );
-
-		if ( $post_id ) {
-			if ( ! $post = get_post( $post_id ) ) {
-				return new WP_Error( 'm_chart_invalid_post', __( 'Invalid post', 'm-chart' ) );
-			}
-
-			if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-				return new WP_Error( 'm_chart_permission', __( 'Permission error', 'm-chart' ) );
-			}
-		} else {
-			// New chart — no saved post yet, build a stub so the library can compute chart args
-			if ( ! current_user_can( 'edit_posts' ) ) {
-				return new WP_Error( 'm_chart_permission', __( 'Permission error', 'm-chart' ) );
-			}
-
+		// New chart — no saved post yet, build a stub so the library can compute chart args
+		if ( ! $post ) {
 			$post = new WP_Post( (object) [
 				'ID'          => 0,
 				'post_title'  => '',

@@ -124,8 +124,19 @@ final class AiFactsTest extends TestCase {
 		$this->assertStringContainsString( 'change +5, mean', M_Chart_AI_Facts::render( $facts ) );
 	}
 
+	/**
+	 * The args of a chart whose series are stacked, which is said by its scales and not by its type
+	 */
+	private function stacked_args( array $labels, array $series, string $prefix = '', string $suffix = '' ): array {
+		$args = $this->series_args( 'bar', $labels, $series, $prefix, $suffix );
+
+		$args['options']['scales'] = [ 'x' => [ 'stacked' => true ], 'y' => [ 'stacked' => true ] ];
+
+		return $args;
+	}
+
 	public function test_a_stacked_chart_gets_totals_per_category(): void {
-		$args  = $this->series_args( 'bar', [ 'North', 'South' ], [ 'Apples' => [ 10, 30 ], 'Pears' => [ 5, 1 ] ] );
+		$args  = $this->stacked_args( [ 'North', 'South' ], [ 'Apples' => [ 10, 30 ], 'Pears' => [ 5, 1 ] ] );
 		$facts = M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'stacked-column' ] );
 
 		$this->assertSame( 'stacked', $facts['shape'] );
@@ -134,13 +145,13 @@ final class AiFactsTest extends TestCase {
 	}
 
 	public function test_stacked_totals_count_every_series_when_they_have_no_name_or_share_one(): void {
-		$unnamed = $this->series_args( 'bar', [ 'North', 'South' ], [ [ 10, 20 ], [ 30, 5 ] ] );
+		$unnamed = $this->stacked_args( [ 'North', 'South' ], [ [ 10, 20 ], [ 30, 5 ] ] );
 		$facts   = M_Chart_AI_Facts::from_chart_args( $unnamed, [ 'type' => 'stacked-column' ] );
 
 		$this->assertSame( [ 40.0, 25.0 ], $facts['stats']['totals'] );
 		$this->assertStringContainsString( '- Stacked totals: highest 40 (North), lowest 25 (South)', M_Chart_AI_Facts::render( $facts ) );
 
-		$same_name = $this->series_args( 'bar', [ 'North', 'South' ], [ 'One' => [ 10, 20 ], 'Two' => [ 30, 5 ], 'Three' => [ 1, 1 ] ] );
+		$same_name = $this->stacked_args( [ 'North', 'South' ], [ 'One' => [ 10, 20 ], 'Two' => [ 30, 5 ], 'Three' => [ 1, 1 ] ] );
 
 		$same_name['data']['datasets'][0]['label'] = 'Sales';
 		$same_name['data']['datasets'][1]['label'] = 'Sales';
@@ -150,8 +161,18 @@ final class AiFactsTest extends TestCase {
 		$this->assertSame( [ 41.0, 26.0 ], $facts['stats']['totals'] );
 	}
 
+	public function test_stacked_follows_the_scales_that_were_built_and_not_the_type_name(): void {
+		$series = [ 'Apples' => [ 10, 30 ], 'Pears' => [ 5, 1 ] ];
+
+		// A plugin's own type that the library stacks
+		$this->assertSame( 'stacked', M_Chart_AI_Facts::from_chart_args( $this->stacked_args( [ 'North', 'South' ], $series ), [ 'type' => 'pro-only' ] )['shape'] );
+
+		// A stacked type whose scales were not stacked is drawn side by side, and is described that way
+		$this->assertSame( 'series', M_Chart_AI_Facts::from_chart_args( $this->series_args( 'bar', [ 'North', 'South' ], $series ), [ 'type' => 'stacked-bar' ] )['shape'] );
+	}
+
 	public function test_a_stacked_chart_of_percentages_gets_no_totals(): void {
-		$args  = $this->series_args( 'bar', [ 'North', 'South' ], [ 'Apples' => [ 60, 70 ], 'Pears' => [ 40, 30 ] ], '', '%' );
+		$args  = $this->stacked_args( [ 'North', 'South' ], [ 'Apples' => [ 60, 70 ], 'Pears' => [ 40, 30 ] ], '', '%' );
 		$facts = M_Chart_AI_Facts::from_chart_args( $args, [ 'type' => 'stacked-bar' ] );
 
 		$this->assertArrayNotHasKey( 'totals', $facts['stats'] );

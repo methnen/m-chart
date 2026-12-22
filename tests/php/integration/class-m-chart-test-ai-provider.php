@@ -32,10 +32,18 @@ final class M_Chart_Test_AI_Provider implements ProviderInterface {
 	// The IDs of the models the client asked this provider for
 	public static $requested = [];
 
+	// The config the client handed over with each of those requests
+	public static $configs = [];
+
+	// The IDs of the models the provider offers, every one of models() when null
+	public static $offered = null;
+
 	public static function reset(): void {
 		self::$configured = false;
 		self::$broken     = false;
 		self::$requested  = [];
+		self::$configs    = [];
+		self::$offered    = null;
 	}
 
 	public static function metadata(): ProviderMetadata {
@@ -44,6 +52,7 @@ final class M_Chart_Test_AI_Provider implements ProviderInterface {
 
 	public static function model( string $modelId, ?ModelConfig $modelConfig = null ): ModelInterface {
 		self::$requested[] = $modelId;
+		self::$configs[]   = $modelConfig;
 
 		throw new RuntimeException( 'The test provider has no models that answer' );
 	}
@@ -89,7 +98,7 @@ final class M_Chart_Test_AI_Provider implements ProviderInterface {
 	}
 
 	/**
-	 * Two models that can write a description and two that can't
+	 * Two models that can write a description and two that can't, a test can have it offer only some of them
 	 *
 	 * @return ModelMetadata[]
 	 */
@@ -102,12 +111,18 @@ final class M_Chart_Test_AI_Provider implements ProviderInterface {
 			new SupportedOption( OptionEnum::outputModalities(), [ [ ModalityEnum::text() ] ] ),
 		];
 
-		return [
+		$models = [
 			new ModelMetadata( 'test-large', 'Test Large', [ CapabilityEnum::textGeneration() ], $text ),
 			new ModelMetadata( 'test/small:1', 'Test Small', [ CapabilityEnum::textGeneration() ], $text ),
 			new ModelMetadata( 'test-image', 'Test Image', [ CapabilityEnum::imageGeneration() ], $text ),
 			// Writes text but takes no instructions, which every description request carries
 			new ModelMetadata( 'test-bare', 'Test Bare', [ CapabilityEnum::textGeneration() ], array_slice( $text, 1 ) ),
 		];
+
+		if ( null === self::$offered ) {
+			return $models;
+		}
+
+		return array_values( array_filter( $models, static fn( $model ) => in_array( $model->getId(), self::$offered, true ) ) );
 	}
 }

@@ -123,6 +123,60 @@ final class ChartImageAttachTest extends M_Chart_Integration_Test_Case {
 		$this->assertSame( [ $second ], m_chart()->get_chart_image_attachments( $chart->ID ) );
 	}
 
+	public function test_the_file_is_named_after_the_chart_with_no_counter_added(): void {
+		$chart = $this->create_image_chart();
+
+		$this->post_image( $this->png() );
+
+		$file = get_attached_file( m_chart()->admin()->attach_image( $chart ) );
+
+		$this->assertSame( 'image-chart-' . $chart->ID . '.png', basename( $file ) );
+
+		// One file, where a second copy used to be written beside the first
+		$this->assertSame( [ $file ], glob( dirname( $file ) . '/image-chart-' . $chart->ID . '*' ) );
+	}
+
+	public function test_saving_again_keeps_the_same_file_name(): void {
+		$chart = $this->create_image_chart();
+
+		$this->post_image( $this->png() );
+
+		$first = get_attached_file( m_chart()->admin()->attach_image( $chart ) );
+
+		foreach ( [ 'second', 'third' ] as $save ) {
+			$file = get_attached_file( m_chart()->admin()->attach_image( $chart ) );
+
+			$this->assertSame( $first, $file, "The {$save} save" );
+			$this->assertSame( [ $file ], glob( dirname( $file ) . '/image-chart-' . $chart->ID . '*' ), "The {$save} save" );
+		}
+	}
+
+	public function test_a_refused_sideload_leaves_no_temporary_file_behind(): void {
+		$chart = $this->create_image_chart();
+
+		$this->post_image( $this->png() );
+
+		$temporary = '';
+
+		$refuse = static function ( $file ) use ( &$temporary ) {
+			$temporary     = $file['tmp_name'];
+			$file['error'] = 'Not today';
+
+			return $file;
+		};
+
+		add_filter( 'wp_handle_sideload_prefilter', $refuse );
+
+		$result = m_chart()->admin()->attach_image( $chart );
+
+		remove_filter( 'wp_handle_sideload_prefilter', $refuse );
+
+		$this->assertWPError( $result );
+		$this->assertNotSame( '', $temporary );
+		$this->assertFileDoesNotExist( $temporary );
+		$this->assertSame( [], m_chart()->get_chart_image_attachments( $chart->ID ) );
+	}
+
 	public function test_a_failed_upload_keeps_the_image_the_chart_already_had(): void {
 		$chart = $this->create_image_chart();
 

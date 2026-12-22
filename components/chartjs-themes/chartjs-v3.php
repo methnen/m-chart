@@ -17,37 +17,5 @@ return array(
 		'#6cbebf', // Turquoise
 		'#47494b', // Gray
 	),
-	'points' => array(
-		array(
-			'point' => array(
-				// Circle
-				'pointStyle' => 'circle',
-			),
-		),
-		array(
-			'point' => array(
-				// Diamond
-				'pointStyle' => 'rectRot',
-			),
-		),
-		array(
-			'point' => array(
-				// Square
-				'pointStyle' => 'rect',
-			),
-		),
-		array(
-			'point' => array(
-				// Up Triangle
-				'pointStyle' => 'triangle',
-			),
-		),
-		array(
-			'point' => array(
-				// Down Triangle
-				'pointStyle' => 'triangle',
-				'rotation'   => 180,
-			),
-		),
-	),
+	// No points of its own: the point styles are M_Chart_Chartjs::get_points_defaults(), hover and hit targets included
 );

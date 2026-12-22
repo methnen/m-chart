@@ -330,6 +330,12 @@ final class SettingsPageTest extends M_Chart_Integration_Test_Case {
 		$this->assertContains( $settings['csv_delimiter'], $this->values( $data['csv_delimiters'] ) );
 		$this->assertContains( $settings['ai_audience'], $this->values( $data['ai']['audiences'] ) );
 		$this->assertContains( $settings['ai_length'], $this->values( $data['ai']['lengths'] ) );
+
+		// The delimiters the page offers are the ones the importer takes
+		$this->assertSame( M_Chart_Parse::CSV_DELIMITERS, $this->values( $data['csv_delimiters'] ) );
+
+		// The free text fields are told where a save would cut them off
+		$this->assertSame( [ 'field' => M_Chart_AI::MAX_FIELD, 'instructions' => M_Chart_AI::MAX_INSTRUCTIONS ], $data['ai']['limits'] );
 	}
 
 	public function test_a_theme_another_plugin_adds_is_among_the_themes(): void {

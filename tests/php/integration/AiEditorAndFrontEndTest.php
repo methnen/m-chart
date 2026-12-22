@@ -167,7 +167,10 @@ final class AiEditorAndFrontEndTest extends M_Chart_Integration_Test_Case {
 
 		$post_id = $this->create_chart( [ 'post_excerpt' => '' ] );
 
-		$this->assertSame( [ 'available' => false, 'instructions' => '', 'model' => '', 'error' => '' ], $this->localized_ai( $post_id ) );
+		// The limit is how many characters of instructions a save keeps, the field stops there
+		$limits = [ 'instructions' => M_Chart_AI::MAX_INSTRUCTIONS ];
+
+		$this->assertSame( [ 'available' => false, 'instructions' => '', 'limits' => $limits, 'model' => '', 'error' => '' ], $this->localized_ai( $post_id ) );
 
 		// What the edit screen's instructions field starts out holding, and who the instructions are for
 		m_chart()->update_setting( 'ai_instructions', 'Use British "spelling" & <plain> words' );
@@ -183,7 +186,7 @@ final class AiEditorAndFrontEndTest extends M_Chart_Integration_Test_Case {
 		update_post_meta( $post_id, M_Chart_AI::STATE_META, [ 'status' => 'failed', 'attempts' => 3, 'context' => 'auto', 'error' => 'The AI provider could not be reached' ] );
 
 		$this->assertSame(
-			[ 'available' => true, 'instructions' => 'Use British "spelling" & <plain> words', 'model' => 'Model A', 'error' => 'The AI provider could not be reached' ],
+			[ 'available' => true, 'instructions' => 'Use British "spelling" & <plain> words', 'limits' => $limits, 'model' => 'Model A', 'error' => 'The AI provider could not be reached' ],
 			$this->localized_ai( $post_id )
 		);
 

@@ -57,7 +57,11 @@ class M_Chart_AI_Facts {
 		} elseif ( in_array( $native, [ 'scatter', 'bubble' ], true ) ) {
 			$facts = self::read_points( $facts, $datasets, $post_meta, 'bubble' === $native, $max );
 		} else {
-			$facts = self::read_series( $facts, $labels, $datasets, $native, $max );
+			// Stacked is read from the scales that were built, so a plugin type the library stacks is described as stacked too
+			$scales  = isset( $chart_args['options']['scales'] ) && is_array( $chart_args['options']['scales'] ) ? $chart_args['options']['scales'] : [];
+			$stacked = ! empty( $scales['x']['stacked'] ) && ! empty( $scales['y']['stacked'] );
+
+			$facts = self::read_series( $facts, $labels, $datasets, $native, $max, $stacked );
 		}
 
 		$facts['empty'] = 0 === $facts['counts']['values'];
@@ -169,10 +173,11 @@ class M_Chart_AI_Facts {
 	 * @param array  $datasets the chart args data sets
 	 * @param string $native   the Chart.js type the chart renders as
 	 * @param int    $max      how many plotted values to send
+	 * @param bool   $stacked  whether the series are stacked on each other
 	 *
 	 * @return array
 	 */
-	private static function read_series( array $facts, array $labels, array $datasets, string $native, int $max ): array {
+	private static function read_series( array $facts, array $labels, array $datasets, string $native, int $max, bool $stacked = false ): array {
 		$series = [];
 		$length = count( $labels );
 
@@ -229,8 +234,6 @@ class M_Chart_AI_Facts {
 
 			$categories[] = '' !== $label ? $label : 'Item ' . ( $index + 1 );
 		}
-
-		$stacked = in_array( $facts['type'], [ 'stacked-column', 'stacked-bar' ], true );
 
 		if ( in_array( $native, [ 'pie', 'doughnut' ], true ) ) {
 			$facts['shape'] = 'whole';

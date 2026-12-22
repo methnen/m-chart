@@ -1,5 +1,6 @@
 import { Button, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
+import { useCopyToClipboard } from '@wordpress/compose';
 import { speak } from '@wordpress/a11y';
 import { __ } from '@wordpress/i18n';
 import { useChartAdmin } from '../context/ChartAdminContext';
@@ -19,13 +20,12 @@ export default function ShortcodeAndImageRow() {
 
 	const [ copied, setCopied ] = useState( false );
 
-	function handleCopy() {
-		navigator.clipboard.writeText( shortcode ).then( () => {
-			setCopied( true );
-			speak( __( 'Shortcode copied to clipboard', 'm-chart' ) );
-			setTimeout( () => setCopied( false ), 2000 );
-		} );
-	}
+	// WordPress' own way of copying, which also works where the browser has no clipboard to write to (a site without https has none)
+	const copyRef = useCopyToClipboard( shortcode, () => {
+		setCopied( true );
+		speak( __( 'Shortcode copied to clipboard', 'm-chart' ) );
+		setTimeout( () => setCopied( false ), 2000 );
+	} );
 
 	return (
 		<div className="row seven">
@@ -41,7 +41,7 @@ export default function ShortcodeAndImageRow() {
 						onClick={ ( e ) => e.target.select() }
 					/>
 				</div>
-				<Button variant="secondary" onClick={ handleCopy } className="m-chart-input-action-button">
+				<Button ref={ copyRef } variant="secondary" className="m-chart-input-action-button">
 					{ copied ? __( 'Copied!', 'm-chart' ) : __( 'Copy', 'm-chart' ) }
 				</Button>
 			</div>

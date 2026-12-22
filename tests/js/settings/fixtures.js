@@ -51,6 +51,7 @@ export function pageData( overrides = {} ) {
 		ai: {
 			available: true,
 			connectors_url: 'http://localhost/wp-admin/options-connectors.php',
+			limits: { field: 100, instructions: 500 },
 			audiences: [
 				{ value: 'general', label: 'General audience', description: 'Plain language at about an 8th grade reading level, with short sentences and specialist terms explained' },
 				{ value: 'simple', label: 'Simple language', description: 'Very simple language at about a 5th grade reading level, with everyday words and round numbers' },

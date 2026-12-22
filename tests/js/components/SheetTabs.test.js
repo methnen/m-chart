@@ -8,6 +8,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { speak } from '@wordpress/a11y';
+import { setLocaleData } from '@wordpress/i18n';
 import SheetTabs from '../../../components/admin-ui-src/components/SheetTabs';
 import { ChartAdminProvider, useChartAdmin } from '../../../components/admin-ui-src/context/ChartAdminContext';
 
@@ -348,6 +349,28 @@ describe( 'SheetTabs switching sheets', () => {
 
 		// Focus has moved by the time the key press is done, the next key has to land on the new tab
 		expect( tab( to ) ).toHaveFocus();
+	} );
+
+	describe( 'in a language read from right to left', () => {
+		// WordPress says which way a language reads through this one translation
+		beforeEach( () => setLocaleData( { 'text direction\u0004ltr': [ 'rtl' ] } ) );
+		afterEach( () => setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } ) );
+
+		test.each( [
+			[ 'ArrowLeft', 'Alpha', 'Beta' ],
+			[ 'ArrowLeft', 'Gamma', 'Alpha' ],
+			[ 'ArrowRight', 'Beta', 'Alpha' ],
+			[ 'ArrowRight', 'Alpha', 'Gamma' ],
+			[ 'Home', 'Gamma', 'Alpha' ],
+			[ 'End', 'Alpha', 'Gamma' ],
+		] )( '%s on %s selects and focuses %s, the tabs run the other way and so do the arrows', ( key, from, to ) => {
+			renderTabs( { active: [ 'Alpha', 'Beta', 'Gamma' ].indexOf( from ) } );
+
+			fireEvent.keyDown( tab( from ), { key } );
+
+			expect( selectedTabName() ).toBe( to );
+			expect( tab( to ) ).toHaveFocus();
+		} );
 	} );
 
 	test( 'two keys in a row each move from the tab the one before it reached', () => {

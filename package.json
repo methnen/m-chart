@@ -9,6 +9,7 @@
     "@wordpress/a11y": "^4.57.0",
     "@wordpress/api-fetch": "^7.57.0",
     "@wordpress/components": "^28.13.0",
+    "@wordpress/compose": "^8.7.0",
     "@wordpress/e2e-test-utils-playwright": "^1.49.0",
     "@wordpress/element": "^8.8.0",
     "@wordpress/env": "^11.17.0",
@@ -16,6 +17,7 @@
     "@wordpress/i18n": "^6.19.0",
     "@wordpress/jest-preset-default": "^14.2.0",
     "@wordpress/scripts": "^34.2.0",
+    "@wordpress/url": "^4.57.0",
     "chokidar-cli": "^3.0.0",
     "concurrently": "^10.0.6",
     "jest-axe": "^11.0.0",
@@ -23,9 +25,6 @@
     "msw": "^2.6.0",
     "uglify-js": "^3.19.3",
     "wp-readme-to-markdown": "^1.0.0"
-  },
-  "dependencies": {
-    "lodash": "^4.17.21"
   },
   "scripts": {
     "build:block": "wp-scripts build --output-path=components/block --webpack-src-dir=components/block-src",

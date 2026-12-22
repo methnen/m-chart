@@ -56,35 +56,19 @@ $this->iframe_csp_nonce = $nonce;
 		}
 		?>
 		<style>
-			/* Mirror WP's .screen-reader-text rule since theme styles don't load inside the iframe */
-			.screen-reader-text {
-				border: 0;
-				clip-path: inset(50%);
-				height: 1px;
-				margin: -1px;
-				overflow: hidden;
-				padding: 0;
-				position: absolute;
-				width: 1px;
-				word-wrap: normal !important;
-			}
-
-			/* Un-hide the source attribution while its link has keyboard focus, mirrors m-chart-frontend.scss */
-			.m-chart-source.screen-reader-text:focus-within {
-				position: static;
-				width: auto;
-				height: auto;
-				margin: 0;
-				overflow: visible;
-				clip-path: none;
-			}
+			<?php
+			// The stylesheet a chart on a page gets, it hides what is for screen readers only
+			// Printed and not linked to: a stylesheet served from another host (a CDN, say) would be turned away by the policy above
+			// The class on <body> is what its rules go by in here
+			echo M_Chart::frontend_css();
+			?>
 
 			/* Strip user-agent margin from <figure> so the chart fills the iframe edge-to-edge */
 			body, figure { margin: 0; }
 		</style>
     </head>
 	<!-- overflow: hidden; prevents the iframe from scrolling -->
-    <body style="overflow: hidden;">
+    <body class="m-chart-embed" style="overflow: hidden;">
 		<?php
 		$args = array_intersect_key( $_GET, $this->get_chart_default_args );
 		$args = array_map( 'sanitize_text_field', $args );

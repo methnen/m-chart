@@ -170,77 +170,7 @@
 						background-position: center;
 					}
 
-					&.line:before {
-						background-image: url('../../images/types/line.svg');
-					}
-
-					&.spline:before {
-						background-image: url('../../images/types/spline.svg');
-					}
-
-					&.area:before {
-						background-image: url('../../images/types/area.svg');
-					}
-
-					&.column:before {
-						background-image: url('../../images/types/column.svg');
-					}
-
-					&.stacked-column:before {
-						background-image: url('../../images/types/stacked-column.svg');
-					}
-
-					&.bar:before {
-						background-image: url('../../images/types/bar.svg');
-					}
-
-					&.stacked-bar:before {
-						background-image: url('../../images/types/stacked-bar.svg');
-					}
-
-					&.pie:before {
-						background-image: url('../../images/types/pie.svg');
-					}
-
-					&.doughnut:before {
-						background-image: url('../../images/types/doughnut.svg');
-					}
-
-					&.scatter:before {
-						background-image: url('../../images/types/scatter.svg');
-					}
-
-					&.bubble:before {
-						background-image: url('../../images/types/bubble.svg');
-					}
-
-					&.radar:before {
-						background-image: url('../../images/types/radar.svg');
-					}
-
-					&.polar:before {
-						background-image: url('../../images/types/polar.svg');
-					}
-					
-					&.treemap:before {
-						background-image: url('../../images/types/treemap.svg');
-					}
-
-					&.boxplot:before {
-						background-image: url('../../images/types/boxplot.svg');
-					}
-
-					&.violin:before {
-						background-image: url('../../images/types/violin.svg');
-					}
-
-					&.venn:before {
-						background-image: url('../../images/types/venn.svg');
-					}
-
-					&.euler:before {
-						background-image: url('../../images/types/euler.svg');
-					}
+					@include chart-type-icons( '../../images', ':before' );
 				}
 			}
 		}
@@ -280,77 +210,7 @@
 						background-position: center;
 					}
 	
-					&.line:before {
-						background-image: url('../../images/types/line.svg');
-					}
-	
-					&.spline:before {
-						background-image: url('../../images/types/spline.svg');
-					}
-	
-					&.area:before {
-						background-image: url('../../images/types/area.svg');
-					}
-	
-					&.column:before {
-						background-image: url('../../images/types/column.svg');
-					}
-	
-					&.stacked-column:before {
-						background-image: url('../../images/types/stacked-column.svg');
-					}
-	
-					&.bar:before {
-						background-image: url('../../images/types/bar.svg');
-					}
-	
-					&.stacked-bar:before {
-						background-image: url('../../images/types/stacked-bar.svg');
-					}
-	
-					&.pie:before {
-						background-image: url('../../images/types/pie.svg');
-					}
-	
-					&.doughnut:before {
-						background-image: url('../../images/types/doughnut.svg');
-					}
-	
-					&.scatter:before {
-						background-image: url('../../images/types/scatter.svg');
-					}
-	
-					&.bubble:before {
-						background-image: url('../../images/types/bubble.svg');
-					}
-	
-					&.radar:before {
-						background-image: url('../../images/types/radar.svg');
-					}
-	
-					&.polar:before {
-						background-image: url('../../images/types/polar.svg');
-					}
-
-					&.treemap:before {
-						background-image: url('../../images/types/treemap.svg');
-					}
-
-					&.boxplot:before {
-						background-image: url('../../images/types/boxplot.svg');
-					}
-
-					&.violin:before {
-						background-image: url('../../images/types/violin.svg');
-					}
-
-					&.venn:before {
-						background-image: url('../../images/types/venn.svg');
-					}
-
-					&.euler:before {
-						background-image: url('../../images/types/euler.svg');
-					}
+					@include chart-type-icons( '../../images', ':before' );
 				}
 
 				h5.title {

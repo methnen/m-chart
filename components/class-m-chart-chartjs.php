@@ -109,7 +109,8 @@ class M_Chart_Chartjs {
 	 */
 	public static function get_chart_options_defaults() {
 		return [
-			// Override Chart.js's global default text color so axis ticks, legend labels, and tooltip text always pass WCAG 2.1 AA contrast on white
+			// The chart's own text color, which Chart.js only gives to legend text
+			// Titles, axis text and data labels each carry their own color below and in add_axis_labels()
 			'color'   => '#222222',
 			'plugins' => [
 				'title' => [
@@ -208,7 +209,8 @@ class M_Chart_Chartjs {
 	 * Core's own rendering and the React settings rows read these, so a plugin adding a type can describe it once through
 	 * the m_chart_type_traits filter instead of patching every list. Keys:
 	 * native, data_lines, raw_grid, multi_sheet, axes (has x/y scales and shows the axis fields), points (gets point styles),
-	 * shared_tooltip, legend, labels, data_point_colors, simple_2d_required, single_sheet_required, boxplot_points, y_min, constrain_y
+	 * stacked (its series are stacked on both axes), shared_tooltip, legend, labels, data_point_colors, simple_2d_required,
+	 * single_sheet_required, boxplot_points, y_min, constrain_y
 	 *
 	 * @return array [ type => [ trait => value ] ]
 	 */
@@ -255,8 +257,10 @@ class M_Chart_Chartjs {
 			// Keyed by the native type so a plugin type rendering as pie or radar is treated the way those are
 			'axes'                  => ! in_array( $native, [ 'pie', 'doughnut', 'radar', 'polarArea', 'treemap', 'venn', 'euler' ], true ),
 			'points'                => in_array( $type, [ 'line', 'spline', 'area', 'radar', 'radar-area', 'scatter' ], true ),
+			'stacked'               => in_array( $type, [ 'stacked-column', 'stacked-bar' ], true ),
 			'shared_tooltip'        => in_array( $type, [ 'line', 'spline', 'area', 'radar', 'radar-area' ], true ),
-			'legend'                => ! in_array( $type, [ 'treemap', 'venn', 'euler' ], true ),
+			// Keyed by the native type as well, these three have no series for a legend to list
+			'legend'                => ! in_array( $native, [ 'treemap', 'venn', 'euler' ], true ),
 			'labels'                => ! in_array( $type, [ 'boxplot', 'violin' ], true ),
 			'data_point_colors'     => in_array( $type, [ 'column', 'bar', 'treemap', 'boxplot', 'violin' ], true ),
 			'simple_2d_required'    => in_array( $type, [ 'column', 'bar', 'treemap' ], true ),
@@ -533,6 +537,7 @@ class M_Chart_Chartjs {
 		$chart_args = [
 			'type'    => $this->get_native_type( $this->post_meta['type'] ),
 			'options' => [
+				'color'   => $defaults['color'],
 				'plugins' => [
 					'title' => array_merge(
 						$defaults['plugins']['title'],
@@ -585,11 +590,7 @@ class M_Chart_Chartjs {
 		}
 
 		// Treemap and venn/euler have no meaningful series legend; force it off regardless of stored meta
-		if (
-			   'treemap' === $chart_args['type']
-			|| 'venn' === $chart_args['type']
-			|| 'euler' === $chart_args['type']
-		) {
+		if ( ! $this->type_has_trait( $this->post_meta['type'], 'legend' ) ) {
 			$chart_args['options']['plugins']['legend']['display'] = false;
 		}
 
@@ -597,11 +598,7 @@ class M_Chart_Chartjs {
 		// Forcing the stored minimum overrides that
 		if (
 			$this->post_meta['y_min']
-			&& (
-				   'line' == $this->post_meta['type']
-				|| 'spline' == $this->post_meta['type']
-				|| 'area' == $this->post_meta['type']
-			)
+			&& $this->type_has_trait( $this->post_meta['type'], 'y_min' )
 		) {
 			$chart_args['options']['scales']['y']['min'] = $this->post_meta['y_min_value'];
 		}
@@ -610,7 +607,7 @@ class M_Chart_Chartjs {
 		// The MChartHelper runtime plugin reads this flag and computes bounds from the data
 		if (
 			! empty( $this->post_meta['constrain_y_axis'] )
-			&& ( 'boxplot' === $this->post_meta['type'] || 'violin' === $this->post_meta['type'] )
+			&& $this->type_has_trait( $this->post_meta['type'], 'constrain_y' )
 		) {
 			if ( ! isset( $chart_args['options']['plugins']['mchart'] ) ) {
 				$chart_args['options']['plugins']['mchart'] = [];
@@ -661,10 +658,7 @@ class M_Chart_Chartjs {
 			$chart_args['options']['scales']['x']['grid']['display'] = false;
 		}
 
-		if (
-			   'stacked-bar' == $this->post_meta['type']
-			|| 'stacked-column' == $this->post_meta['type']
-		) {
+		if ( $this->type_has_trait( $this->post_meta['type'], 'stacked' ) ) {
 			$chart_args['options']['scales']['x']['stacked'] = true;
 			$chart_args['options']['scales']['y']['stacked'] = true;
 		}
@@ -750,12 +744,9 @@ class M_Chart_Chartjs {
 						$colors[] = $this->colors[ $i % $color_count ];
 					}
 				} else {
-					$rgb = $this->hex_to_rgb( $this->colors[0] );
-
 					foreach ( $values as $v ) {
 						// Floor at 0.15 so the smallest rectangles still render visibly
-						$alpha    = max( 0.15, min( 1, $v / $max ) );
-						$colors[] = sprintf( 'rgba(%d, %d, %d, %.3f)', $rgb['red'], $rgb['green'], $rgb['blue'], $alpha );
+						$colors[] = $this->translucent( $this->colors[0], max( 0.15, min( 1, $v / $max ) ) );
 					}
 				}
 
@@ -798,8 +789,7 @@ class M_Chart_Chartjs {
 
 					for ( $i = 0; $i < $count; $i++ ) {
 						$hex = $this->colors[ $i % $color_count ];
-						$rgb = $this->hex_to_rgb( $hex );
-						$bg_per_box[] = sprintf( 'rgba(%d, %d, %d, 0.5)', $rgb['red'], $rgb['green'], $rgb['blue'] );
+						$bg_per_box[] = $this->translucent( $hex, 0.5 );
 						$bd_per_box[] = $hex;
 					}
 
@@ -811,9 +801,8 @@ class M_Chart_Chartjs {
 					$chart_args['data']['datasets'][ $key ]['meanBorderColor']        = $bd_per_box;
 				} else {
 					$hex = $this->colors[ $key % $color_count ];
-					$rgb = $this->hex_to_rgb( $hex );
 
-					$chart_args['data']['datasets'][ $key ]['backgroundColor']        = sprintf( 'rgba(%d, %d, %d, 0.5)', $rgb['red'], $rgb['green'], $rgb['blue'] );
+					$chart_args['data']['datasets'][ $key ]['backgroundColor']        = $this->translucent( $hex, 0.5 );
 					$chart_args['data']['datasets'][ $key ]['borderColor']            = $hex;
 					$chart_args['data']['datasets'][ $key ]['outlierBackgroundColor'] = $hex;
 					$chart_args['data']['datasets'][ $key ]['outlierBorderColor']     = $hex;
@@ -841,7 +830,7 @@ class M_Chart_Chartjs {
 			&& ( 'bar' == $chart_args['type'] || 'horizontalBar' == $chart_args['type'] )
 		) {
 			$is_single_series = 1 === count( $chart_args['data']['datasets'] );
-			$is_stacked       = 'stacked-column' == $this->post_meta['type'] || 'stacked-bar' == $this->post_meta['type'];
+			$is_stacked       = $this->type_has_trait( $this->post_meta['type'], 'stacked' );
 
 			foreach ( $chart_args['data']['datasets'] as $key => $dataset ) {
 				if ( $use_per_point_colors && $is_single_series && ! $is_stacked ) {
@@ -928,9 +917,7 @@ class M_Chart_Chartjs {
 					|| 'bubble' == $this->post_meta['type']
 					|| 'radar-area' == $this->post_meta['type']
 				) {
-					$rgb = $this->hex_to_rgb( $color );
-
-					$chart_args['data']['datasets'][ $key ]['backgroundColor'] = 'rgba( ' . implode( ', ', $rgb ) . ', .5 )';
+					$chart_args['data']['datasets'][ $key ]['backgroundColor'] = $this->translucent( $color, 0.5 );
 					$chart_args['data']['datasets'][ $key ]['fill']            = true;
 
 					// Bubbles are the points, an opaque point colour would hide the translucent fill
@@ -1109,50 +1096,24 @@ class M_Chart_Chartjs {
 	 * @return array the chart args array with axis labels (and units) added to it
 	 */
 	public function add_axis_labels( $chart_args ) {
-		// Force tick + axis-title text color so dark text always passes WCAG 2.1 AA contrast
-		$chart_args['options']['scales']['x']['ticks']['color'] = '#222222';
-		$chart_args['options']['scales']['y']['ticks']['color'] = '#222222';
+		foreach ( [ 'x', 'y' ] as $axis ) {
+			$title = $this->post_meta[ $axis . '_title' ];
+			$text  = $this->canvas_text( $title );
+			$unit  = $this->unit_text( m_chart()->get_unit_name( $this->post_meta[ $axis . '_units' ] ) );
 
-		$chart_args['options']['scales']['x']['title'] = [
-			'color'   => '#222222',
-			'display' => '' == $this->post_meta['x_title'] ? false : true,
-			'text'    => $this->canvas_text( $this->post_meta['x_title'] ),
-		];
-
-		// We've got x axis units so we'll add them to the axis label
-		if ( '' != $this->post_meta['x_units'] ) {
-			$units = get_term_by( 'slug', $this->post_meta['x_units'], m_chart()->slug . '-units' );
-
-			// The unit can be missing if its term was deleted or the meta didn't come through the editor
-			if ( $units instanceof WP_Term ) {
-				$chart_args['options']['scales']['x']['title']['display'] = true;
-
-				$unit_name = $this->unit_text( $units->name );
-				$x_units   = '' != $this->post_meta['x_title'] ? ' (' . $unit_name . ')' : $unit_name;
-
-				$chart_args['options']['scales']['x']['title']['text'] .= $x_units;
+			// The units go after the title in brackets, or stand in for a title that isn't there
+			if ( '' !== $unit ) {
+				$text .= '' != $title ? ' (' . $unit . ')' : $unit;
 			}
-		}
 
-		$chart_args['options']['scales']['y']['title'] = [
-			'color'   => '#222222',
-			'display' => '' == $this->post_meta['y_title'] ? false : true,
-			'text'    => $this->canvas_text( $this->post_meta['y_title'] ),
-		];
+			// Force tick + axis-title text color so dark text always passes WCAG 2.1 AA contrast
+			$chart_args['options']['scales'][ $axis ]['ticks']['color'] = '#222222';
 
-		// We've got y axis units so we'll add them to the axis label
-		if ( '' != $this->post_meta['y_units'] ) {
-			$units = get_term_by( 'slug', $this->post_meta['y_units'], m_chart()->slug . '-units' );
-
-			// The unit can be missing if its term was deleted or the meta didn't come through the editor
-			if ( $units instanceof WP_Term ) {
-				$chart_args['options']['scales']['y']['title']['display'] = true;
-
-				$unit_name = $this->unit_text( $units->name );
-				$y_units   = '' != $this->post_meta['y_title'] ? ' (' . $unit_name . ')' : $unit_name;
-
-				$chart_args['options']['scales']['y']['title']['text'] .= $y_units;
-			}
+			$chart_args['options']['scales'][ $axis ]['title'] = [
+				'color'   => '#222222',
+				'display' => '' != $title || '' !== $unit,
+				'text'    => $text,
+			];
 		}
 
 		return $chart_args;
@@ -1179,8 +1140,7 @@ class M_Chart_Chartjs {
 			$datasets           = [];
 
 			foreach ( $sheets as $sheet_index => $sheet ) {
-				$rows = ( 'columns' === $parse_in ) ? $this->transpose_sheet( $sheet ) : $sheet;
-				$rows = $this->strip_empty_rows( $rows );
+				$rows = $this->sheet_rows( $sheet, $parse_in );
 
 				$categories     = [];
 				$values_array   = [];
@@ -1467,118 +1427,11 @@ class M_Chart_Chartjs {
 			if ( [] !== $datasets ) {
 				$chart_args['data']['datasets'] = $datasets;
 			}
-		} elseif ( 'scatter' == $this->post_meta['type'] ) {
-			$set_names = $this->post_meta['set_names'];
+		} elseif ( in_array( $this->post_meta['type'], [ 'scatter', 'bubble' ], true ) ) {
+			$dimensions = 'bubble' === $this->post_meta['type'] ? [ 'x', 'y', 'r' ] : [ 'x', 'y' ];
 
-			foreach ( $this->post_meta['data']['sets'] as $key => $data ) {
-				$parse = m_chart()->parse()->parse_data( $data, $this->post_meta['parse_in'], m_chart()->parse_text_mode( 'chartjs' ) );
-
-				$data_array = array_map( [ $this, 'fix_null_values' ], $parse->set_data );
-
-				$new_data_array = [];
-
-				if ( M_Chart_Parse::LABELS_BOTH == $parse->value_labels_position ) {
-					if ( M_Chart_Parse::PARSE_COLUMNS == $this->post_meta['parse_in'] ) {
-						// PARSE_COLUMNS: set_data is [x_values_array, y_values_array] — zip by index
-						foreach ( ( $data_array[0] ?? [] ) as $i => $x ) {
-							$new_data_array[] = [
-								'x'     => $x,
-								'y'     => $data_array[1][ $i ],
-								'label' => $parse->value_labels[ M_Chart_Parse::LABELS_FIRST_COLUMN ][ $i ] ?? '',
-							];
-						}
-					} else {
-						// PARSE_ROWS: set_data is [[x1,y1], [x2,y2], ...] — one entry per point
-						foreach ( $data_array as $data_key => $data ) {
-							$new_data_array[] = [
-								'x'     => $data[0],
-								'y'     => $data[1],
-								'label' => $parse->value_labels[ M_Chart_Parse::LABELS_FIRST_COLUMN ][ $data_key ] ?? '',
-							];
-						}
-					}
-				} else {
-					$lines = self::get_data_lines_per_series( 'scatter' );
-
-					foreach ( $data_array as $data_key => $data ) {
-						if ( $data_key % $lines ) {
-							continue;
-						}
-
-						if ( ! isset( $data_array[ $data_key + 1 ] ) ) {
-							continue;
-						}
-
-						$new_data_array[] = [
-							'x' => $data,
-							'y' => $data_array[ $data_key + 1 ],
-						];
-					}
-				}
-
-				$chart_args['data']['datasets'][ $key ] = [
-					'label'   => isset( $set_names[ $key ] ) ? $set_names[ $key ] : 'Sheet 1',
-					'data'    => $new_data_array,
-					'rawData' => $parse->raw_data,
-				];
-			}
-		} elseif ( 'bubble' == $this->post_meta['type'] ) {
-			$set_names = $this->post_meta['set_names'];
-
-			foreach ( $this->post_meta['data']['sets'] as $key => $data ) {
-				$parse = m_chart()->parse()->parse_data( $data, $this->post_meta['parse_in'], m_chart()->parse_text_mode( 'chartjs' ) );
-
-				$data_array = array_map( [ $this, 'fix_null_values' ], $parse->set_data );
-
-				$new_data_array = [];
-
-				if ( M_Chart_Parse::LABELS_BOTH == $parse->value_labels_position ) {
-					if ( M_Chart_Parse::PARSE_COLUMNS == $this->post_meta['parse_in'] ) {
-						// PARSE_COLUMNS: set_data is [x_values_array, y_values_array, r_values_array] — zip by index
-						foreach ( $data_array[0] as $i => $x ) {
-							$new_data_array[] = [
-								'x'     => $x,
-								'y'     => $data_array[1][ $i ],
-								'r'     => $data_array[2][ $i ],
-								'label' => $parse->value_labels[ M_Chart_Parse::LABELS_FIRST_COLUMN ][ $i ] ?? '',
-							];
-						}
-					} else {
-						// PARSE_ROWS: set_data is [[x1,y1,r1], [x2,y2,r2], ...] — one entry per point
-						foreach ( $data_array as $data_key => $data ) {
-							$new_data_array[] = [
-								'x'     => $data[0],
-								'y'     => $data[1],
-								'r'     => $data[2],
-								'label' => $parse->value_labels[ M_Chart_Parse::LABELS_FIRST_COLUMN ][ $data_key ] ?? '',
-							];
-						}
-					}
-				} else {
-					$lines = self::get_data_lines_per_series( 'bubble' );
-
-					foreach ( $data_array as $data_key => $data ) {
-						if ( $data_key % $lines ) {
-							continue;
-						}
-
-						if ( ! isset( $data_array[ $data_key + 1 ] ) || ! isset( $data_array[ $data_key + 2 ] ) ) {
-							continue;
-						}
-
-						$new_data_array[] = [
-							'x' => $data,
-							'y' => $data_array[ $data_key + 1 ],
-							'r' => $data_array[ $data_key + 2 ],
-						];
-					}
-				}
-
-				$chart_args['data']['datasets'][ $key ] = [
-					'label'   => isset( $set_names[ $key ] ) ? $set_names[ $key ] : 'Sheet 1',
-					'data'    => $new_data_array,
-					'rawData' => $parse->raw_data,
-				];
+			foreach ( $this->point_data_sets( $dimensions ) as $key => $dataset ) {
+				$chart_args['data']['datasets'][ $key ] = $dataset;
 			}
 		} else {
 			$set_data = [];
@@ -1740,6 +1593,103 @@ class M_Chart_Chartjs {
 	}
 
 	/**
+	 * Build the data sets of a chart that plots points (scatter and bubble), one data set per sheet
+	 *
+	 * A point takes one value per dimension, in the order the sheet holds them
+	 * A value the sheet doesn't have is null, which Chart.js leaves undrawn
+	 *
+	 * @param string[] $dimensions what the values of a point are: x and y, and r for the size of a bubble
+	 *
+	 * @return array the data sets by the index of their sheet
+	 */
+	private function point_data_sets( array $dimensions ): array {
+		$set_names = $this->post_meta['set_names'];
+		$datasets  = [];
+
+		foreach ( $this->post_meta['data']['sets'] as $key => $sheet ) {
+			$parse = m_chart()->parse()->parse_data( $sheet, $this->post_meta['parse_in'], m_chart()->parse_text_mode( 'chartjs' ) );
+
+			$data_array = array_map( [ $this, 'fix_null_values' ], $parse->set_data );
+			$raw_data   = $parse->raw_data;
+			$points     = [];
+
+			if ( M_Chart_Parse::LABELS_BOTH == $parse->value_labels_position ) {
+				$labels = $parse->value_labels[ M_Chart_Parse::LABELS_FIRST_COLUMN ] ?? [];
+
+				if ( M_Chart_Parse::PARSE_COLUMNS == $this->post_meta['parse_in'] ) {
+					// set_data is one list of values per dimension, a point takes the value at its index from each
+					// The cells as typed come the same way and are turned round with it
+					// The helper writes a data label and a bubble's size from the cells of its own point
+					$raw_data = [];
+
+					foreach ( ( $data_array[0] ?? [] ) as $index => $first ) {
+						$point = [];
+
+						foreach ( $dimensions as $position => $dimension ) {
+							$point[ $dimension ] = $data_array[ $position ][ $index ] ?? null;
+						}
+
+						$point['label'] = $labels[ $index ] ?? '';
+
+						$cells = [];
+
+						// A list that stops short gives null, leaving it out would move the cells after it up a place
+						foreach ( $parse->raw_data as $list ) {
+							$cells[] = $list[ $index ] ?? null;
+						}
+
+						$points[]   = $point;
+						$raw_data[] = $cells;
+					}
+				} else {
+					// set_data is one list of values per point
+					foreach ( $data_array as $index => $values ) {
+						$point = [];
+
+						foreach ( $dimensions as $position => $dimension ) {
+							$point[ $dimension ] = $values[ $position ] ?? null;
+						}
+
+						$point['label'] = $labels[ $index ] ?? '';
+
+						$points[] = $point;
+					}
+				}
+			} else {
+				// set_data is every value in one run, a point is as many of them in a row as it has dimensions
+				$lines = self::get_data_lines_per_series( $this->post_meta['type'] );
+
+				foreach ( $data_array as $index => $first ) {
+					if ( $index % $lines ) {
+						continue;
+					}
+
+					$point = [];
+
+					foreach ( $dimensions as $position => $dimension ) {
+						// A run that stops part way through a point leaves that point out
+						if ( ! isset( $data_array[ $index + $position ] ) && 0 !== $position ) {
+							continue 2;
+						}
+
+						$point[ $dimension ] = $data_array[ $index + $position ];
+					}
+
+					$points[] = $point;
+				}
+			}
+
+			$datasets[ $key ] = [
+				'label'   => isset( $set_names[ $key ] ) ? $set_names[ $key ] : 'Sheet 1',
+				'data'    => $points,
+				'rawData' => $raw_data,
+			];
+		}
+
+		return $datasets;
+	}
+
+	/**
 	 * Helper function sets empty values to NULL so that Chart.js handles them correctly
 	 *
 	 * @param string/int a data value
@@ -1772,19 +1722,7 @@ class M_Chart_Chartjs {
 			return null;
 		}
 
-		$rows = ( 'columns' === $parse_in ) ? $this->transpose_sheet( $sheet ) : $sheet;
-
-		$rows = array_values( array_filter( $rows, function( $r ) {
-			if ( ! is_array( $r ) ) {
-				return false;
-			}
-			foreach ( $r as $c ) {
-				if ( '' !== trim( (string) $c ) ) {
-					return true;
-				}
-			}
-			return false;
-		} ) );
+		$rows = $this->sheet_rows( $sheet, $parse_in );
 
 		if ( count( $rows ) < 2 ) {
 			return null;
@@ -1793,20 +1731,7 @@ class M_Chart_Chartjs {
 		// Effective column count: the rightmost column with any non-empty cell across all rows
 		// Jspreadsheet pads sheets out to a minimum width (37 cols by default)
 		// A raw max-width reading would include trailing padding columns that aren't real .data
-		$col_count = 0;
-		foreach ( $rows as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
-			for ( $i = count( $row ) - 1; $i >= 0; $i-- ) {
-				if ( '' !== trim( (string) $row[ $i ] ) ) {
-					if ( $i + 1 > $col_count ) {
-						$col_count = $i + 1;
-					}
-					break;
-				}
-			}
-		}
+		$col_count = M_Chart_Parse::effective_max_columns( $rows );
 
 		if ( $col_count < 3 ) {
 			return null;
@@ -1931,8 +1856,7 @@ class M_Chart_Chartjs {
 			return null;
 		}
 
-		$rows = ( 'columns' === $parse_in ) ? $this->transpose_sheet( $sheet ) : $sheet;
-		$rows = $this->strip_empty_rows( $rows );
+		$rows = $this->sheet_rows( $sheet, $parse_in );
 
 		if ( ! count( $rows ) ) {
 			return null;
@@ -1940,19 +1864,7 @@ class M_Chart_Chartjs {
 
 		// Effective column count: the rightmost column with any non-empty cell across all rows
 		// Jspreadsheet pads sheets out to a minimum width so a raw width reading would include padding
-		$col_count = 0;
-
-		foreach ( $rows as $row ) {
-			for ( $i = count( $row ) - 1; $i >= 0; $i-- ) {
-				if ( '' !== trim( (string) $row[ $i ] ) ) {
-					if ( $i + 1 > $col_count ) {
-						$col_count = $i + 1;
-					}
-
-					break;
-				}
-			}
-		}
+		$col_count = M_Chart_Parse::effective_max_columns( $rows );
 
 		if ( $col_count < 1 ) {
 			return null;
@@ -2246,30 +2158,41 @@ class M_Chart_Chartjs {
 	}
 
 	/**
-	 * Drop fully-empty rows from a 2D sheet (matches the filter used by build_treemap_hierarchy)
+	 * A sheet as the rows the treemap, venn and boxplot builders read: turned when it is read by columns, and without its empty rows
 	 *
-	 * @param array $sheet array of rows
+	 * @param array  $sheet    array of rows
+	 * @param string $parse_in 'rows' or 'columns'
 	 *
-	 * @return array sheet with empty rows removed and indices reset
+	 * @return array the rows that hold something, numbered from 0
 	 */
-	private function strip_empty_rows( $sheet ) {
-		if ( ! is_array( $sheet ) ) {
-			return [];
+	private function sheet_rows( $sheet, $parse_in ) {
+		$rows = ( 'columns' === $parse_in ) ? $this->transpose_sheet( $sheet ) : $sheet;
+
+		return M_Chart_Parse::strip_empty_rows( is_array( $rows ) ? $rows : [] );
+	}
+
+	/**
+	 * A hex color as the rgba() color of a see through fill
+	 *
+	 * A theme can hold a color that isn't a hex color (a color name, say), which can't be made see through here
+	 * It is handed back as it was given and the fill is solid
+	 *
+	 * @param string $color a hex color value
+	 * @param float  $alpha how solid the color is, from 0 (not there) to 1 (solid)
+	 *
+	 * @return string the rgba() color, or the color as it was given when it isn't a hex color
+	 */
+	private function translucent( $color, $alpha ) {
+		$rgb = $this->hex_to_rgb( (string) $color );
+
+		if ( ! $rgb ) {
+			return $color;
 		}
 
-		return array_values( array_filter( $sheet, function( $row ) {
-			if ( ! is_array( $row ) ) {
-				return false;
-			}
+		// Written the way CSS has it: a dot for the decimal point whatever the site's locale, no trailing zeros
+		$alpha = rtrim( rtrim( number_format( (float) $alpha, 3, '.', '' ), '0' ), '.' );
 
-			foreach ( $row as $cell ) {
-				if ( '' !== trim( (string) $cell ) ) {
-					return true;
-				}
-			}
-
-			return false;
-		} ) );
+		return sprintf( 'rgba(%d, %d, %d, %s)', $rgb['red'], $rgb['green'], $rgb['blue'], $alpha );
 	}
 
 	/**
@@ -2382,15 +2305,10 @@ class M_Chart_Chartjs {
 				continue;
 			}
 
-			$theme_data = implode( '', file( $theme_base . $file ) );
-
 			// Only a file that says it is a theme gets loaded
-			// $name starts empty for every file, otherwise one real theme would vouch for every PHP file after it
-			$name = '';
-
-			if ( preg_match( '|Theme Name:(.*)$|mi', $theme_data, $header ) ) {
-				$name = trim( _cleanup_header_comment( $header[1] ) );
-			}
+			// The header is read the way WordPress reads a plugin's or a theme's: from the top of the file, on a line of its own
+			// Each file answers for itself, one real theme doesn't vouch for the PHP files after it
+			$name = trim( get_file_data( $theme_base . $file, [ 'name' => 'Theme Name' ] )['name'] );
 
 			if ( '' !== $name ) {
 				$file    = basename( $file );

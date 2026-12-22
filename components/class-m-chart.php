@@ -577,26 +577,9 @@ class M_Chart {
 		$defaults = $this->chart_meta_fields;
 
 		// Make sure the correct library is set in the default chart meta fields
+		// get_library() gives the one named in the query string when a new chart is added with one, otherwise the setting
 		if ( ! $post_meta ) {
-			// get_current_screen() is only defined in admin context
-			// This guards the call so REST and front-end contexts don't fatal
-			$current_screen = is_admin() && function_exists( 'get_current_screen' )
-				? get_current_screen()
-				: null;
-
-			// When adding a new chart with a library specified in the query string, use that library
-			if (
-				   is_admin()
-				&& null != $current_screen
-				&& 'post' == $current_screen->base
-				&& 'add' == $current_screen->action
-				&& isset( $_GET['library'] )
-				&& $this->is_valid_library( $_GET['library'] )
-			) {
-				$defaults['library'] = $_GET['library'];
-			} else {
-				$defaults['library'] = $this->get_library();
-			}
+			$defaults['library'] = $this->get_library();
 		}
 
 		// Default chart height comes from the plugin settings so new charts honor the site default
@@ -1144,14 +1127,16 @@ class M_Chart {
 				? get_the_title( $post_id )
 				: $this->get_chart_image_alt( $post_id );
 
-			if ( $this->is_amp_endpoint() ) {
-				ob_start();
-				?>
+			// An AMP page has an element of its own for an image, everything around it is the same
+			$amp = $this->is_amp_endpoint();
+
+			ob_start();
+			?>
 <figure class="m-chart-image-figure">
-	<amp-img src="<?php echo esc_url( $image['url'] ); ?>"
+	<<?php echo $amp ? 'amp-img' : 'img'; ?> src="<?php echo esc_url( $image['url'] ); ?>"
 		width="<?php echo absint( $image['width'] ); ?>" height="<?php echo absint( $image['height'] ); ?>"
 		alt="<?php echo esc_attr( $alt ); ?>"
-		class="<?php echo esc_attr( $classes ); ?>"></amp-img>
+		class="<?php echo esc_attr( $classes ); ?>"<?php echo $amp ? "></amp-img>\n" : " />\n"; ?>
 	<?php if ( has_action( 'm_chart_screen_reader_text' ) ) : ?>
 	<?php wp_enqueue_style( 'm-chart-frontend', $this->plugin_url . '/components/css/m-chart-frontend.css', [], $this->version ); ?>
 	<div class="screen-reader-text">
@@ -1159,30 +1144,10 @@ class M_Chart {
 	</div>
 	<?php endif; ?>
 </figure>
-				<?php
-				echo $description;
+			<?php
+			echo $description;
 
-				return ob_get_clean();
-			} else {
-				ob_start();
-				?>
-<figure class="m-chart-image-figure">
-	<img src="<?php echo esc_url( $image['url'] ); ?>"
-		width="<?php echo absint( $image['width'] ); ?>" height="<?php echo absint( $image['height'] ); ?>"
-		alt="<?php echo esc_attr( $alt ); ?>"
-		class="<?php echo esc_attr( $classes ); ?>" />
-	<?php if ( has_action( 'm_chart_screen_reader_text' ) ) : ?>
-	<?php wp_enqueue_style( 'm-chart-frontend', $this->plugin_url . '/components/css/m-chart-frontend.css', [], $this->version ); ?>
-	<div class="screen-reader-text">
-		<?php do_action( 'm_chart_screen_reader_text', $post_id, $args ); ?>
-	</div>
-	<?php endif; ?>
-</figure>
-				<?php
-				echo $description;
-
-				return ob_get_clean();
-			}
+			return ob_get_clean();
 		}
 
 		$settings = $this->get_settings();
@@ -1552,6 +1517,25 @@ class M_Chart {
 	}
 
 	/**
+	 * The name of a unit from its term slug, as WordPress stores it (HTML encoded)
+	 *
+	 * A unit can be missing: its term was deleted, or the meta didn't come through the editor
+	 *
+	 * @param mixed $slug a term slug from the units taxonomy
+	 *
+	 * @return string an empty string when there's no such unit
+	 */
+	public function get_unit_name( $slug ) {
+		if ( ! is_scalar( $slug ) || '' === (string) $slug ) {
+			return '';
+		}
+
+		$term = get_term_by( 'slug', (string) $slug, $this->slug . '-units' );
+
+		return $term instanceof WP_Term ? (string) $term->name : '';
+	}
+
+	/**
 	 * Helper function that returns the chart unit terms
 	 *
 	 * @return array an array of generated and/or compiled unit terms
@@ -1890,6 +1874,26 @@ class M_Chart {
 		}
 
 		do_action( 'm_chart_settings_saved', $this->get_settings(), $previous );
+	}
+
+	/**
+	 * The front end stylesheet as text, for a document that prints it in place of linking to it
+	 *
+	 * The embed does, see templates/iframe.php
+	 *
+	 * @return string the CSS, an empty string when the file can't be read
+	 */
+	public static function frontend_css() {
+		$css_path = __DIR__ . '/css/m-chart-frontend.css';
+
+		if ( ! is_readable( $css_path ) ) {
+			return '';
+		}
+
+		$css = (string) file_get_contents( $css_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin asset
+
+		// The pointer to the source map means nothing in another document, a browser would go looking for the map next to it
+		return trim( (string) preg_replace( '#/\*\# sourceMappingURL=[^*]*\*/#', '', $css ) );
 	}
 
 	/**
@@ -2447,26 +2451,23 @@ class M_Chart {
 	/**
 	 * Return a recursively merged array out of the two given
 	 *
+	 * A value in the second array takes the place of the one under the same key in the first
+	 * Where both are arrays they are gone through key by key in the same way
+	 *
+	 * PHP's own array_replace_recursive() does the work
+	 * This stays as a method, and changes the first array as well as returning it, because library plugins call it
+	 *
 	 * @param array a multi dimensional array that will be merged into
 	 * @param array a multi dimensional array that will be merged recursively into the first one
 	 *
 	 * @return array the merged array
 	 */
 	public function array_merge_recursive( &$a, $b ) {
-		foreach ( $b as $child => $value ) {
-			if ( isset( $a[ $child ] ) ) {
-				// New value exists so we'll need to move a level down
-				if ( is_array( $a[ $child ] ) && is_array( $value ) ) {
-					$this->array_merge_recursive( $a[ $child ], $value );
-				} else {
-					// New value is not an array so we override the old value with the new one
-					$a[ $child ] = $value;
-				}
-			} else {
-				// New value doesn't exist so we can just add it
-				$a[ $child ] = $value;
-			}
+		if ( ! is_array( $b ) ) {
+			return $a;
 		}
+
+		$a = array_replace_recursive( is_array( $a ) ? $a : [], $b );
 
 		return $a;
 	}

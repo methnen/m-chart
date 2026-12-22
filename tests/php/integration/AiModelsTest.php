@@ -77,6 +77,53 @@ final class AiModelsTest extends M_Chart_Integration_Test_Case {
 		);
 	}
 
+	public function test_descriptions_are_not_available_when_no_model_can_take_the_request(): void {
+		$this->with_a_provider();
+
+		// One writes text but takes no instructions, the other only makes images
+		M_Chart_Test_AI_Provider::$offered = [ 'test-bare', 'test-image' ];
+
+		$this->assertFalse( m_chart()->ai()->is_available(), 'The request would find no model, so nothing offers to send it' );
+		$this->assertSame( [], m_chart()->ai()->get_models() );
+
+		$result = m_chart()->ai()->generate_description( $this->create_chart() );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'm_chart_ai_unavailable', $result->get_error_code() );
+		$this->assertSame( [], M_Chart_Test_AI_Provider::$requested, 'No model was asked for' );
+	}
+
+	public function test_one_model_that_can_take_the_request_is_enough(): void {
+		$this->with_a_provider();
+
+		M_Chart_Test_AI_Provider::$offered = [ 'test-bare', 'test/small:1' ];
+
+		$this->assertTrue( m_chart()->ai()->is_available() );
+		$this->assertSame( [ 'test/small:1' => 'Test Small' ], m_chart()->ai()->get_models()[0]['models'] );
+
+		m_chart()->ai()->generate_description( $this->create_chart() );
+
+		$this->assertSame( [ 'test/small:1' ], M_Chart_Test_AI_Provider::$requested, 'The one model that was listed is the one the request goes to' );
+	}
+
+	public function test_the_request_carries_what_the_models_were_checked_for(): void {
+		$this->with_a_provider();
+
+		$post_id = $this->create_chart();
+		$prompt  = m_chart()->ai()->get_prompt( m_chart()->ai()->get_chart_facts( $post_id ) );
+
+		m_chart()->ai()->generate_description( $post_id );
+
+		$this->assertCount( 1, M_Chart_Test_AI_Provider::$configs );
+
+		$config = M_Chart_Test_AI_Provider::$configs[0];
+
+		$this->assertSame( $prompt['system'], $config->getSystemInstruction(), 'The standing instruction' );
+		$this->assertSame( M_Chart_AI::MAX_TOKENS, $config->getMaxTokens(), 'A ceiling on the answer' );
+		$this->assertSame( [ 'text' ], array_map( static fn( $modality ) => $modality->value, $config->getOutputModalities() ), 'Text out and nothing else' );
+		$this->assertNull( $config->getTemperature(), 'No temperature, some models reject one' );
+	}
+
 	public function test_a_provider_that_cannot_list_its_models_leaves_the_list_empty(): void {
 		$this->with_a_provider();
 

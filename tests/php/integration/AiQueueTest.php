@@ -374,6 +374,92 @@ final class AiQueueTest extends M_Chart_Integration_Test_Case {
 		$this->assertSame( [ $post_id ], $this->asked );
 	}
 
+	/**
+	 * What the lock holds in the options table, read past WordPress' option cache
+	 */
+	private function lock_in_the_table(): ?string {
+		global $wpdb;
+
+		return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", M_Chart_AI::LOCK_OPTION ) );
+	}
+
+	public function test_a_run_holds_the_queue_while_it_works_and_lets_go_after(): void {
+		$post_id = $this->chart();
+		$held    = null;
+
+		$this->answer = function () use ( &$held ) {
+			$held = $this->lock_in_the_table();
+
+			return 'A generated description.';
+		};
+
+		m_chart()->ai()->enqueue( $post_id );
+
+		$started = time();
+
+		m_chart()->ai()->process_queue();
+
+		$this->assertGreaterThanOrEqual( $started, (int) $held, 'The claim says when it was made' );
+		$this->assertNull( $this->lock_in_the_table(), 'And is gone once the run is over' );
+	}
+
+	public function test_a_claim_made_by_a_run_this_one_has_not_heard_of_still_holds(): void {
+		global $wpdb;
+
+		$post_id = $this->chart();
+
+		m_chart()->ai()->enqueue( $post_id );
+
+		// This request has looked for the lock and found none, which WordPress remembers
+		$this->assertFalse( get_option( M_Chart_AI::LOCK_OPTION ) );
+
+		// Then another run claims the queue, in its own request, which this one's memory knows nothing about
+		// Looking first and writing after would write over that claim here and have two runs working the queue
+		$theirs = (string) ( time() - 10 );
+
+		$wpdb->insert( $wpdb->options, [ 'option_name' => M_Chart_AI::LOCK_OPTION, 'option_value' => $theirs, 'autoload' => 'off' ] );
+
+		m_chart()->ai()->process_queue();
+
+		$this->assertSame( [], $this->asked, 'The run is turned away' );
+		$this->assertSame( $theirs, $this->lock_in_the_table(), 'And the other run\'s claim is as it was' );
+	}
+
+	public function test_of_two_runs_that_find_a_lapsed_claim_only_one_takes_it_over(): void {
+		global $wpdb;
+
+		$post_id = $this->chart();
+
+		m_chart()->ai()->enqueue( $post_id );
+
+		$wpdb->insert( $wpdb->options, [ 'option_name' => M_Chart_AI::LOCK_OPTION, 'option_value' => (string) ( time() - HOUR_IN_SECONDS ), 'autoload' => 'off' ] );
+
+		// Another run takes the lapsed claim over in the moment between this run reading it and this run taking it
+		$theirs   = (string) ( time() - 5 );
+		$stepped  = false;
+		$overtake = static function ( $query ) use ( &$overtake, &$stepped, $theirs, $wpdb ) {
+			if ( 0 === strpos( $query, 'UPDATE' ) && false !== strpos( $query, M_Chart_AI::LOCK_OPTION ) ) {
+				remove_filter( 'query', $overtake );
+
+				$stepped = true;
+
+				$wpdb->update( $wpdb->options, [ 'option_value' => $theirs ], [ 'option_name' => M_Chart_AI::LOCK_OPTION ] );
+			}
+
+			return $query;
+		};
+
+		add_filter( 'query', $overtake );
+
+		m_chart()->ai()->process_queue();
+
+		remove_filter( 'query', $overtake );
+
+		$this->assertTrue( $stepped, 'The other run got in first' );
+		$this->assertSame( [], $this->asked, 'This run is turned away' );
+		$this->assertSame( $theirs, $this->lock_in_the_table(), 'And the claim is the other run\'s' );
+	}
+
 	public function test_scheduling_never_pushes_a_run_later(): void {
 		$soon  = time() + 60;
 		$later = time() + 3600;

@@ -61,7 +61,7 @@
 			align-self: center;
 
 			&:hover {
-				color: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+				color: $wp-admin-accent;
 			}
 
 			&:disabled {
@@ -105,9 +105,7 @@
 				z-index: 1;
 
 				&:hover {
-					color: $wp-admin-alert-red;
-					background-color: color-mix( in srgb, var( --m-chart-alert-error ) 8%, transparent );
-					border-radius: 25px;
+					@include destructive-hover;
 				}
 
 				&:disabled {
@@ -155,7 +153,7 @@
 			}
 
 			&:hover {
-				color: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+				color: $wp-admin-accent;
 			}
 
 			// The active tab's indicator
@@ -164,7 +162,7 @@
 			// (browser zoom, or a browser's mobile preview), which leaves it looking thinner than it is
 			// The hidden pixel is there on every tab so the indicator still grows from nothing when a tab becomes active
 			&::after {
-				background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+				background: $wp-admin-accent;
 				bottom: -1px;
 				content: '';
 				height: 1px;
@@ -278,9 +276,7 @@
 			left: rem-calc( -2 );
 
 			&:hover {
-				color: $wp-admin-alert-red;
-				background-color: color-mix( in srgb, var( --m-chart-alert-error ) 8%, transparent );
-				border-radius: 25px;
+				@include destructive-hover;
 			}
 		}
 	}

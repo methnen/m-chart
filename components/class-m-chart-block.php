@@ -64,9 +64,8 @@ class M_Chart_Block {
 			return $cached;
 		}
 
-		$plugin_file    = plugin_dir_path( __DIR__ ) . 'm-chart.php';
-		$plugin_data    = get_file_data( $plugin_file, [ 'Version' => 'Version' ] );
-		$plugin_version = $plugin_data['Version'];
+		// The plugin's version, as every other script and stylesheet of the plugin is given
+		$plugin_version = m_chart()->version;
 
 		$cached = WP_DEBUG
 			? $plugin_version . ' - ' . substr( hash( 'sha256', (string) time() ), 0, 12 )
@@ -76,7 +75,7 @@ class M_Chart_Block {
 	}
 
 	/**
-	 * Register the REST route the block uses for site options (site URL, image support, whether any charts exist)
+	 * Register the REST route the block uses for site options (the address of wp-admin, image support, whether any charts exist)
 	 */
 	public function register_fetch_m_chart_options() {
 		register_rest_route(
@@ -93,7 +92,9 @@ class M_Chart_Block {
 	}
 
 	/**
-	 * Return the site URL, whether chart images are generated, and whether any published charts exist
+	 * Return the address of wp-admin, whether chart images are generated, and whether any published charts exist
+	 *
+	 * The block builds its New chart and Edit chart links from admin_url, siteurl is what it built them from before 2.5
 	 */
 	public function fetch_options() {
 		$performance = m_chart()->get_settings( 'performance' );
@@ -114,6 +115,7 @@ class M_Chart_Block {
 
 		return [
 			'siteurl'         => get_option( 'siteurl' ),
+			'admin_url'       => admin_url(),
 			'image_support'   => 'default' === $performance ? true : false,
 			'posts_available' => $posts->have_posts() ? true : false,
 		];
@@ -191,7 +193,19 @@ class M_Chart_Block {
 			return new WP_Error( 'not_found', __( 'Chart not found', 'm-chart' ), [ 'status' => 404 ] );
 		}
 
-		$post_meta   = get_post_meta( $post->ID, 'm-chart', true );
+		return $this->chart_summary( $post );
+	}
+
+	/**
+	 * What the block is told about a chart: enough to list it and to show it once it is picked
+	 *
+	 * @param WP_Post $post the chart
+	 *
+	 * @return array id, title, subtitle, type, and the address and size of the chart's image
+	 */
+	private function chart_summary( WP_Post $post ): array {
+		$post_meta = get_post_meta( $post->ID, 'm-chart', true );
+
 		// get_chart_image() returns false when image generation is off OR the chart has no captured PNG yet — coerce so ['key'] ?? default works
 		$chart_image = m_chart()->get_chart_image( $post->ID ) ?: [];
 
@@ -240,28 +254,8 @@ class M_Chart_Block {
 		$posts = new WP_Query( $args );
 
 		// Build a results array to return to the block
-		$results = [];
-		
-		if ( $posts->have_posts() ) {
-			foreach ( $posts->posts as $post ) {
-				$post_meta   = get_post_meta( $post->ID, 'm-chart', true );
-				// get_chart_image() returns false when image generation is off OR the chart has no captured PNG yet — coerce so ['key'] ?? default works
-				$chart_image = m_chart()->get_chart_image( $post->ID ) ?: [];
+		$results = array_map( [ $this, 'chart_summary' ], $posts->posts );
 
-				$result = [
-					'id'       => intval( $post->ID ),
-					'title'    => get_the_title( $post->ID ),
-					'subtitle' => isset( $post_meta ) && isset( $post_meta['subtitle'] ) ? $post_meta['subtitle'] : '',
-					'url'      => $chart_image['url'] ?? '',
-					'type'     => isset( $post_meta ) && isset( $post_meta['type'] ) ? $post_meta['type'] : '',
-					'height'   => $chart_image['height'] ?? 800,
-					'width'    => $chart_image['width'] ?? 1200,
-				];
-				
-				$results[] = $result;
-			}
-		}
-		
 		return [ 'found_posts' => $posts->found_posts, 'posts' => $results ];
 	}
 }

@@ -284,6 +284,8 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 			'embeds'                   => [ 'embeds', 'enabled', 'enabled' ],
 			'show descriptions on'     => [ 'show_description', 'enabled', 'enabled' ],
 			'show descriptions off'    => [ 'show_description', '', '' ],
+			'length brief'             => [ 'ai_length', 'brief', 'brief' ],
+			'length detailed'          => [ 'ai_length', 'detailed', 'detailed' ],
 		];
 	}
 
@@ -294,6 +296,9 @@ final class SettingsSaveTest extends M_Chart_Integration_Test_Case {
 			'performance retired option'   => [ 'performance', 'no-preview', 'default' ],
 			'performance wrong case'       => [ 'performance', 'No-Images', 'default' ],
 			'performance as a list'        => [ 'performance', [ 'no-images' ], 'default' ],
+			'length that is not offered'   => [ 'ai_length', 'epic', 'standard' ],
+			'length wrong case'            => [ 'ai_length', 'Brief', 'standard' ],
+			'length as a list'             => [ 'ai_length', [ 'brief' ], 'standard' ],
 			'delimiter pipe'               => [ 'csv_delimiter', '|', ',' ],
 			'delimiter two characters'     => [ 'csv_delimiter', ';;', ',' ],
 			'delimiter empty'              => [ 'csv_delimiter', '', ',' ],
