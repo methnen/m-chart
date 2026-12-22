@@ -3,8 +3,8 @@
 **Tags:** chartjs, graphs, charts, tables, data  
 **Requires PHP:** 8.1  
 **Requires at least:** 6.6  
-**Tested up to:** 7.1.5  
-**Stable tag:** 2.4.2  
+**Tested up to:** 7.2  
+**Stable tag:** 2.5  
 **License:** MIT  
 
 Manage data sets in a spreadsheet, display them as charts with the bundled Chart.js library, and embed them anywhere with a shortcode or block.
@@ -24,6 +24,7 @@ Manage your data in a spreadsheet or with an accessible CSV import, display it a
 	* Perfect for RSS feeds, emails, AMP pages, and anywhere JavaScript doesn't work
 * **Flexible embedding** — shortcode, block editor block, or iframe for embedding on other sites
 * **Accessibility (WCAG 2.1 AA)** — every front-end chart includes a hidden data table for screen readers
+* **AI chart descriptions** — have an AI model write the description screen readers read out with a chart, using the AI provider you set up in WordPress 7.0 or later
 * **Themes** — bundled Chart.js themes, switchable per install, including a Color Blind Safe palette
 * **Responsive and fast** — charts size to their container, defer rendering until scrolled into view, and lazy-load in the block editor
 * **Localization** — locale-aware number formatting, plus full translation support
@@ -47,6 +48,18 @@ For full documentation, see the [Documentation](https://docs.mch.art/).
 
 To contribute, report issues, or make feature requests, use [GitHub](https://github.com/methnen/m-chart).
 
+## External Services ##
+
+M Chart can have an AI model write the description of a chart. This is optional. It only works on WordPress 7.0 or later once you have set up an AI provider under Settings > Connectors, and M Chart has no AI service of its own.
+
+A description is generated when you click Generate Description on a chart, run the Generate Descriptions bulk action, or publish a chart with "Automatically generate a description when a chart is published" switched on. Each time, the chart's title, subtitle, axis titles, units, source, labels and data are sent through WordPress to the provider you set up, together with the instructions from M Chart's settings or the chart's own. Nothing is sent at any other time, and nothing is sent to anyone else.
+
+Which service receives the data depends on the connector you chose, and that service's terms and privacy policy apply. For the providers WordPress features:
+
+* Anthropic: [terms](https://www.anthropic.com/legal/commercial-terms), [privacy policy](https://www.anthropic.com/legal/privacy)
+* Google: [terms](https://ai.google.dev/gemini-api/terms), [privacy policy](https://policies.google.com/privacy)
+* OpenAI: [terms](https://openai.com/policies/terms-of-use/), [privacy policy](https://openai.com/policies/privacy-policy/)
+
 ## Screenshots ##
 
 ### 1. M Chart UI ###
@@ -60,6 +73,25 @@ To contribute, report issues, or make feature requests, use [GitHub](https://git
 
 
 ## Changelog ##
+
+### 2.5 ###
+
+* Added AI written chart descriptions for screen readers, saved as the chart's excerpt (needs WordPress 7.0 or later and an AI connector)
+* Added a Generate Description button to the chart edit screen
+* Added a Generate Descriptions bulk action to the chart list
+* Added an option to describe charts when they are published without an excerpt
+* Added AI Descriptions settings for audience, length and extra instructions
+* Charts can be given their own instructions for the AI model
+* Added an option to show a chart's description under the chart, with a default in the settings
+* Added a setting to turn off the public chart archive
+* Renamed the Excerpt box on the chart edit screen to Chart Description
+* Reorganized the settings page into tabs
+* Plugins can now add their own tab to the settings page
+* Chart images now carry the chart's excerpt in their alt text
+* Embedded charts now use the chart's excerpt as their meta description
+* Added filters for the AI descriptions, see the developer docs
+* Fixed an issue with embedded charts having a border and sitting to the left in block themes
+* Fixed an issue with a gap above the spreadsheet in WordPress 7.2
 
 ### 2.4.2 ###
 

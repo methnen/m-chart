@@ -43,7 +43,7 @@ $desc_id      = $canvas_id . '-desc';
 // Prefer the chart's excerpt as a human-written summary
 // Read the raw excerpt field rather than get_the_excerpt()
 // So an empty field is not auto-generated from post content
-$summary = trim( wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_excerpt', $post_id ) ) ) );
+$summary = m_chart()->get_chart_description( $post_id );
 
 $source_name = trim( (string) $post_meta['source'] );
 $source_url  = trim( (string) $post_meta['source_url'] );
@@ -53,8 +53,16 @@ if ( '' === $summary ) {
 	// No excerpt so generate one: chart type + subtitle + source + what follows
 	// The title is left out since it's already the canvas's accessible name via the figcaption
 	// Escaping happens once at output so the pieces stay plain text here
+	// The type's translated name, the one the editor's type menu shows
+	// Those names are stored escaped, so the entities come back out here
+	// A type the library has no name for gets one made from its slug
+	$type_names = m_chart()->library( 'chartjs' )->type_option_names;
+	$type_name  = isset( $type_names[ $post_meta['type'] ] )
+		? wp_specialchars_decode( $type_names[ $post_meta['type'] ], ENT_QUOTES )
+		: ucwords( str_replace( '-', ' ', $post_meta['type'] ) );
+
 	// translators: %s is the chart type (line, bar, pie, etc)
-	$summary = sprintf( __( '%s chart.', 'm-chart' ), ucwords( str_replace( '-', ' ', $post_meta['type'] ) ) );
+	$summary = sprintf( __( '%s chart.', 'm-chart' ), $type_name );
 
 	if ( '' != $subtitle ) {
 		$summary .= ' ' . trim( (string) $subtitle ) . '.';
@@ -74,29 +82,24 @@ if ( '' === $summary ) {
 		// translators: %d is the number of data tables
 		$summary .= ' ' . sprintf( __( '%d data tables follow.', 'm-chart' ), $set_count );
 	} else {
-		$row_count = 0;
-		$col_count = 0;
-
-		foreach ( (array) reset( $sets ) as $row ) {
-			$row_width = 0;
-
-			foreach ( array_values( (array) $row ) as $column => $cell ) {
-				if ( '' !== trim( (string) $cell ) ) {
-					$row_width = $column + 1;
-				}
-			}
-
-			if ( $row_width ) {
-				$row_count++;
-				$col_count = max( $col_count, $row_width );
-			}
-		}
+		$sheet     = reset( $sets );
+		$sheet     = is_array( $sheet ) ? $sheet : [];
+		$row_count = count( M_Chart_Parse::strip_empty_rows( $sheet ) );
+		$col_count = M_Chart_Parse::effective_max_columns( $sheet );
 
 		if ( $row_count ) {
 			// translators: 1: number of rows 2: number of columns
 			$summary .= ' ' . sprintf( __( 'Data table with %1$d rows and %2$d columns follows.', 'm-chart' ), $row_count, $col_count );
 		}
 	}
+}
+
+// A description printed under the chart is what describes the canvas (get_chart() prints it after this template)
+// The hidden copy is left out then, a screen reader would read the same text twice
+$description_shown = m_chart()->shows_description( $post_id, $post_meta );
+
+if ( $description_shown ) {
+	$summary_id = m_chart()->get_description_id( $post_id, $instance );
 }
 ?>
 <figure id="<?php echo esc_attr( $container_id ); ?>" class="m-chart-container chartjs">
@@ -106,9 +109,11 @@ if ( '' === $summary ) {
 	<figcaption id="<?php echo esc_attr( $caption_id ); ?>" class="screen-reader-text">
 		<?php echo esc_html( $title ); ?>
 	</figcaption>
+	<?php if ( ! $description_shown ) : ?>
 	<p id="<?php echo esc_attr( $summary_id ); ?>" class="m-chart-summary screen-reader-text">
 		<?php echo esc_html( $summary ); ?>
 	</p>
+	<?php endif; ?>
 	<div id="<?php echo esc_attr( $desc_id ); ?>" class="screen-reader-text">
 		<?php
 		// Render the data table(s) as an accessible description for screen-reader users.

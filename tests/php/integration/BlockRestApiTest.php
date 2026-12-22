@@ -485,8 +485,9 @@ final class BlockRestApiTest extends M_Chart_Integration_Test_Case {
 
 		$data = $response->get_data();
 
-		$this->assertSame( [ 'siteurl', 'image_support', 'posts_available' ], array_keys( $data ) );
+		$this->assertSame( [ 'siteurl', 'admin_url', 'image_support', 'posts_available' ], array_keys( $data ) );
 		$this->assertSame( get_option( 'siteurl' ), $data['siteurl'] );
+		$this->assertSame( admin_url(), $data['admin_url'], 'The address the block links to wp-admin with' );
 		$this->assertTrue( $data['image_support'], 'Images are generated unless the site switched them off' );
 		$this->assertFalse( $data['posts_available'], 'There are no charts yet' );
 	}

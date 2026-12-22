@@ -24,7 +24,7 @@ class M_Chart {
 	// A row without it may hold HTML entities in its cells, which get_post_meta() decodes for Chart.js charts
 	const TEXT_FORMAT = 2;
 
-	public $version           = '2.4.2';
+	public $version           = '2.5';
 	private $is_preview_request = false;
 	public $slug              = 'm-chart';
 	public $plugin_name       = 'Chart';
@@ -52,6 +52,7 @@ class M_Chart {
 		'sample_points'     => false,
 		'constrain_y_axis'  => false,
 		'include_source'    => false,
+		'show_description'  => false,
 	];
 	public $get_chart_default_args = [
 		'show'  => 'chart',
@@ -74,11 +75,19 @@ class M_Chart {
 		'image_multiplier' => '2',
 		'image_width'      => '900',
 		'default_height'   => '600',
+		'show_description' => '',
 		'embeds'           => '',
+		'archive'          => 'enabled',
 		'defer_rendering'  => 'enabled',
 		'default_theme'    => '_default',
 		'locale'           => 'en-US',
 		'csv_delimiter'    => ',',
+		'ai_audience'      => 'general',
+		'ai_field'         => '',
+		'ai_length'        => 'standard',
+		'ai_instructions'  => '',
+		'ai_auto_generate' => '',
+		'ai_model'         => '',
 	];
 	public $csv_delimiters = [
 		','  => 'Comma',
@@ -93,6 +102,7 @@ class M_Chart {
 	private $admin;
 	private $parse;
 	private $block;
+	private $ai;
 	private $fs;
 	private $resolved_settings;
 	private $libraries = [
@@ -137,6 +147,9 @@ class M_Chart {
 
 		// Initiate the block class
 		$this->block();
+
+		// And the AI class, its cron and save hooks have to be there on every request
+		$this->ai();
 	}
 
 	/**
@@ -292,6 +305,18 @@ class M_Chart {
 	}
 
 	/**
+	 * AI object accessor
+	 */
+	public function ai() {
+		if ( ! $this->ai ) {
+			require_once __DIR__ . '/class-m-chart-ai.php';
+			$this->ai = new M_Chart_AI();
+		}
+
+		return $this->ai;
+	}
+
+	/**
 	 * Library object accessor
 	 */
 	public function library( $library = false ) {
@@ -320,6 +345,12 @@ class M_Chart {
 	 */
 	public function init() {
 		$this->register_taxonomies();
+
+		// The archive setting is read from the saved option and not through get_settings()
+		// get_settings() keeps what it works out for the rest of the request, and this early
+		// a plugin may not have added its own default settings yet
+		$saved_settings = (array) get_option( $this->slug, [] );
+		$has_archive    = 'enabled' === ( $saved_settings['archive'] ?? $this->settings['archive'] );
 
 		// Register the charts custom post type
 		register_post_type(
@@ -352,7 +383,9 @@ class M_Chart {
 				'menu_icon'            => 'data:image/svg+xml;base64,' . $this->logo,
 				'query_var'            => true,
 				'can_export'           => true,
-				'has_archive'          => 'charts',
+				// The page listing every published chart at /charts/, which a site can switch off in the settings
+				// A chart's own page, the embed endpoint and charts in posts don't depend on it
+				'has_archive'          => $has_archive ? 'charts' : false,
 				'description'          => esc_html__( 'Manage data sets and display them as charts in WordPress.', 'm-chart' ),
 				'rewrite'              => [
 					'slug' => 'chart',
@@ -544,31 +577,18 @@ class M_Chart {
 		$defaults = $this->chart_meta_fields;
 
 		// Make sure the correct library is set in the default chart meta fields
+		// get_library() gives the one named in the query string when a new chart is added with one, otherwise the setting
 		if ( ! $post_meta ) {
-			// get_current_screen() is only defined in admin context
-			// This guards the call so REST and front-end contexts don't fatal
-			$current_screen = is_admin() && function_exists( 'get_current_screen' )
-				? get_current_screen()
-				: null;
-
-			// When adding a new chart with a library specified in the query string, use that library
-			if (
-				   is_admin()
-				&& null != $current_screen
-				&& 'post' == $current_screen->base
-				&& 'add' == $current_screen->action
-				&& isset( $_GET['library'] )
-				&& $this->is_valid_library( $_GET['library'] )
-			) {
-				$defaults['library'] = $_GET['library'];
-			} else {
-				$defaults['library'] = $this->get_library();
-			}
+			$defaults['library'] = $this->get_library();
 		}
 
 		// Default chart height comes from the plugin settings so new charts honor the site default
 		// Saved charts already have a height so wp_parse_args leaves theirs alone
 		$defaults['height'] = (int) $this->get_settings( 'default_height' );
+
+		// Whether the description is shown under the chart follows the plugin settings as well
+		// A chart keeps its own choice from the first time it is saved with one
+		$defaults['show_description'] = 'enabled' === $this->get_settings( 'show_description' );
 
 		$post_meta = wp_parse_args( $post_meta, $defaults );
 
@@ -680,7 +700,7 @@ class M_Chart {
 			return $protected;
 		}
 
-		return in_array( $meta_key, [ $this->slug, $this->slug . '-image' ], true ) ? true : $protected;
+		return in_array( $meta_key, [ $this->slug, $this->slug . '-image', $this->slug . '-ai', $this->slug . '-ai-queue' ], true ) ? true : $protected;
 	}
 
 	/**
@@ -804,6 +824,10 @@ class M_Chart {
 					);
 				} elseif ( in_array( $field, [ 'labels', 'shared', 'y_min', 'legend', 'data_point_colors', 'mean_point', 'sample_points', 'constrain_y_axis', 'include_source' ] ) ) {
 					$chart_meta[ $field ] = (bool) $meta[ $field ];
+				} elseif ( 'show_description' == $field ) {
+					// Not one of the checkboxes set to false above: the edit screen always sends this one, ticked or not,
+					// so a save that leaves it out is not the form's and falls back on the setting below
+					$chart_meta[ $field ] = is_scalar( $meta[ $field ] ) && (bool) $meta[ $field ];
 				} elseif ( $plain && in_array( $field, self::TEXT_FIELDS, true ) ) {
 					// Stored HTML encoded as it always has been, but nothing is stripped, so decode_text() gives back exactly what was typed
 					// Slashed in and slashed out like the other fields
@@ -818,8 +842,11 @@ class M_Chart {
 			} elseif ( ! isset( $chart_meta[ $field ] ) ) {
 				// Fall back on the default value if there wasn't one in the given meta
 				// Height honors the default_height setting so the save path agrees with get_post_meta()
+				// As does showing the description
 				if ( 'height' === $field ) {
 					$chart_meta[ $field ] = (int) $this->get_settings( 'default_height' );
+				} elseif ( 'show_description' === $field ) {
+					$chart_meta[ $field ] = 'enabled' === $this->get_settings( 'show_description' );
 				} else {
 					$chart_meta[ $field ] = $default;
 				}
@@ -1094,14 +1121,22 @@ class M_Chart {
 
 			$classes = $this->slug . ' ' . $this->slug . '-' . $post_id;
 
-			if ( $this->is_amp_endpoint() ) {
-				ob_start();
-				?>
+			// A description printed under the image is not said again in its text alternative
+			$description = $this->render_description_html( $post_id );
+			$alt         = '' !== $description && '' !== trim( get_the_title( $post_id ) )
+				? get_the_title( $post_id )
+				: $this->get_chart_image_alt( $post_id );
+
+			// An AMP page has an element of its own for an image, everything around it is the same
+			$amp = $this->is_amp_endpoint();
+
+			ob_start();
+			?>
 <figure class="m-chart-image-figure">
-	<amp-img src="<?php echo esc_url( $image['url'] ); ?>"
+	<<?php echo $amp ? 'amp-img' : 'img'; ?> src="<?php echo esc_url( $image['url'] ); ?>"
 		width="<?php echo absint( $image['width'] ); ?>" height="<?php echo absint( $image['height'] ); ?>"
-		alt="<?php echo esc_attr( get_the_title( $post_id ) ); ?>"
-		class="<?php echo esc_attr( $classes ); ?>"></amp-img>
+		alt="<?php echo esc_attr( $alt ); ?>"
+		class="<?php echo esc_attr( $classes ); ?>"<?php echo $amp ? "></amp-img>\n" : " />\n"; ?>
 	<?php if ( has_action( 'm_chart_screen_reader_text' ) ) : ?>
 	<?php wp_enqueue_style( 'm-chart-frontend', $this->plugin_url . '/components/css/m-chart-frontend.css', [], $this->version ); ?>
 	<div class="screen-reader-text">
@@ -1109,26 +1144,10 @@ class M_Chart {
 	</div>
 	<?php endif; ?>
 </figure>
-				<?php
-				return ob_get_clean();
-			} else {
-				ob_start();
-				?>
-<figure class="m-chart-image-figure">
-	<img src="<?php echo esc_url( $image['url'] ); ?>"
-		width="<?php echo absint( $image['width'] ); ?>" height="<?php echo absint( $image['height'] ); ?>"
-		alt="<?php echo esc_attr( get_the_title( $post_id ) ); ?>"
-		class="<?php echo esc_attr( $classes ); ?>" />
-	<?php if ( has_action( 'm_chart_screen_reader_text' ) ) : ?>
-	<?php wp_enqueue_style( 'm-chart-frontend', $this->plugin_url . '/components/css/m-chart-frontend.css', [], $this->version ); ?>
-	<div class="screen-reader-text">
-		<?php do_action( 'm_chart_screen_reader_text', $post_id, $args ); ?>
-	</div>
-	<?php endif; ?>
-</figure>
-				<?php
-				return ob_get_clean();
-			}
+			<?php
+			echo $description;
+
+			return ob_get_clean();
 		}
 
 		$settings = $this->get_settings();
@@ -1138,7 +1157,7 @@ class M_Chart {
 			&& 'enabled' == $settings['embeds']
 			&& ! $this->is_iframe
 		) {
-			return $this->get_chart_iframe( $post_id, $args );
+			return $this->get_chart_iframe( $post_id, $args, true );
 		}
 
 		// A plugin can take over the rendering of a Chart.js chart entirely (e.g. show the data as a table)
@@ -1162,9 +1181,14 @@ class M_Chart {
 		$instance  = $this->instance;
 		$is_iframe = $this->is_iframe;
 
+		// Printed here and not by the template, so the description is under the chart whichever library or plugin drew it
+		// Built before the template runs, which shares these variables and could change them
+		$description_html = $this->render_description_html( $post_id, $post_meta, $this->get_description_id( $post_id, $instance ) );
+
 		ob_start();
 		do_action( 'm_chart_get_chart_begin', $post_id, $args, $uses_chartjs );
 		require apply_filters( 'm_chart_chart_template', $template, $library, $post_id );
+		echo $description_html;
 		do_action( 'm_chart_get_chart_end', $post_id, $args );
 		$this->instance++;
 		return ob_get_clean();
@@ -1343,10 +1367,12 @@ class M_Chart {
 	 *
 	 * @param int $post_id WP post ID of the chart you want
 	 * @param array $args an array of args
+	 * @param bool $with_description whether the chart's description follows the iframe when the chart shows it
+	 *                               The embed code handed out for other sites is the iframe alone
 	 *
 	 * @return string HTML needed to display a chart via an iframe
 	 */
-	public function get_chart_iframe( $post_id, $args = [] ) {
+	public function get_chart_iframe( $post_id, $args = [], $with_description = false ) {
 		$post_meta = $this->get_post_meta( $post_id );
 
 		$permalink = get_permalink( $post_id );
@@ -1361,13 +1387,26 @@ class M_Chart {
 
 		$defer_lazy = 'enabled' === $this->get_settings( 'defer_rendering' );
 
+		// A browser draws a sunken border round an iframe and sets it in the line of text like a word
+		// Without the border the chart looks as it does on the page itself, and as a block it can be centered:
+		// a block theme centers what is in a post with side margins, which do nothing to something set in a line
+		// On the tag itself so both hold on another site, where the embed code is all there is
 		ob_start();
 		?>
 <iframe id="<?php echo esc_attr( $this->get_container_id( $post_id ) ); ?>"
 	class="m-chart-iframe" width="100%" height="<?php echo absint( $post_meta['height'] + 1 ); ?>"
+	style="border: 0; display: block;"
 	title="<?php echo esc_attr( get_the_title( $post_id ) ); ?>"
 	src="<?php echo esc_url( $src_url ); ?>"<?php echo $defer_lazy ? ' loading="lazy"' : ''; ?>></iframe>
 		<?php
+		// The iframe is as tall as the chart and no taller, so the description goes under it on the page that holds it
+		// A chart drawn by Chart.js says the same words inside the embed, where they are tied to the chart
+		// The copy out here is then for the eye only, a screen reader would otherwise read the description twice
+		// Anything else drawn in there (a table from M Chart Pro) doesn't say them, and for it this copy is the only one
+		if ( $with_description ) {
+			echo $this->render_description_html( $post_id, $post_meta, '', $this->render_uses_chartjs( $post_id, $post_meta ) );
+		}
+
 		// The share template asks for this iframe again without the share argument, and a caller may leave it out altogether
 		if ( 'show' == ( $args['share'] ?? '' ) ) {
 			unset( $args['share'] );
@@ -1475,6 +1514,25 @@ class M_Chart {
 		}
 
 		return $value;
+	}
+
+	/**
+	 * The name of a unit from its term slug, as WordPress stores it (HTML encoded)
+	 *
+	 * A unit can be missing: its term was deleted, or the meta didn't come through the editor
+	 *
+	 * @param mixed $slug a term slug from the units taxonomy
+	 *
+	 * @return string an empty string when there's no such unit
+	 */
+	public function get_unit_name( $slug ) {
+		if ( ! is_scalar( $slug ) || '' === (string) $slug ) {
+			return '';
+		}
+
+		$term = get_term_by( 'slug', (string) $slug, $this->slug . '-units' );
+
+		return $term instanceof WP_Term ? (string) $term->name : '';
 	}
 
 	/**
@@ -1758,7 +1816,7 @@ class M_Chart {
 	 * Change one setting the same way the settings page does
 	 *
 	 * The value is validated, the full settings array runs through m_chart_validated_settings, the option is written,
-	 * the memoised settings are reset, rewrite rules are flushed if embeds toggled and m_chart_settings_saved fires
+	 * the memoised settings are reset, rewrite rules are rebuilt if embeds or the archive toggled and m_chart_settings_saved fires
 	 *
 	 * @param string $key   the setting key, must exist in the (filtered) default settings
 	 * @param mixed  $value the new value
@@ -1808,7 +1866,34 @@ class M_Chart {
 			flush_rewrite_rules();
 		}
 
+		// The archive is part of how the post type is registered, and by now it has been registered the old way
+		// A flush here would write the old rules back, so the saved rules are dropped instead
+		// WordPress builds them again on the next request, with the post type registered the new way
+		if ( ( $previous['archive'] ?? 'enabled' ) !== ( $validated['archive'] ?? 'enabled' ) ) {
+			delete_option( 'rewrite_rules' );
+		}
+
 		do_action( 'm_chart_settings_saved', $this->get_settings(), $previous );
+	}
+
+	/**
+	 * The front end stylesheet as text, for a document that prints it in place of linking to it
+	 *
+	 * The embed does, see templates/iframe.php
+	 *
+	 * @return string the CSS, an empty string when the file can't be read
+	 */
+	public static function frontend_css() {
+		$css_path = __DIR__ . '/css/m-chart-frontend.css';
+
+		if ( ! is_readable( $css_path ) ) {
+			return '';
+		}
+
+		$css = (string) file_get_contents( $css_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin asset
+
+		// The pointer to the source map means nothing in another document, a browser would go looking for the map next to it
+		return trim( (string) preg_replace( '#/\*\# sourceMappingURL=[^*]*\*/#', '', $css ) );
 	}
 
 	/**
@@ -1960,6 +2045,120 @@ class M_Chart {
 	 */
 	public function set_preview_request( $is_preview ) {
 		$this->is_preview_request = (bool) $is_preview;
+	}
+
+	/**
+	 * The description of a chart: its excerpt, as plain text
+	 *
+	 * Read from the raw excerpt field rather than get_the_excerpt(), so an empty field is never filled in from somewhere else
+	 *
+	 * @param int $post_id WP post ID of the chart
+	 *
+	 * @return string an empty string when the chart has no excerpt
+	 */
+	public function get_chart_description( $post_id ) {
+		return trim( wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_excerpt', $post_id ) ) ) );
+	}
+
+	/**
+	 * The text alternative for the image of a chart: its title, followed by its description when it has one
+	 *
+	 * An image has nowhere else to carry a description, in a feed or an email the alt text is all a screen reader gets
+	 *
+	 * @param int $post_id WP post ID of the chart
+	 *
+	 * @return string
+	 */
+	public function get_chart_image_alt( $post_id ) {
+		$title       = get_the_title( $post_id );
+		$description = $this->get_chart_description( $post_id );
+
+		if ( '' === $description ) {
+			return $title;
+		}
+
+		if ( '' === trim( $title ) ) {
+			return $description;
+		}
+
+		// The title is closed off as a sentence unless it already ends like one
+		return preg_match( '/[.!?:]$/u', trim( $title ) ) ? trim( $title ) . ' ' . $description : trim( $title ) . '. ' . $description;
+	}
+
+	/**
+	 * Whether a chart's description is printed under this render of it
+	 *
+	 * Each chart says so itself with Show description under chart on its edit screen
+	 * A chart that was never saved with that choice follows the Show Descriptions setting
+	 * A chart without a description has nothing to show
+	 *
+	 * Never inside the embed iframe, which is as tall as the chart: the page holding the iframe prints the description under it
+	 *
+	 * @param int        $post_id   WP post ID of the chart
+	 * @param array|null $post_meta the chart's post meta, fetched when not given
+	 *
+	 * @return bool
+	 */
+	public function shows_description( $post_id, $post_meta = null ) {
+		if ( null === $post_meta ) {
+			$post_meta = $this->get_post_meta( $post_id );
+		}
+
+		$show = ! empty( $post_meta['show_description'] )
+			&& ! $this->is_iframe
+			&& '' !== $this->get_chart_description( $post_id );
+
+		/**
+		 * Filter whether a chart's description is printed under this render of it
+		 *
+		 * @param bool  $show      whether the description is printed
+		 * @param int   $post_id   WP post ID of the chart
+		 * @param array $post_meta the chart's post meta
+		 */
+		return (bool) apply_filters( 'm_chart_show_description', $show, $post_id, $post_meta );
+	}
+
+	/**
+	 * The id of the description printed under one render of a chart
+	 *
+	 * @param int      $post_id  WP post ID of the chart
+	 * @param int|null $instance which render of this chart on the page, defaults to the current instance counter
+	 *
+	 * @return string
+	 */
+	public function get_description_id( $post_id, $instance = null ) {
+		if ( null === $instance ) {
+			$instance = $this->instance;
+		}
+
+		return 'm-chart-' . absint( $post_id ) . '-' . absint( $instance ) . '-description';
+	}
+
+	/**
+	 * The description printed under a chart
+	 *
+	 * Plain text like everywhere else the description is used, a blank line in it starts a new paragraph
+	 *
+	 * @param int        $post_id   WP post ID of the chart
+	 * @param array|null $post_meta the chart's post meta, fetched when not given
+	 * @param string     $id        an id for the element, for a chart that points to its description
+	 * @param bool       $for_sight true keeps it from screen readers, for a copy of what they are already told somewhere else
+	 *
+	 * @return string the markup, or an empty string when this render of the chart doesn't show its description
+	 */
+	public function render_description_html( $post_id, $post_meta = null, $id = '', $for_sight = false ) {
+		if ( ! $this->shows_description( $post_id, $post_meta ) ) {
+			return '';
+		}
+
+		$description = $this->get_chart_description( $post_id );
+
+		// A filter can ask for the description of a chart that has none
+		if ( '' === $description ) {
+			return '';
+		}
+
+		return '<div' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' class="m-chart-description"' . ( $for_sight ? ' aria-hidden="true"' : '' ) . '>' . wpautop( esc_html( $description ) ) . '</div>';
 	}
 
 	/**
@@ -2252,26 +2451,23 @@ class M_Chart {
 	/**
 	 * Return a recursively merged array out of the two given
 	 *
+	 * A value in the second array takes the place of the one under the same key in the first
+	 * Where both are arrays they are gone through key by key in the same way
+	 *
+	 * PHP's own array_replace_recursive() does the work
+	 * This stays as a method, and changes the first array as well as returning it, because library plugins call it
+	 *
 	 * @param array a multi dimensional array that will be merged into
 	 * @param array a multi dimensional array that will be merged recursively into the first one
 	 *
 	 * @return array the merged array
 	 */
 	public function array_merge_recursive( &$a, $b ) {
-		foreach ( $b as $child => $value ) {
-			if ( isset( $a[ $child ] ) ) {
-				// New value exists so we'll need to move a level down
-				if ( is_array( $a[ $child ] ) && is_array( $value ) ) {
-					$this->array_merge_recursive( $a[ $child ], $value );
-				} else {
-					// New value is not an array so we override the old value with the new one
-					$a[ $child ] = $value;
-				}
-			} else {
-				// New value doesn't exist so we can just add it
-				$a[ $child ] = $value;
-			}
+		if ( ! is_array( $b ) ) {
+			return $a;
 		}
+
+		$a = array_replace_recursive( is_array( $a ) ? $a : [], $b );
 
 		return $a;
 	}

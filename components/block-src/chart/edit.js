@@ -5,8 +5,27 @@ import { useBlockProps, BlockControls, InspectorControls } from '@wordpress/bloc
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import apiFetch from '@wordpress/api-fetch';
-import debounce from 'lodash/debounce';
+import { debounce } from '@wordpress/compose';
+import { addQueryArgs } from '@wordpress/url';
 import "./editor.scss";
+
+/**
+ * A chart as the block keeps it, from the summary the REST routes give
+ *
+ * @param {Object} summary A chart summary, from the list of charts or asked for by ID
+ * @return {Object} id, title, subtitle, type, and the address and size of the chart's image
+ */
+function toChart( summary ) {
+    return {
+        id: summary.id,
+        title: decodeEntities( summary.title || '-' ),
+        subtitle: decodeEntities( summary.subtitle || '' ),
+        width: summary.width,
+        height: summary.height,
+        type: summary.type || '',
+        src: summary.url || ''
+    };
+}
 
 export default function Edit( { attributes, setAttributes } ) {
     // State
@@ -16,7 +35,7 @@ export default function Edit( { attributes, setAttributes } ) {
     const [ available, setAvailable ] = useState( 0 );
     const [ loaded, setLoaded ] = useState( false );
     const [ selectedChart, setSelectedChart ] = useState( null );
-    const [ siteUrl, setSiteUrl ] = useState( null );
+    const [ adminUrl, setAdminUrl ] = useState( null );
     const [ imageSupport, setImageSupport ] = useState( false );
     const [ loadProblem, setLoadProblem ] = useState( false );
     const [ page, setPage ] = useState( 1 );
@@ -27,8 +46,10 @@ export default function Edit( { attributes, setAttributes } ) {
     const listRequest = useRef( 0 );
 
     // URLs
-    const newUrl     = `${ siteUrl }/wp-admin/post-new.php?post_type=m-chart`;
-    const editUrl    = `${ siteUrl }/wp-admin/post.php?post=${ attributes.chartId }&action=edit`;
+    // The address of wp-admin is the one WordPress gives, it isn't always the site address with /wp-admin on the end
+    // Until it has arrived there are no links, a link to nowhere would be worse
+    const newUrl     = adminUrl ? addQueryArgs( `${ adminUrl }post-new.php`, { post_type: 'm-chart' } ) : '';
+    const editUrl    = adminUrl ? addQueryArgs( `${ adminUrl }post.php`, { post: attributes.chartId, action: 'edit' } ) : '';
     const optionsUrl = `/m-chart/v1/options`;
 
     // Blockprops
@@ -42,7 +63,7 @@ export default function Edit( { attributes, setAttributes } ) {
     const fetchOptions = () => {
         apiFetch( { path: optionsUrl } ).then( result => {
             setImageSupport( result.image_support );
-            setSiteUrl( result.siteurl );
+            setAdminUrl( result.admin_url );
             setPostsAvailable( result.posts_available );
         } );
     };
@@ -50,15 +71,7 @@ export default function Edit( { attributes, setAttributes } ) {
     // Get a single chart
     const getChart = ( id ) => {
         apiFetch( { path: `/m-chart/v1/chart/${ id }` } ).then( result => {
-            setSelectedChart( {
-                id: result.id,
-                title: decodeEntities( result.title || '-' ),
-                subtitle: decodeEntities( result.subtitle || '' ),
-                width: result.width,
-                height: result.height,
-                type: result.type || '',
-                src: result.url || ''
-            } );
+            setSelectedChart( toChart( result ) );
         } ).catch( () => {} );
     };
 
@@ -100,15 +113,7 @@ export default function Edit( { attributes, setAttributes } ) {
                         return;
                     }
 
-                    const newCharts = result.posts.map( x => ( {
-                        id: x.id,
-                        title: decodeEntities( x.title || '-' ),
-                        subtitle: decodeEntities( x.subtitle || '' ),
-                        width: x.width,
-                        height: x.height,
-                        type: x.type || '',
-                        src: x.url || ''
-                    } ) );
+                    const newCharts = result.posts.map( toChart );
 
                     // Update the found value to match the current search
                     setAvailable( result.found_posts );
@@ -255,11 +260,11 @@ export default function Edit( { attributes, setAttributes } ) {
             <BlockControls>
                 <ToolbarGroup className="m-chart-block">
                     { ! attributes.chartId &&
-                        <ToolbarButton onClick={ () => window.open( newUrl, "_blank" ) } icon="external">{ __( 'New chart', 'm-chart' ) }</ToolbarButton>
+                        <ToolbarButton onClick={ () => window.open( newUrl, "_blank" ) } icon="external" disabled={ ! newUrl }>{ __( 'New chart', 'm-chart' ) }</ToolbarButton>
                     }
                     { !! attributes.chartId &&
                         <>
-                            <ToolbarButton onClick={ () => window.open( editUrl, "_blank" ) } icon="external" >{ __( 'Edit chart', 'm-chart' ) }</ToolbarButton>
+                            <ToolbarButton onClick={ () => window.open( editUrl, "_blank" ) } icon="external" disabled={ ! editUrl }>{ __( 'Edit chart', 'm-chart' ) }</ToolbarButton>
                             <ToolbarButton onClick={ () => handleClick( 0 ) } >{ __( 'Replace', 'm-chart' ) }</ToolbarButton>
                         </>
                     } 
@@ -302,9 +307,11 @@ export default function Edit( { attributes, setAttributes } ) {
                                             <p>
                                                 { __( 'No charts found', 'm-chart' ) }<br />
                                             </p>
-                                            <p>
-                                                <ExternalLink href={ newUrl }>{ __( 'Create a new chart', 'm-chart' ) }</ExternalLink>
-                                            </p>
+                                            { newUrl && (
+                                                <p>
+                                                    <ExternalLink href={ newUrl }>{ __( 'Create a new chart', 'm-chart' ) }</ExternalLink>
+                                                </p>
+                                            ) }
                                         </div>
                                     ) }
                                     { /*

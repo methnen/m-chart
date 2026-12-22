@@ -1,10 +1,8 @@
-# Copyright (C) 2026 Jamie Poitra
-# This file is distributed under the MIT.
 msgid ""
 msgstr ""
 "Project-Id-Version: M Chart 2.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/m-chart\n"
-"POT-Creation-Date: 2026-11-12T00:22:53+00:00\n"
+"POT-Creation-Date: 2026-12-08T21:27:29+00:00\n"
 "PO-Revision-Date: 2026-11-11 16:26-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -17,7 +15,7 @@ msgstr ""
 "X-Domain: m-chart\n"
 
 #. Plugin Name of the plugin
-#: m-chart.php components/class-m-chart.php:331
+#: m-chart.php components/class-m-chart.php:362
 #: components/block-src/chart/edit.js:292
 msgid "M Chart"
 msgstr "M Chart"
@@ -29,13 +27,8 @@ msgstr "https://github.com/methnen/m-chart"
 
 #. Description of the plugin
 #: m-chart.php
-msgid ""
-"Manage data sets via a spreadsheet interface, display them as charts via the "
-"Chart.js chart library, and embed them via a shortcode or block."
-msgstr ""
-"スプレッドシート形式のインターフェースでデータセットを管理し、Chart.js チャー"
-"トライブラリを使ってグラフとして表示し、ショートコードやブロックを使って埋め"
-"込むことができます。"
+msgid "Manage data sets via a spreadsheet interface, display them as charts via the Chart.js chart library, and embed them via a shortcode or block."
+msgstr "スプレッドシート形式のインターフェースでデータセットを管理し、Chart.js チャートライブラリを使ってグラフとして表示し、ショートコードやブロックを使って埋め込むことができます。"
 
 #. Author of the plugin
 #: m-chart.php
@@ -116,6 +109,7 @@ msgid "CNY"
 msgstr "人民元"
 
 #: components/array-default-unit-terms.php:31
+#: components/settings-ui-src/tabs/AiTab.js:117
 msgid "Length"
 msgstr "長さ"
 
@@ -183,7 +177,8 @@ msgstr "ポンド"
 msgid "Ounces"
 msgstr "オンス"
 
-#: components/array-default-unit-terms.php:50 components/class-m-chart.php:1514
+#: components/array-default-unit-terms.php:50 components/class-m-chart.php:1588
+#: components/settings-ui-src/utils/buildTabs.js:36
 msgid "Other"
 msgstr "その他"
 
@@ -233,179 +228,300 @@ msgstr "単位"
 msgid "CPM"
 msgstr "CPM"
 
-#: components/class-m-chart-admin.php:109
+#: components/class-m-chart-admin.php:125
 #: components/templates/m-chart-settings.php:3
 msgid "M Chart Settings"
 msgstr "M Chart 設定"
 
-#: components/class-m-chart-admin.php:110
+#: components/class-m-chart-admin.php:126
 msgid "Settings"
 msgstr "設定"
 
-#: components/class-m-chart-admin.php:179
+#: components/class-m-chart-admin.php:195
 msgid "Upgrade"
 msgstr "アップグレード"
 
-#: components/class-m-chart-admin.php:208
+#: components/class-m-chart-admin.php:224
 msgid "Docs"
 msgstr "ドキュメント"
 
-#: components/class-m-chart-admin.php:485
+#: components/class-m-chart-admin.php:439
+msgid "General"
+msgstr ""
+
+#: components/class-m-chart-admin.php:443
+msgid "Chart.js"
+msgstr ""
+
+#: components/class-m-chart-admin.php:447
+msgid "AI Descriptions"
+msgstr ""
+
+#: components/class-m-chart-admin.php:711
 msgid "Settings saved"
 msgstr "設定が保存されました"
 
 #. translators: %d: number of Highcharts charts
-#: components/class-m-chart-admin.php:541
+#: components/class-m-chart-admin.php:767
 #, php-format
-msgid ""
-"The M Chart Highcharts Library is deprecated and will not receive further "
-"updates. You have %d chart built with it."
-msgid_plural ""
-"The M Chart Highcharts Library is deprecated and will not receive further "
-"updates. You have %d charts built with it."
-msgstr[0] ""
-"M Chart Highcharts ライブラリは非推奨となっており、今後の更新は行われません。"
-"このライブラリを使用して作成されたチャートは %d 個あります。"
+msgid "The M Chart Highcharts Library is deprecated and will not receive further updates. You have %d chart built with it."
+msgid_plural "The M Chart Highcharts Library is deprecated and will not receive further updates. You have %d charts built with it."
+msgstr[0] "M Chart Highcharts ライブラリは非推奨となっており、今後の更新は行われません。このライブラリを使用して作成されたチャートは %d 個あります。"
 
 #. translators: %d: number of Highcharts charts
-#: components/class-m-chart-admin.php:554
+#: components/class-m-chart-admin.php:780
 #, php-format
-msgid ""
-"You have %d chart built with the Highcharts library, which is not active — "
-"that chart currently won't display. The M Chart Highcharts Library is "
-"deprecated and will not receive further updates."
-msgid_plural ""
-"You have %d charts built with the Highcharts library, which is not active — "
-"those charts currently won't display. The M Chart Highcharts Library is "
-"deprecated and will not receive further updates."
-msgstr[0] ""
-"Highcharts ライブラリを使用して作成された %d 個のチャートがありますが、これら"
-"は有効になっていません。そのため、現在これらのチャートは表示されません。M "
-"Chart Highcharts ライブラリは非推奨となっており、今後の更新は行われません。"
+msgid "You have %d chart built with the Highcharts library, which is not active — that chart currently won't display. The M Chart Highcharts Library is deprecated and will not receive further updates."
+msgid_plural "You have %d charts built with the Highcharts library, which is not active — those charts currently won't display. The M Chart Highcharts Library is deprecated and will not receive further updates."
+msgstr[0] "Highcharts ライブラリを使用して作成された %d 個のチャートがありますが、これらは有効になっていません。そのため、現在これらのチャートは表示されません。M Chart Highcharts ライブラリは非推奨となっており、今後の更新は行われません。"
 
-#: components/class-m-chart-admin.php:567
-msgid ""
-"You can migrate them to Chart.js with one click. The M Chart implementation "
-"of Chart.js now matches Highcharts feature-for-feature, supports additional "
-"chart types, works with M Chart Pro, is more performant, and isn't burdened "
-"by expensive commercial licensing requirements."
-msgstr ""
-"ワンクリックでChart.jsへ移行できます。Chart.jsのM Chart実装は、現在Highcharts"
-"と機能面で完全に同等であり、追加のチャートタイプに対応し、M Chart Proとの連携"
-"も可能で、パフォーマンスも向上しており、高額な商用ライセンスの要件に縛られる"
-"こともありません。"
+#: components/class-m-chart-admin.php:793
+msgid "You can migrate them to Chart.js with one click. The M Chart implementation of Chart.js now matches Highcharts feature-for-feature, supports additional chart types, works with M Chart Pro, is more performant, and isn't burdened by expensive commercial licensing requirements."
+msgstr "ワンクリックでChart.jsへ移行できます。Chart.jsのM Chart実装は、現在Highchartsと機能面で完全に同等であり、追加のチャートタイプに対応し、M Chart Proとの連携も可能で、パフォーマンスも向上しており、高額な商用ライセンスの要件に縛られることもありません。"
 
-#: components/class-m-chart-admin.php:572
+#: components/class-m-chart-admin.php:798
 msgid "Migrate charts to Chart.js"
 msgstr "チャートをChart.jsに移行する"
 
-#: components/class-m-chart-admin.php:574
+#: components/class-m-chart-admin.php:800
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: components/class-m-chart-admin.php:576
+#: components/class-m-chart-admin.php:802
 msgid "or install the M Chart Highcharts Library plugin"
 msgstr "または、M Chart Highcharts Library プラグインをインストールする"
 
-#: components/class-m-chart-admin.php:592
-#: components/class-m-chart-admin.php:680
-#: components/class-m-chart-admin.php:1637
-#: components/class-m-chart-admin.php:1642
+#: components/class-m-chart-admin.php:818
+#: components/class-m-chart-admin.php:906
+#: components/class-m-chart-admin.php:1911
+#: components/class-m-chart-admin.php:1916
 msgid "Permission error"
 msgstr "権限エラー"
 
 #. translators: %d: number of migrated charts
-#: components/class-m-chart-admin.php:735
+#: components/class-m-chart-admin.php:961
 #, php-format
-msgid ""
-"Migrated %d chart to Chart.js. Chart images will refresh the next time each "
-"chart is saved."
-msgid_plural ""
-"Migrated %d charts to Chart.js. Chart images will refresh the next time each "
-"chart is saved."
-msgstr[0] ""
-"%dのチャートをChart.jsに移行しました。各チャートが次に保存された際に、チャー"
-"トの画像が更新されます。"
+msgid "Migrated %d chart to Chart.js. Chart images will refresh the next time each chart is saved."
+msgid_plural "Migrated %d charts to Chart.js. Chart images will refresh the next time each chart is saved."
+msgstr[0] "%dのチャートをChart.jsに移行しました。各チャートが次に保存された際に、チャートの画像が更新されます。"
 
-#: components/class-m-chart-admin.php:1021
+#: components/class-m-chart-admin.php:1262
 msgid "Data"
 msgstr "データ"
 
-#: components/class-m-chart-admin.php:1031 components/class-m-chart.php:334
+#: components/class-m-chart-admin.php:1272 components/class-m-chart.php:365
 #: components/block-src/chart/edit.js:246
 msgid "Chart"
 msgstr "グラフ"
 
-#: components/class-m-chart-admin.php:1118
+#: components/class-m-chart-admin.php:1286
+#: components/class-m-chart-admin.php:1317
+msgid "Chart Description"
+msgstr ""
+
+#: components/class-m-chart-admin.php:1319
+msgid "A short sentence or paragraph of text describing the chart for visitors who are unable to see it"
+msgstr ""
+
+#: components/class-m-chart-admin.php:1392
 msgid "Library not found"
 msgstr "ライブラリが見つかりません"
 
-#: components/class-m-chart-admin.php:1168
+#: components/class-m-chart-admin.php:1434
 #: components/admin-ui-src/components/TypeAndThemeRow.js:103
 msgid "Type"
 msgstr "タイプ"
 
-#: components/class-m-chart-admin.php:1171
+#: components/class-m-chart-admin.php:1437
 msgid "Library"
 msgstr "ライブラリ"
 
-#: components/class-m-chart-admin.php:1385
-#: components/class-m-chart-admin.php:1397
+#: components/class-m-chart-admin.php:1656
+#: components/class-m-chart-admin.php:1668
 msgid "Wrong post type"
 msgstr "間違った投稿タイプ"
 
-#: components/class-m-chart-admin.php:1392
-#: components/class-m-chart-admin.php:1625
+#: components/class-m-chart-admin.php:1663
+#: components/class-m-chart-admin.php:1899
 msgid "Invalid nonce"
 msgstr "無効な nonce"
 
-#: components/class-m-chart-admin.php:1402
+#: components/class-m-chart-admin.php:1673
 msgid "No file to import"
 msgstr "インポートするファイルがありません"
 
-#: components/class-m-chart-admin.php:1407
+#: components/class-m-chart-admin.php:1678
 msgid "File upload error"
 msgstr "ファイルアップロードエラー"
 
-#: components/class-m-chart-admin.php:1411
+#: components/class-m-chart-admin.php:1682
 msgid "Invalid upload"
 msgstr "アップロードに失敗しました"
 
-#: components/class-m-chart-admin.php:1422
+#: components/class-m-chart-admin.php:1693
 msgid "Only CSV files can be imported"
 msgstr "インポートできるのはCSVファイルのみです"
 
-#: components/class-m-chart-admin.php:1429
+#: components/class-m-chart-admin.php:1700
 msgid "File path not found"
 msgstr "ファイルパスが見つかりません"
 
-#: components/class-m-chart-admin.php:1434
+#: components/class-m-chart-admin.php:1705
 msgid "CSV file too large (max 2MB)"
 msgstr "CSVファイルが大きすぎます（最大2MB）"
 
-#: components/class-m-chart-admin.php:1440
+#: components/class-m-chart-admin.php:1711
 msgid "CSV file was empty"
 msgstr "CSVファイルが空でした"
 
-#: components/class-m-chart-admin.php:1488
+#: components/class-m-chart-admin.php:1759
 msgid "Unauthorized access"
 msgstr "不正アクセス"
 
-#: components/class-m-chart-admin.php:1488
+#: components/class-m-chart-admin.php:1759
 msgid "You do not have permission to do that"
 msgstr "操作を実行する権限がありません"
 
-#: components/class-m-chart-admin.php:1633
+#: components/class-m-chart-admin.php:1907
 msgid "Invalid post"
 msgstr "無効な投稿"
 
-#: components/class-m-chart-admin.php:1657
-#: components/class-m-chart-admin.php:1664
+#: components/class-m-chart-admin.php:1931
+#: components/class-m-chart-admin.php:1938
 msgid "Invalid library"
 msgstr "無効なライブラリ"
 
+#: components/class-m-chart-ai.php:264
+msgid "General audience"
+msgstr ""
+
+#: components/class-m-chart-ai.php:265
+msgid "Plain language at about an 8th grade reading level, with short sentences and specialist terms explained"
+msgstr ""
+
+#: components/class-m-chart-ai.php:269
+msgid "Simple language"
+msgstr ""
+
+#: components/class-m-chart-ai.php:270
+msgid "Very simple language at about a 5th grade reading level, with everyday words and round numbers"
+msgstr ""
+
+#: components/class-m-chart-ai.php:274
+msgid "Expert"
+msgstr ""
+
+#: components/class-m-chart-ai.php:275
+msgid "The chart's own terms and exact figures, with no basic concepts explained"
+msgstr ""
+
+#: components/class-m-chart-ai.php:299
+msgid "Brief"
+msgstr ""
+
+#: components/class-m-chart-ai.php:300
+msgid "One sentence of up to 30 words"
+msgstr ""
+
+#: components/class-m-chart-ai.php:304
+msgid "Standard"
+msgstr ""
+
+#: components/class-m-chart-ai.php:305
+msgid "Two or three sentences, about 50 to 70 words in all"
+msgstr ""
+
+#: components/class-m-chart-ai.php:309
+msgid "Detailed"
+msgstr ""
+
+#: components/class-m-chart-ai.php:310
+msgid "A short paragraph of four to six sentences, up to 150 words"
+msgstr ""
+
+#: components/class-m-chart-ai.php:564
+msgid "This chart has no data to describe yet"
+msgstr ""
+
+#: components/class-m-chart-ai.php:589
+msgid "The AI model returned an empty description, try again"
+msgstr ""
+
+#: components/class-m-chart-ai.php:612
+msgid "No AI model is set up on this site"
+msgstr ""
+
+#: components/class-m-chart-ai.php:690
+msgid "AI features are turned off on this site"
+msgstr ""
+
+#: components/class-m-chart-ai.php:694
+msgid "The AI provider could not be reached, try again in a moment"
+msgstr ""
+
+#: components/class-m-chart-ai.php:698
+msgid "This chart has more data than the AI model can read"
+msgstr ""
+
+#: components/class-m-chart-ai.php:702
+msgid "The AI provider had a problem, try again in a moment"
+msgstr ""
+
+#: components/class-m-chart-ai.php:706
+msgid "The AI provider turned the request down, check its API key under Settings > Connectors"
+msgstr ""
+
+#: components/class-m-chart-ai.php:710
+msgid "The AI provider is limiting requests right now, try again in a moment"
+msgstr ""
+
+#. translators: %s is the error message from the AI provider
+#. translators: %s: the underlying error message
+#: components/class-m-chart-ai.php:714
+#: components/admin-ui-src/components/DescriptionGenerator.js:212
+#, php-format
+msgid "The description could not be generated: %s"
+msgstr ""
+
+#: components/class-m-chart-ai.php:1037
+msgid "The description could not be generated after several tries"
+msgstr ""
+
+#: components/class-m-chart-ai.php:1264
+msgid "Generate Descriptions"
+msgstr ""
+
+#. translators: %d: number of charts
+#: components/class-m-chart-ai.php:1345
+#, php-format
+msgid "%d chart queued for a description, it will appear in the next few minutes."
+msgid_plural "%d charts queued for descriptions, they will appear over the next few minutes."
+msgstr[0] ""
+
+#. translators: %d: number of charts
+#: components/class-m-chart-ai.php:1358
+#, php-format
+msgid "%d chart was left alone because it already has an excerpt."
+msgid_plural "%d charts were left alone because they already have an excerpt."
+msgstr[0] ""
+
+#. translators: %d: number of charts
+#: components/class-m-chart-ai.php:1371
+#, php-format
+msgid "%d chart was skipped: it is password protected, is not drawn by Chart.js, or you cannot edit it."
+msgid_plural "%d charts were skipped: they are password protected, are not drawn by Chart.js, or you cannot edit them."
+msgstr[0] ""
+
+#: components/class-m-chart-ai.php:1414
+msgid "Description queued"
+msgstr ""
+
+#: components/class-m-chart-ai.php:1416
+msgid "Description failed"
+msgstr ""
+
 #: components/class-m-chart-block.php:186
-#: components/class-m-chart-block.php:191 components/class-m-chart.php:1632
+#: components/class-m-chart-block.php:191 components/class-m-chart.php:1706
 msgid "Chart not found"
 msgstr "チャートが見つかりませんでした"
 
@@ -491,129 +607,129 @@ msgstr "オイラー"
 msgid "The CSV is too large: %1$s cells, the limit is %2$s"
 msgstr "CSVファイルが大きすぎます：%1$s セル、上限は %2$s です"
 
-#: components/class-m-chart.php:260 components/class-m-chart.php:261
-#: components/class-m-chart.php:262
+#: components/class-m-chart.php:273 components/class-m-chart.php:274
+#: components/class-m-chart.php:275
 msgid "Success"
 msgstr "成功"
 
-#: components/class-m-chart.php:263
+#: components/class-m-chart.php:276
 msgid "Error"
 msgstr "エラー"
 
-#: components/class-m-chart.php:264
+#: components/class-m-chart.php:277
 msgid "Heads up"
 msgstr "注意"
 
-#: components/class-m-chart.php:265
+#: components/class-m-chart.php:278
 msgid "Hello"
 msgstr "こんにちは"
 
-#: components/class-m-chart.php:329 components/class-m-chart.php:333
+#: components/class-m-chart.php:360 components/class-m-chart.php:364
 msgid "Charts"
 msgstr "チャート"
 
-#: components/class-m-chart.php:335 components/class-m-chart.php:336
+#: components/class-m-chart.php:366 components/class-m-chart.php:367
 msgid "Add Chart"
 msgstr "チャートを追加"
 
-#: components/class-m-chart.php:337
+#: components/class-m-chart.php:368
 msgid "Edit"
 msgstr "編集"
 
-#: components/class-m-chart.php:338
+#: components/class-m-chart.php:369
 msgid "Edit Chart"
 msgstr "チャートを編集"
 
-#: components/class-m-chart.php:339
+#: components/class-m-chart.php:370
 msgid "New Chart"
 msgstr "新しいチャート"
 
-#: components/class-m-chart.php:340
+#: components/class-m-chart.php:371
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:70
 msgid "View"
 msgstr "表示"
 
-#: components/class-m-chart.php:341
+#: components/class-m-chart.php:372
 msgid "View Chart"
 msgstr "チャートを見る"
 
-#: components/class-m-chart.php:342
+#: components/class-m-chart.php:373
 msgid "Search Charts"
 msgstr "チャートを検索"
 
-#: components/class-m-chart.php:343
+#: components/class-m-chart.php:374
 msgid "No Charts found"
 msgstr "チャートが見つかりません"
 
-#: components/class-m-chart.php:344
+#: components/class-m-chart.php:375
 msgid "No Charts found in the Trash"
 msgstr "ゴミ箱にチャートが見つかりません"
 
-#: components/class-m-chart.php:356
+#: components/class-m-chart.php:389
 msgid "Manage data sets and display them as charts in WordPress."
 msgstr "データセットを管理し、それらをWordPressでチャートとして表示します。"
 
-#: components/class-m-chart.php:454 components/class-m-chart.php:464
+#: components/class-m-chart.php:487 components/class-m-chart.php:497
 msgid "Chart Units"
 msgstr "チャート単位"
 
-#: components/class-m-chart.php:455
+#: components/class-m-chart.php:488
 msgid "Chart Unit"
 msgstr "チャート単位"
 
-#: components/class-m-chart.php:456
+#: components/class-m-chart.php:489
 msgid "Search Chart Units"
 msgstr "チャート単位の検索"
 
-#: components/class-m-chart.php:457
+#: components/class-m-chart.php:490
 msgid "All Chart Units"
 msgstr "すべてのチャート単位"
 
-#: components/class-m-chart.php:458
+#: components/class-m-chart.php:491
 msgid "Parent Chart Unit"
 msgstr "親チャート単位"
 
-#: components/class-m-chart.php:459
+#: components/class-m-chart.php:492
 msgid "Parent Chart Unit:"
 msgstr "親チャート単位:"
 
-#: components/class-m-chart.php:460
+#: components/class-m-chart.php:493
 msgid "Edit Chart Unit"
 msgstr "チャート単位の編集"
 
-#: components/class-m-chart.php:461
+#: components/class-m-chart.php:494
 msgid "Update Chart Unit"
 msgstr "チャート単位の更新"
 
-#: components/class-m-chart.php:462
+#: components/class-m-chart.php:495
 msgid "Add New Chart Unit"
 msgstr "新しいチャート単位を追加する"
 
-#: components/class-m-chart.php:463
+#: components/class-m-chart.php:496
 msgid "Chart Unit Name"
 msgstr "チャート単位名"
 
-#: components/class-m-chart.php:1631
+#: components/class-m-chart.php:1705
 msgid "The chart could not be found"
 msgstr "チャートが見つかりませんでした"
 
-#: components/class-m-chart.php:1641
+#: components/class-m-chart.php:1715
 msgid "Embeds of this type are not enabled"
 msgstr "このタイプの埋め込みは有効になっていません"
 
-#: components/class-m-chart.php:1642
+#: components/class-m-chart.php:1716
 msgid "Embeds disabled"
 msgstr "埋め込みを無効"
 
-#: components/class-m-chart.php:1651
+#: components/class-m-chart.php:1725
 msgid "This chart is password protected"
 msgstr "このグラフはパスワードで保護されています"
 
-#: components/class-m-chart.php:1652
+#: components/class-m-chart.php:1726
 msgid "Chart is password protected"
 msgstr "このグラフはパスワードで保護されています"
 
-#: components/class-m-chart.php:2025
+#: components/class-m-chart.php:2220
 msgid "Source:"
 msgstr "ソース:"
 
@@ -628,8 +744,7 @@ msgstr "このチャートにはM Chart Highcharts Library プラグインが必
 
 #: components/templates/chart-meta-box.php:18
 msgid "This chart will no longer display unless you install the plugin:"
-msgstr ""
-"このチャートは、プラグインをインストールしない限り表示されなくなります:"
+msgstr "このチャートは、プラグインをインストールしない限り表示されなくなります:"
 
 #: components/templates/chart-meta-box.php:19
 msgid "Learn More"
@@ -659,156 +774,9 @@ msgstr "%d データ表は以下の通りです。"
 msgid "Data table with %1$d rows and %2$d columns follows."
 msgstr "以下に、行数 %1$d、列数 %2$d のデータ表を示します。"
 
-#: components/templates/m-chart-settings-chartjs.php:2
-msgid "Chart.js Settings"
-msgstr "Chart.js の設定"
-
-#: components/templates/m-chart-settings-chartjs.php:8
-msgid "Default Chart.js Theme"
-msgstr "Chart.js のデフォルトテーマ"
-
-#: components/templates/m-chart-settings-chartjs.php:24
-msgid "See the M Chart documentation for more info on how to use themes:"
-msgstr "テーマの使い方の詳細についてはM Chartのドキュメントを参照してください:"
-
-#: components/templates/m-chart-settings-chartjs.php:32
-msgid "Number Format Locale"
-msgstr "数値の書式設定ロケール"
-
-#: components/templates/m-chart-settings-chartjs.php:48
-msgid ""
-"The locale you want Intl.NumberFormat to use when parsing the numbers in the "
-"chart"
-msgstr "チャート内の数値を解析する際に、Intl.NumberFormat で使用するロケール"
-
-#: components/templates/m-chart-settings.php:6
-msgid "General Settings"
-msgstr "一般設定"
-
-#: components/templates/m-chart-settings.php:12
-msgid "Default Library"
-msgstr "デフォルトのライブラリ"
-
-#: components/templates/m-chart-settings.php:28
-msgid "Chart.js is the GPL compatible default library:"
-msgstr "Chart.js は、GPL 互換のデフォルトライブラリです："
-
-#: components/templates/m-chart-settings.php:38
-msgid "Show Library in Edit Posts Screen"
-msgstr "「投稿の編集」画面にライブラリを表示する"
-
-#: components/templates/m-chart-settings.php:39
-msgid ""
-"Displays an icon indicating the library used for a chart in Edit Posts "
-"Screen of the WP Admin"
+#: components/templates/m-chart-settings.php:7
+msgid "The M Chart settings need JavaScript to be switched on in your browser."
 msgstr ""
-"WP管理画面の「投稿編集」画面で、チャートに使用されているライブラリを示すアイ"
-"コンを表示します"
-
-#: components/templates/m-chart-settings.php:44
-#: components/templates/m-chart-settings.php:48
-msgid "Performance"
-msgstr "パフォーマンス"
-
-#: components/templates/m-chart-settings.php:52
-msgid "Default"
-msgstr "デフォルト"
-
-#: components/templates/m-chart-settings.php:53
-msgid "Provides all functionality"
-msgstr "すべての機能を提供"
-
-#: components/templates/m-chart-settings.php:57
-msgid "No Images"
-msgstr "画像がありません"
-
-#: components/templates/m-chart-settings.php:58
-msgid "No generation of chart images"
-msgstr "チャート画像を生成しない"
-
-#: components/templates/m-chart-settings.php:64
-#: components/templates/m-chart-settings.php:68
-msgid "Image Multiplier"
-msgstr "画像倍増機能"
-
-#: components/templates/m-chart-settings.php:72
-msgid "1x"
-msgstr "1x"
-
-#: components/templates/m-chart-settings.php:76
-msgid "2x"
-msgstr "2x"
-
-#: components/templates/m-chart-settings.php:80
-msgid "3x"
-msgstr "3x"
-
-#: components/templates/m-chart-settings.php:84
-msgid "4x"
-msgstr "4x"
-
-#: components/templates/m-chart-settings.php:86
-msgid ""
-"The higher the multiplier the better the images will look on high DPI screens"
-msgstr "乗数が大きいほど、高DPIの画面での画像の表示品質が向上します"
-
-#: components/templates/m-chart-settings.php:93
-msgid "Image Width"
-msgstr "画像の幅"
-
-#: components/templates/m-chart-settings.php:99
-msgid "The width of the image generated from your chart"
-msgstr "チャートから生成された画像の幅"
-
-#: components/templates/m-chart-settings.php:106
-msgid "Default Chart Height"
-msgstr "チャートのデフォルトの高さ"
-
-#. translators: 1: minimum chart height in pixels, 2: maximum chart height in pixels
-#: components/templates/m-chart-settings.php:114
-#, php-format
-msgid "The default starting height for new charts (%1$d–%2$d)"
-msgstr "新しいグラフのデフォルトの開始高さ (%1$d–%2$d)"
-
-#: components/templates/m-chart-settings.php:120
-msgid "Embeds"
-msgstr "埋め込み"
-
-#: components/templates/m-chart-settings.php:124
-msgid "Enable iframe embeds"
-msgstr "iframe埋め込みを有効にする"
-
-#: components/templates/m-chart-settings.php:125
-msgid "Allow charts to be remotely embedded via iframes"
-msgstr "チャートをiframe経由でリモートで埋め込むことを許可する"
-
-#: components/templates/m-chart-settings.php:130
-msgid "Defer Rendering"
-msgstr "レンダリングを遅延させる"
-
-#: components/templates/m-chart-settings.php:135
-msgid "Defer chart rendering until scrolled into view"
-msgstr "画面に表示されるまでチャートの描画を遅延させる"
-
-#: components/templates/m-chart-settings.php:136
-msgid ""
-"Charts below the fold will not initialize (or animate) until they enter the "
-"viewport"
-msgstr ""
-"スクロールして表示される範囲より下のチャートは、ビューポート内に表示されるま"
-"で初期化（またはアニメーション）されません"
-
-#: components/templates/m-chart-settings.php:143
-msgid "Default CSV Delimiter"
-msgstr "CSVのデフォルトの区切り文字"
-
-#: components/templates/m-chart-settings.php:158
-msgid "Default used when importing/exporting CSV files"
-msgstr "CSVファイルのインポート／エクスポート時に使用されるデフォルト設定"
-
-#: components/templates/m-chart-settings.php:165
-msgid "Save Changes"
-msgstr "変更を保存"
 
 #: components/templates/share.php:20
 msgid "Share:"
@@ -910,24 +878,60 @@ msgstr "ファイル：%s"
 
 #: components/admin-ui-src/components/CsvControls.js:285
 msgid "Importing this file will replace all existing data in this sheet"
+msgstr "このファイルを入力すると、このシートの既存のデータがすべて置き換えられます"
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:170
+msgid "Generating description"
 msgstr ""
-"このファイルを入力すると、このシートの既存のデータがすべて置き換えられます"
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:199
+msgid "The description could not be generated"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:208
+msgid "Description generated and placed in the excerpt field"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:229
+msgid "Regenerate Description"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:229
+msgid "Generate Description"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:233
+msgid "Generating…"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:241
+msgid "Generate a description with AI"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:249
+msgid "AI Model Instructions"
+msgstr ""
+
+#. translators: %s: the name of an AI model, or "the AI model" when it isn't known
+#: components/admin-ui-src/components/DescriptionGenerator.js:252
+msgid "Additional instructions for %s when generating the description (e.g. focus on the last five years)"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:253
+msgid "the AI model"
+msgstr ""
+
+#: components/admin-ui-src/components/DescriptionGenerator.js:273
+msgid "Edit AI Model Instructions"
+msgstr ""
 
 #: components/admin-ui-src/components/JspreadsheetWrapper.js:162
-msgid ""
-"The spreadsheet grid has limited screen reader support. This spreadsheet is "
-"read only."
-msgstr ""
-"このスプレッドシートのグリッドは、スクリーンリーダーへの対応が限定的です。こ"
-"のスプレッドシートは読み取り専用です。"
+msgid "The spreadsheet grid has limited screen reader support. This spreadsheet is read only."
+msgstr "このスプレッドシートのグリッドは、スクリーンリーダーへの対応が限定的です。このスプレッドシートは読み取り専用です。"
 
 #: components/admin-ui-src/components/JspreadsheetWrapper.js:163
-msgid ""
-"The spreadsheet grid has limited screen reader support. Use the CSV Import "
-"control to load data."
-msgstr ""
-"このスプレッドシートのグリッドは、スクリーンリーダーへの対応が限定的です。"
-"データを読み込むには、CSVインポートコントロールをご利用ください。"
+msgid "The spreadsheet grid has limited screen reader support. Use the CSV Import control to load data."
+msgstr "このスプレッドシートのグリッドは、スクリーンリーダーへの対応が限定的です。データを読み込むには、CSVインポートコントロールをご利用ください。"
 
 #: components/admin-ui-src/components/ParseAndFlagsRow.js:7
 msgid "Columns"
@@ -1041,6 +1045,10 @@ msgstr "画像"
 msgid "(opens in a new tab)"
 msgstr "新しいタブで開く"
 
+#: components/admin-ui-src/components/ShowDescriptionField.js:26
+msgid "Show description under chart"
+msgstr ""
+
 #: components/admin-ui-src/components/SourceRow.js:24
 msgid "Source"
 msgstr "ソース"
@@ -1073,11 +1081,11 @@ msgstr "データポイントごとの色"
 msgid "Height"
 msgstr "高さ"
 
-#: components/admin-ui-src/hooks/useChartRefresh.js:68
+#: components/admin-ui-src/hooks/useChartRefresh.js:69
 msgid "Chart refresh failed"
 msgstr "チャートの更新に失敗しました"
 
-#: components/admin-ui-src/hooks/useChartRefresh.js:131
+#: components/admin-ui-src/hooks/useChartRefresh.js:100
 msgid "Chart refreshed"
 msgstr "グラフが更新されました"
 
@@ -1141,6 +1149,224 @@ msgstr "チャートの読み込みに問題が発生しました"
 msgid "Load more results"
 msgstr "さらに結果を表示"
 
+#: components/settings-ui-src/components/SettingsApp.js:178
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: components/settings-ui-src/tabs/AiTab.js:23
+msgid "Let WordPress choose"
+msgstr ""
+
+#. translators: %s: the ID of an AI model
+#: components/settings-ui-src/tabs/AiTab.js:38
+msgid "%s (not offered at the moment)"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:62
+msgid "M Chart can have an AI model write the description of a chart that screen readers read out. This needs WordPress 7.0 or later and an AI provider set up under Settings > Connectors."
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:66
+msgid "Set up a connector"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:91
+msgid "Descriptions of your charts and data automatically written by the AI provider of your choice set up in <a>Connectors</a> so every chart is accessible:"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:102
+msgid "Audience"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:112
+msgid "Readers' Field"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:113
+msgid "The field your readers work in, for example \"public health\" or \"commercial real estate\". Leave empty when it varies from chart to chart."
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:120
+msgid "A screen reader reads the description in one go, shorter is easier to follow. The full data table is always available after it."
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:126
+msgid "Extra Instructions"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:127
+msgid "Optional guidance added to every description, for example \"Use British spelling\" or \"Always name the most recent year\""
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:131
+msgid "On Publish"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:132
+msgid "Automatically generate a description when a chart is published"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:133
+msgid "Generation is done in the background and becomes available as soon as it's finished"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:137
+msgid "Preferred Model"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:139
+msgid "A small, inexpensive model is generally plenty; WordPress will choose another if the one being used becomes unavailable"
+msgstr ""
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:16
+msgid "Default Chart.js Theme"
+msgstr "Chart.js のデフォルトテーマ"
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:20
+msgid "See the M Chart documentation for more info on how to use themes:"
+msgstr "テーマの使い方の詳細についてはM Chartのドキュメントを参照してください:"
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:27
+msgid "Number Format Locale"
+msgstr "数値の書式設定ロケール"
+
+#: components/settings-ui-src/tabs/ChartjsTab.js:29
+msgid "The locale you want Intl.NumberFormat to use when parsing the numbers in the chart"
+msgstr "チャート内の数値を解析する際に、Intl.NumberFormat で使用するロケール"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:16
+msgid "Default Library"
+msgstr "デフォルトのライブラリ"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:20
+msgid "Chart.js is the GPL compatible default library:"
+msgstr "Chart.js は、GPL 互換のデフォルトライブラリです："
+
+#: components/settings-ui-src/tabs/GeneralTab.js:27
+msgid "Show Library in Edit Posts Screen"
+msgstr "「投稿の編集」画面にライブラリを表示する"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:28
+msgid "Displays an icon indicating the library used for a chart in Edit Posts Screen of the WP Admin"
+msgstr "WP管理画面の「投稿編集」画面で、チャートに使用されているライブラリを示すアイコンを表示します"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:34
+msgid "Performance"
+msgstr "パフォーマンス"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:38
+msgid "Default"
+msgstr "デフォルト"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:39
+msgid "Provides all functionality"
+msgstr "すべての機能を提供"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:43
+msgid "No Images"
+msgstr "画像がありません"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:44
+msgid "No generation of chart images"
+msgstr "チャート画像を生成しない"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:50
+msgid "Image Multiplier"
+msgstr "画像倍増機能"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:51
+msgid "The higher the multiplier the better the images will look on high DPI screens"
+msgstr "乗数が大きいほど、高DPIの画面での画像の表示品質が向上します"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:53
+msgid "1x"
+msgstr "1x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:54
+msgid "2x"
+msgstr "2x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:55
+msgid "3x"
+msgstr "3x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:56
+msgid "4x"
+msgstr "4x"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:62
+msgid "Image Width"
+msgstr "画像の幅"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:63
+msgid "The width of the image generated from your chart"
+msgstr "チャートから生成された画像の幅"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:71
+msgid "Default Chart Height"
+msgstr "チャートのデフォルトの高さ"
+
+#. translators: 1: minimum chart height in pixels, 2: maximum chart height in pixels
+#: components/settings-ui-src/tabs/GeneralTab.js:74
+msgid "The default starting height for new charts (%1$d–%2$d)"
+msgstr "新しいグラフのデフォルトの開始高さ (%1$d–%2$d)"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:81
+msgid "Show Descriptions"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:82
+msgid "Show the description under the chart"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:83
+msgid "The default for new charts and for charts last saved before M Chart 2.5, each chart has its own option under its description"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:87
+msgid "Embeds"
+msgstr "埋め込み"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:88
+msgid "Enable iframe embeds"
+msgstr "iframe埋め込みを有効にする"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:89
+msgid "Allow charts to be remotely embedded via iframes"
+msgstr "チャートをiframe経由でリモートで埋め込むことを許可する"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:93
+msgid "Archive"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:94
+msgid "Enable the public chart archive"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:95
+msgid "A page listing all of your published charts at /charts/, charts in posts and embeds work either way"
+msgstr ""
+
+#: components/settings-ui-src/tabs/GeneralTab.js:99
+msgid "Defer Rendering"
+msgstr "レンダリングを遅延させる"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:100
+msgid "Defer chart rendering until scrolled into view"
+msgstr "画面に表示されるまでチャートの描画を遅延させる"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:101
+msgid "Charts below the fold will not initialize (or animate) until they enter the viewport"
+msgstr "スクロールして表示される範囲より下のチャートは、ビューポート内に表示されるまで初期化（またはアニメーション）されません"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:105
+msgid "Default CSV Delimiter"
+msgstr "CSVのデフォルトの区切り文字"
+
+#: components/settings-ui-src/tabs/GeneralTab.js:107
+msgid "Default used when importing/exporting CSV files"
+msgstr "CSVファイルのインポート／エクスポート時に使用されるデフォルト設定"
+
 #: components/block-src/chart/block.json
 msgctxt "block title"
 msgid "M Chart"
@@ -1150,18 +1376,3 @@ msgstr "M Chart"
 msgctxt "block description"
 msgid "Embed a chart made with M Chart into your posts and pages"
 msgstr "M Chartで作成したチャートを投稿やページに埋め込む"
-
-#~ msgid "No Instant Preview"
-#~ msgstr "プレビューなし"
-
-#~ msgid "No instant preview and no generation of chart images"
-#~ msgstr "プレビューやチャート画像を生成しない"
-
-#~ msgid "You have charts that require the M Chart Highcharts Library plugin."
-#~ msgstr ""
-#~ "M Chart Highcharts Library プラグインを必要とするチャートがあります。"
-
-#~ msgid "These charts will no longer display unless you install the plugin:"
-#~ msgstr ""
-#~ "プラグインをインストールしない限り、これらのチャートは表示されなくなりま"
-#~ "す:"

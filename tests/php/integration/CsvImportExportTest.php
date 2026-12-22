@@ -326,9 +326,71 @@ final class CsvImportExportTest extends WP_Ajax_UnitTestCase {
 			[ 'name' => 'data.csv', 'type' => 'text/csv', 'tmp_name' => $this->csv_file_on_disk( "a,b\n1,2" ), 'error' => UPLOAD_ERR_OK, 'size' => 7 ]
 		);
 
-		$this->assertFalse( $response['success'] );
-		$this->assertIsString( $response['data'], 'The answer is a message, not rows' );
-		$this->assertNotSame( 'Invalid upload', $response['data'], 'The request is turned away before the file is looked at' );
+		$this->assertSame( [ 'success' => false, 'data' => 'Permission error' ], $response, 'The request is turned away before the file is looked at, and says why' );
+	}
+
+	public function test_import_checks_the_nonce_before_it_says_anything_about_the_post(): void {
+		$editor_id = self::factory()->user->create( [ 'role' => 'editor' ] );
+
+		wp_set_current_user( $editor_id );
+
+		$post_id = self::factory()->post->create( [ 'post_author' => $editor_id ] );
+
+		$this->assertSame( [ 'success' => false, 'data' => 'Invalid nonce' ], $this->import( [ 'post_id' => $post_id, 'nonce' => 'this-is-not-a-valid-nonce' ] ) );
+		$this->assertSame( [ 'success' => false, 'data' => 'Invalid nonce' ], $this->import( [ 'post_id' => 999999 ] ) );
+	}
+
+	public function test_import_is_refused_for_a_post_that_does_not_exist(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$this->assertSame( [ 'success' => false, 'data' => 'Invalid post' ], $this->import( [ 'post_id' => 999999, 'nonce' => $this->import_nonce() ] ) );
+	}
+
+	public function test_import_is_refused_for_a_user_who_cannot_make_charts(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+
+		$this->assertSame( [ 'success' => false, 'data' => 'Permission error' ], $this->import( [ 'nonce' => $this->import_nonce() ] ) );
+	}
+
+	/**
+	 * Send an export request that should be turned away and return what the handler ended the request with
+	 *
+	 * @param array $request what the request carries, nothing is filled in
+	 */
+	private function refused_export( array $request ): string {
+		// The admin class is created lazily and its hooks don't survive WP_UnitTestCase's hook restore
+		add_action( 'wp_ajax_m_chart_export_csv', [ m_chart()->admin(), 'ajax_export_csv' ] );
+
+		$_REQUEST = $_POST = $request;
+
+		$this->_last_response = '';
+
+		try {
+			$this->_handleAjax( 'm_chart_export_csv' );
+		} catch ( WPAjaxDieStopException | WPAjaxDieContinueException $e ) {
+			$this->assertSame( '', $this->_last_response, 'Nothing of the chart was sent' );
+
+			return $e->getMessage();
+		}
+
+		$this->fail( 'The export was not turned away' );
+	}
+
+	public function test_export_is_refused_the_same_way_whatever_is_wrong_with_the_request(): void {
+		$post_id = $this->create_chart_as_editor( [ [ [ '', 'A' ], [ 'first sheet', '1' ] ] ] );
+		$nonce   = $this->import_nonce();
+
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => $post_id ] ), 'No nonce' );
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => $post_id, 'nonce' => wp_create_nonce( 'm-chart-save-settings' ) ] ), 'A nonce for something else' );
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'nonce' => $nonce ] ), 'No post' );
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => 'the-chart', 'nonce' => $nonce ] ), 'A post ID that is not a number' );
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => $post_id . ' or so', 'nonce' => $nonce ] ), 'A post ID with something after the number' );
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => [ $post_id ], 'nonce' => $nonce ] ), 'A list of post IDs' );
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => 999999, 'nonce' => $nonce ] ), 'A post that does not exist' );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
+
+		$this->assertSame( 'Unauthorized access', $this->refused_export( [ 'post_id' => $post_id, 'nonce' => $this->import_nonce() ] ), 'A chart the user cannot edit' );
 	}
 
 	public function test_import_says_so_when_no_file_was_chosen(): void {

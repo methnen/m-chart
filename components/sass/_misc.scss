@@ -37,6 +37,7 @@
 		&::after {
 			background-position: left center;
 			background-repeat: no-repeat;
+			background-size: contain;
 			bottom: 0;
 			content: '';
 			left: 0;
@@ -45,143 +46,13 @@
 			top: 0;
 		}
 
-		&.line {
-			&::after {
-				background-image: url( '../images/types/line.svg' );
-				background-size: contain;
-			}
-		}
+		@include chart-type-icons( '../images' );
 
-		&.spline {
-			&::after {
-				background-image: url( '../images/types/spline.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.area {
-			&::after {
-				background-image: url( '../images/types/area.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.column {
-			&::after {
-				background-image: url( '../images/types/column.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.stacked-column {
-			background-color: transparent;
-
-			&::after {
-				background-image: url( '../images/types/stacked-column.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.bar {
-			background-color: transparent;
-
-			&::after {
-				background-image: url( '../images/types/bar.svg' );
-				background-size: contain;
-			}
-		}
-
+		// WordPress has a .bar class of its own that comes with a grey background
+		&.stacked-column,
+		&.bar,
 		&.stacked-bar {
 			background-color: transparent;
-
-			&::after {
-				background-image: url( '../images/types/stacked-bar.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.pie {
-			&::after {
-				background-image: url( '../images/types/pie.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.doughnut {
-			&::after {
-				background-image: url( '../images/types/doughnut.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.scatter {
-			&::after {
-				background-image: url( '../images/types/scatter.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.bubble {
-			&::after {
-				background-image: url( '../images/types/bubble.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.radar {
-			&::after {
-				background-image: url( '../images/types/radar.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.radar-area {
-			&::after {
-				background-image: url( '../images/types/radar-area.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.polar {
-			&::after {
-				background-image: url( '../images/types/polar.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.treemap {
-			&::after {
-				background-image: url( '../images/types/treemap.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.boxplot {
-			&::after {
-				background-image: url( '../images/types/boxplot.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.violin {
-			&::after {
-				background-image: url( '../images/types/violin.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.venn {
-			&::after {
-				background-image: url( '../images/types/venn.svg' );
-				background-size: contain;
-			}
-		}
-
-		&.euler {
-			&::after {
-				background-image: url( '../images/types/euler.svg' );
-				background-size: contain;
-			}
 		}
 	}
 }
@@ -199,5 +70,177 @@
 			background-image: url( '../external/chartjs/chartjs-logo.svg' );
 			background-size: contain;
 		}
+	}
+}
+
+// The chart's description
+// WordPress fixes the height of its excerpt field, which would leave the rows attribute without a say
+// The rows are the least the field gets, DescriptionGenerator.js makes it taller when what it holds needs more
+#postexcerpt {
+	#excerpt {
+		height: auto;
+	}
+}
+
+// Whether the description is shown under the chart, a checkbox between what is said about the field and the generator
+#m-chart-show-description-root {
+	margin-top: rem-calc( 12 );
+}
+
+// The AI description generator under the excerpt field
+// A band of its own across the foot of the box, the way the CSV controls sit under the spreadsheet, so its controls read as one set
+#m-chart-description {
+	background-color: $wp-admin-dark-background-color;
+	border-top: 1px solid $wp-admin-border-color;
+	// Out to the edges of the box, past the padding WordPress gives the inside of a meta box
+	margin: rem-calc( 12 -12 -12 );
+	padding: rem-calc( 12 );
+
+	.field {
+		position: relative;
+	}
+
+	// The buttons in a row, which is all there is until the author asks for the instructions field
+	// Edit at the left end and Generate at the right
+	.actions {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: rem-calc( 10 );
+
+		.components-button {
+			// WP admin adds `margin-bottom: 4px` to all .button elements at the 782px breakpoint
+			margin-bottom: 0;
+		}
+	}
+
+	.generate {
+		// At the right end of the row, away from the Edit button
+		margin-left: auto;
+
+		// Each star of the icon shrinks and grows around its own middle
+		.sparkle {
+			transform-box: fill-box;
+			transform-origin: center;
+		}
+
+		// A description is on its way: the button can't be pressed again but keeps its color, greyed out it would look broken
+		// The stars twinkle one after the other
+		&.is-generating {
+			// The button keeps the width it had and says less, what it says sits in the middle
+			justify-content: center;
+
+			&,
+			&:hover {
+				background-color: transparent;
+				color: $wp-admin-accent;
+				cursor: default;
+				opacity: 1;
+			}
+
+			.sparkle {
+				animation: m-chart-description-twinkle 1.2s ease-in-out infinite;
+			}
+
+			.sparkle-2 {
+				animation-delay: 0.4s;
+			}
+
+			.sparkle-3 {
+				animation-delay: 0.8s;
+			}
+		}
+	}
+
+	.error {
+		color: $wp-admin-alert-red;
+		margin: rem-calc( 10 0 0 );
+	}
+
+	// With the instructions field open
+	&.is-editing {
+		padding-top: rem-calc( 15 );
+
+		.instructions {
+			animation: m-chart-description-open 0.22s ease-out;
+
+			textarea {
+				display: block;
+				// What is typed stops short of the buttons inside the field, their width is measured by DescriptionGenerator.js
+				padding-right: calc( var( --m-chart-description-actions-width, 0px ) + #{ rem-calc( 12 ) } );
+				width: 100%;
+			}
+		}
+
+		// Inside the field at its top right, placed and sized like the buttons inside the shortcode and image fields
+		.actions {
+			flex-wrap: nowrap;
+			gap: rem-calc( 4 );
+			position: absolute;
+			right: rem-calc( 4 );
+			top: rem-calc( 27 );
+
+			.components-button {
+				height: rem-calc( 32 );
+			}
+
+			.generate {
+				&,
+				&.is-generating {
+					background-color: white;
+				}
+
+				&:hover:not( .is-generating ) {
+					background-color: $wp-admin-outline-button-hover-blue;
+				}
+			}
+		}
+
+		// A phone has no room for the buttons inside the field, they go under it
+		@media ( max-width: 782px ) {
+			.instructions {
+				textarea {
+					padding-right: rem-calc( 12 );
+				}
+			}
+
+			.actions {
+				justify-content: flex-end;
+				margin-top: rem-calc( 10 );
+				position: static;
+			}
+		}
+	}
+}
+
+@keyframes m-chart-description-open {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes m-chart-description-twinkle {
+	0%,
+	100% {
+		opacity: 1;
+		transform: scale( 1 );
+	}
+
+	50% {
+		opacity: 0.15;
+		transform: scale( 0.55 );
+	}
+}
+
+// Respect the user's reduced-motion preference
+// The button's text still says that a description is being generated
+@media ( prefers-reduced-motion: reduce ) {
+	#m-chart-description.is-editing .instructions,
+	#m-chart-description .generate.is-generating .sparkle {
+		animation: none;
 	}
 }

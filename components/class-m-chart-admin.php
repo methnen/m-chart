@@ -13,13 +13,21 @@ class M_Chart_Admin {
 			'default',
 			'no-images',
 		],
-		'csv_delimiter' => [
-			',',
-			"\t",
-			' ',
-			';',
-		],
+		// The ones the CSV importer takes
+		'csv_delimiter' => M_Chart_Parse::CSV_DELIMITERS,
 		'defer_rendering' => [
+			'',
+			'enabled',
+		],
+		'archive' => [
+			'',
+			'enabled',
+		],
+		'show_description' => [
+			'',
+			'enabled',
+		],
+		'ai_auto_generate' => [
 			'',
 			'enabled',
 		],
@@ -49,7 +57,6 @@ class M_Chart_Admin {
 		add_action( 'wp_ajax_m_chart_import_csv', [ $this, 'ajax_import_csv' ] );
 		add_action( 'edit_form_before_permalink', [ $this, 'edit_form_before_permalink' ] );
 		add_action( 'manage_' . m_chart()->slug . '_posts_custom_column', [ $this, 'manage_posts_custom_column' ], 10, 2 );
-		add_action( 'm_chart_settings_admin', [ $this, 'm_chart_settings_admin' ] );
 
 		add_filter( 'manage_' . m_chart()->slug . '_posts_columns', [ $this, 'manage_posts_columns' ] );
 	}
@@ -403,8 +410,200 @@ class M_Chart_Admin {
 	 * Display the M Chart settings admin page
 	 */
 	public function m_chart_settings() {
-		$settings = m_chart()->get_settings();
-		require_once __DIR__ . '/templates/m-chart-settings.php';
+		// Asked for before the template fires m_chart_settings_admin, a plugin with a tab of its own relies on that order
+		$tabs = $this->get_settings_tabs();
+
+		require __DIR__ . '/templates/m-chart-settings.php';
+	}
+
+	/**
+	 * The tabs of the M Chart settings page
+	 *
+	 * A tab without a callback is drawn by the settings app (core's own are, and so is any a plugin adds through
+	 * the m_chart.settings_tabs Javascript filter), a tab with one has its callback's output shown as the tab
+	 *
+	 * @return array [ slug => [ 'title' => string, 'order' => int, 'callback' => callable|null ] ] in display order
+	 */
+	public function get_settings_tabs() {
+		$tabs = [
+			'general' => [
+				'title' => __( 'General', 'm-chart' ),
+				'order' => 10,
+			],
+			'chartjs' => [
+				'title' => __( 'Chart.js', 'm-chart' ),
+				'order' => 20,
+			],
+			'ai'      => [
+				'title' => __( 'AI Descriptions', 'm-chart' ),
+				'order' => 30,
+			],
+		];
+
+		/**
+		 * Filter the tabs of the M Chart settings page
+		 *
+		 * Always applied before the m_chart_settings_admin action fires, so a plugin that adds a tab here can tell
+		 * from did_filter( 'm_chart_settings_tabs' ) that it shouldn't print its settings through that action as well
+		 *
+		 * @param array $tabs [ slug => [ 'title' => string, 'order' => int, 'callback' => callable ] ]
+		 *                    The callback prints the tab's fields, named with m_chart()->admin()->get_field_name()
+		 *                    Core's tabs are at 10, 20 and 30, a tab without an order is placed at 100
+		 */
+		$tabs = apply_filters( 'm_chart_settings_tabs', $tabs );
+
+		$settings_tabs = [];
+
+		if ( ! is_array( $tabs ) ) {
+			return $settings_tabs;
+		}
+
+		foreach ( $tabs as $slug => $tab ) {
+			$slug = sanitize_key( $slug );
+
+			if ( '' === $slug || ! is_array( $tab ) || ! isset( $tab['title'] ) || ! is_scalar( $tab['title'] ) || '' === trim( (string) $tab['title'] ) ) {
+				continue;
+			}
+
+			$settings_tabs[ $slug ] = [
+				'title'    => (string) $tab['title'],
+				'order'    => isset( $tab['order'] ) && is_numeric( $tab['order'] ) ? (int) $tab['order'] : 100,
+				'callback' => isset( $tab['callback'] ) && is_callable( $tab['callback'] ) ? $tab['callback'] : null,
+			];
+		}
+
+		// Stable, so tabs sharing an order stay in the order they were added
+		uasort(
+			$settings_tabs,
+			function ( $a, $b ) {
+				return $a['order'] <=> $b['order'];
+			}
+		);
+
+		return $settings_tabs;
+	}
+
+	/**
+	 * Everything the settings app needs to draw the page
+	 *
+	 * Lists of choices are arrays of value/label pairs so they keep their order on the way through JSON
+	 * A choice that says what picking it gives (an AI audience or length) carries that as its description
+	 *
+	 * @return array
+	 */
+	public function get_settings_page_data() {
+		$options = function ( $choices ) {
+			$list = [];
+
+			foreach ( $choices as $value => $label ) {
+				$option = [
+					'value' => (string) $value,
+					'label' => (string) ( is_array( $label ) ? ( $label['label'] ?? $value ) : $label ),
+				];
+
+				if ( is_array( $label ) && is_string( $label['description'] ?? null ) && '' !== $label['description'] ) {
+					$option['description'] = $label['description'];
+				}
+
+				$list[] = $option;
+			}
+
+			return $list;
+		};
+
+		$tabs = [];
+
+		foreach ( $this->get_settings_tabs() as $slug => $tab ) {
+			$tabs[] = [
+				'name'   => $slug,
+				'title'  => $tab['title'],
+				'order'  => $tab['order'],
+				'server' => null !== $tab['callback'],
+			];
+		}
+
+		$themes = [];
+
+		foreach ( m_chart()->library( 'chartjs' )->get_themes() as $theme ) {
+			$themes[ $theme->slug ] = $theme->name;
+		}
+
+		// get_locales() hands back names escaped for HTML, the app shows them as text
+		$locales = [];
+
+		foreach ( m_chart()->get_locales() as $locale => $locale_name ) {
+			$locales[ $locale ] = html_entity_decode( (string) $locale_name, ENT_QUOTES, 'UTF-8' );
+		}
+
+		// The models a description can be written with, grouped by the provider offering them
+		$model_groups = [];
+
+		foreach ( m_chart()->ai()->get_models() as $group ) {
+			$model_groups[] = [
+				'label'   => $group['label'],
+				'options' => $options( $group['models'] ),
+			];
+		}
+
+		return [
+			'field_prefix'   => m_chart()->slug,
+			'settings'       => m_chart()->get_settings(),
+			'tabs'           => $tabs,
+			'libraries'      => $options( m_chart()->get_libraries() ),
+			'csv_delimiters' => $options( m_chart()->csv_delimiters ),
+			'themes'         => $options( $themes ),
+			'locales'        => $options( $locales ),
+			'height_min'     => M_Chart::HEIGHT_MIN,
+			'height_max'     => M_Chart::HEIGHT_MAX,
+			'ai'             => [
+				'available'      => m_chart()->ai()->is_available(),
+				// Only somewhere to send a person when this WordPress has the Connectors screen
+				'connectors_url' => function_exists( 'wp_ai_client_prompt' ) && current_user_can( 'manage_options' ) ? admin_url( 'options-connectors.php' ) : '',
+				'audiences'      => $options( m_chart()->ai()->get_audiences() ),
+				'lengths'        => $options( m_chart()->ai()->get_lengths() ),
+				'models'         => $model_groups,
+				// How many characters the two free text settings take, so the fields stop where the save would cut them off
+				'limits'         => [
+					'field'        => M_Chart_AI::MAX_FIELD,
+					'instructions' => M_Chart_AI::MAX_INSTRUCTIONS,
+				],
+			],
+		];
+	}
+
+	/**
+	 * Load the settings app on the M Chart settings page
+	 */
+	public function enqueue_settings_app() {
+		$settings_app_asset = require __DIR__ . '/settings-ui/index.asset.php';
+
+		wp_enqueue_script(
+			'm-chart-settings-ui',
+			$this->plugin_url . '/components/settings-ui/index.js',
+			array_merge( $settings_app_asset['dependencies'], [ 'wp-hooks' ] ),
+			$settings_app_asset['version'],
+			// In the footer and not deferred: the app waits for DOMContentLoaded before it builds its tabs, and a
+			// deferred script would already be past the point where it can tell whether that has fired
+			[ 'in_footer' => true ]
+		);
+
+		wp_set_script_translations(
+			'm-chart-settings-ui',
+			'm-chart',
+			plugin_dir_path( __DIR__ ) . 'components/languages/'
+		);
+
+		// An inline script of our own for the reason given where m_chart_admin is printed
+		wp_add_inline_script(
+			'm-chart-settings-ui',
+			'var m_chart_settings = ' . wp_json_encode( $this->get_settings_page_data(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
+			'before'
+		);
+
+		/**
+		 * Fires once the settings app is enqueued, for a plugin to enqueue the script that adds its own tab
+		 */
+		do_action( 'm_chart_settings_scripts' );
 	}
 
 	/**
@@ -437,7 +636,8 @@ class M_Chart_Admin {
 				continue;
 			}
 
-			$validated_settings[ $setting ] = $this->validate_setting( $setting, $submitted_settings[ $setting ], $default );
+			// Unslashed here so a quote or backslash typed into a text setting is stored as typed
+			$validated_settings[ $setting ] = $this->validate_setting( $setting, wp_unslash( $submitted_settings[ $setting ] ), $default );
 		}
 
 		m_chart()->store_settings( $validated_settings, $submitted_settings, $previous_settings );
@@ -448,8 +648,9 @@ class M_Chart_Admin {
 	/**
 	 * Validate one submitted setting value
 	 *
-	 * Values with a fixed list of options are checked against it, default_height is clamped, anything else has to be a
-	 * plain string of letters, digits, dots, dashes and underscores. Non scalar submissions fall back to the default
+	 * Values with a fixed list of options are checked against it, default_height is clamped, the AI text fields are
+	 * cleaned as text, anything else has to be a plain string of letters, digits, dots, dashes and underscores
+	 * Non scalar submissions fall back to the default
 	 * Plugins that need to persist complex shapes should hook 'm_chart_validated_settings' to inject their own validated value
 	 *
 	 * @param string $setting the setting key
@@ -466,6 +667,32 @@ class M_Chart_Admin {
 
 		if ( isset( $this->safe_settings[ $setting ] ) ) {
 			return in_array( $value, $this->safe_settings[ $setting ], true ) ? $value : $default;
+		}
+
+		// The audiences can be added to by a filter, so the list is asked for rather than kept here
+		if ( 'ai_audience' === $setting ) {
+			return is_string( $value ) && array_key_exists( $value, m_chart()->ai()->get_audiences() ) ? $value : $default;
+		}
+
+		// The lengths are asked for as well, so there is one list of them
+		if ( 'ai_length' === $setting ) {
+			return is_string( $value ) && array_key_exists( $value, m_chart()->ai()->get_lengths() ) ? $value : $default;
+		}
+
+		// Free text someone typed for the AI model to read, kept as typed and escaped wherever it's printed
+		if ( 'ai_field' === $setting ) {
+			return is_string( $value ) ? mb_substr( trim( (string) preg_replace( '/\s+/u', ' ', M_Chart::plain_text( $value ) ) ), 0, M_Chart_AI::MAX_FIELD ) : $default;
+		}
+
+		if ( 'ai_instructions' === $setting ) {
+			return is_string( $value ) ? M_Chart_AI::clean_instructions( $value ) : $default;
+		}
+
+		// Empty leaves the choice of model to WordPress
+		if ( 'ai_model' === $setting ) {
+			$value = is_string( $value ) ? trim( $value ) : null;
+
+			return '' === $value || M_Chart_AI::is_model_id( $value ) ? $value : $default;
 		}
 
 		// D so that $ only matches at the very end, without it a value with a line break after it would pass
@@ -786,13 +1013,19 @@ class M_Chart_Admin {
 			return;
 		}
 
+		// Our stylesheets are printed after WordPress' own admin styles, some of our rules only win by coming later
+		// This hook runs before WordPress has queued its styles, and since 7.2 stylesheets are printed in the order they were queued
+		// Before that WordPress combined its own into one request that always came first
+		// colors is the handle WordPress queues for an admin screen, it brings wp-admin and buttons with it
+		$after_wordpress_styles = [ 'colors' ];
+
 		// Only load these if we are on a post page
 		if ( 'post' === $screen->base ) {
 			// Jspreadsheet CE — needed by both chartjs (React) and other libraries (jQuery)
 			wp_enqueue_style(
 				'jspreadsheet',
 				$this->plugin_url . '/components/external/jspreadsheet/jspreadsheet.css',
-				[],
+				$after_wordpress_styles,
 				m_chart()->version
 			);
 
@@ -807,7 +1040,7 @@ class M_Chart_Admin {
 			wp_enqueue_style(
 				'jsuites',
 				$this->plugin_url . '/components/external/jsuites/jsuites.css',
-				[],
+				$after_wordpress_styles,
 				m_chart()->version
 			);
 
@@ -836,18 +1069,12 @@ class M_Chart_Admin {
 			);
 
 			// Library and post ID feed the localized config and script choices below
+			// A new chart takes the library named in the query string when there is one, get_library() reads it
 			$post_id = $this->get_editor_post_id( $screen );
 			$library = m_chart()->get_library();
 
 			if ( ! empty( $post_id ) ) {
 				$library = m_chart()->get_post_meta( absint( $post_id ), 'library' );
-			} elseif (
-				   'post' === $screen->base
-				&& 'add' === $screen->action
-				&& isset( $_GET['library'] )
-				&& m_chart()->is_valid_library( $_GET['library'] )
-			) {
-				$library = $_GET['library'];
 			}
 
 			$post_meta = m_chart()->get_post_meta( $post_id );
@@ -943,11 +1170,8 @@ class M_Chart_Admin {
 			// Allow extensions to modify or replace the chart args used for the editor's initial preview render
 			$initial_chart_args = apply_filters( 'm_chart_admin_initial_chart_args', $initial_chart_args, $post_id, $library );
 
-			// Build CSV delimiter map for React's CsvControls component
-			$csv_delimiters = [];
-			foreach ( m_chart()->csv_delimiters as $delimiter => $delimiter_name ) {
-				$csv_delimiters[ $delimiter ] = $delimiter_name;
-			}
+			// The CSV delimiter map for React's CsvControls component
+			$csv_delimiters = m_chart()->csv_delimiters;
 
 			$localize_data = [
 				'slug'                    => m_chart()->slug,
@@ -980,6 +1204,20 @@ class M_Chart_Admin {
 				'chart_types'             => $chart_types,
 				'type_traits'             => $type_traits,
 				'height_range'            => [ 'min' => M_Chart::HEIGHT_MIN, 'max' => M_Chart::HEIGHT_MAX ],
+				'ai'                      => [
+					'available'    => m_chart()->ai()->is_available(),
+					// What the edit screen's instructions field starts out holding: the chart's own, or the Extra Instructions setting
+					'instructions' => m_chart()->ai()->get_instructions( $post_id ),
+					// How many characters of instructions are kept, so the field stops where the save would cut them off
+					'limits'       => [ 'instructions' => M_Chart_AI::MAX_INSTRUCTIONS ],
+					// Who those instructions are for
+					'model'        => m_chart()->ai()->is_available() ? m_chart()->ai()->get_model_name() : '',
+					// A failure the queue noted for this chart is only news while it still has no excerpt,
+					// or while the excerpt it has is the one the queue was to replace
+					'error'        => $post_id && ( m_chart()->ai()->get_state( $post_id )['replace'] || '' === trim( (string) get_post_field( 'post_excerpt', $post_id, 'raw' ) ) )
+						? m_chart()->ai()->get_state( $post_id )['error']
+						: '',
+				],
 			];
 
 			// Printed as an inline script of our own rather than through wp_localize_script(), which only started
@@ -994,11 +1232,21 @@ class M_Chart_Admin {
 			do_action( 'm_chart_admin_scripts', $library, $post_id );
 		}
 
+		if ( '' !== $this->settings_hook_suffix && $this->settings_hook_suffix === $screen->id ) {
+			$this->enqueue_settings_app();
+		}
+
+		// The chart editor is built from WordPress' components and some of our rules restyle them
+		// WordPress queues their stylesheet later still, while it handles admin_enqueue_scripts, so it is asked for by name as well
+		$after_components = 'post' === $screen->base
+			? array_merge( $after_wordpress_styles, [ 'wp-components' ] )
+			: $after_wordpress_styles;
+
 		// Admin panel CSS
 		wp_enqueue_style(
 			'm-chart-admin',
 			$this->plugin_url . '/components/css/m-chart-admin.css',
-			[],
+			$after_components,
 			m_chart()->version
 		);
 	}
@@ -1036,6 +1284,14 @@ class M_Chart_Admin {
 			[ '__block_editor_compatible_meta_box' => false ]
 		);
 
+		// The box is WordPress' own with our callback, which adds the description generator under the field
+		$excerpt['callback'] = [ $this, 'excerpt_meta_box' ];
+
+		// Named for what the excerpt is on a chart
+		// Only the heading changes, the box keeps its id and the field its name, so where someone moved or hid the box
+		// and how the excerpt saves stay as they were
+		$excerpt['title'] = esc_html__( 'Chart Description', 'm-chart' );
+
 		$wp_meta_boxes[ m_chart()->slug ][ 'normal' ][ 'high' ][ 'postexcerpt' ] = $excerpt;
 
 		// We are using our own interface for the units so we can remove the units taxonomy metabox
@@ -1051,6 +1307,37 @@ class M_Chart_Admin {
 		echo '<div id="m-chart-spreadsheet-root"></div>';
 		echo '<textarea name="' . esc_attr( $this->get_field_name( 'data' ) ) . '" class="data hide"></textarea>';
 		wp_nonce_field( m_chart()->slug . '-save-post', $this->get_field_name( 'nonce' ) );
+	}
+
+	/**
+	 * Displays the excerpt meta box
+	 *
+	 * The field is the one WordPress prints (same name and id), what's said about it is about charts
+	 *
+	 * @param object the WP post object as returned by the metabox API
+	 */
+	public function excerpt_meta_box( $post ) {
+		// The edit screen hands over a post whose fields are already escaped for a textarea, as it does to WordPress' own box
+		// Escaping that again would show entities in the field
+		$excerpt = 'edit' === ( $post->filter ?? '' ) ? $post->post_excerpt : esc_textarea( $post->post_excerpt );
+		?>
+<label class="screen-reader-text" for="excerpt"><?php esc_html_e( 'Chart Description', 'm-chart' ); ?></label>
+<textarea rows="3" cols="40" name="excerpt" id="excerpt"><?php echo $excerpt; // textarea_escaped ?></textarea>
+<p><?php esc_html_e( 'A short sentence or paragraph of text describing the chart for visitors who are unable to see it', 'm-chart' ); ?></p>
+<div id="m-chart-show-description-root"></div>
+		<?php
+		// Tells the save that the field was empty when the form loaded, see M_Chart_AI::wp_insert_post_data()
+		if ( '' === trim( (string) $post->post_excerpt ) ) {
+			echo '<input type="hidden" name="' . esc_attr( $this->get_field_name( 'excerpt_was_empty' ) ) . '" value="1" />';
+		}
+
+		// And what the field held, so the save can tell an excerpt the author left alone from one they changed
+		// Read from the stored post, the one handed over here is already escaped for the field
+		$loaded_excerpt = $post->ID ? (string) get_post_field( 'post_excerpt', $post->ID, 'raw' ) : '';
+
+		echo '<input type="hidden" name="' . esc_attr( $this->get_field_name( 'excerpt_loaded' ) ) . '" value="' . esc_attr( M_Chart_AI::excerpt_hash( $loaded_excerpt ) ) . '" />';
+
+		echo '<div id="m-chart-description-root"></div>';
 	}
 
 	/**
@@ -1144,14 +1431,6 @@ class M_Chart_Admin {
 	}
 
 	/**
-	 * Add the Chart.js admin settings to the M Chart Settings page
-	 */
-	public function m_chart_settings_admin() {
-		$settings = m_chart()->get_settings();
-		require __DIR__ . '/templates/m-chart-settings-chartjs.php';
-	}
-
-	/**
 	 * Add our custom column to the array of columns for charts
 	 *
 	 * @param array the array of columns
@@ -1220,6 +1499,11 @@ class M_Chart_Admin {
 
 		// If there's an image being passed attach it to the chart post
 		$this->attach_image( $post );
+
+		// The edit screen sends the chart's instructions for the AI model only when they were changed
+		if ( is_string( $_POST[ m_chart()->slug ]['ai_instructions'] ?? null ) ) {
+			m_chart()->ai()->set_chart_instructions( $post->ID, wp_unslash( $_POST[ m_chart()->slug ]['ai_instructions'] ) );
+		}
 
 		// Make sure we don't overwrite existing settings in the case someone hits update too quickly
 		if (
@@ -1296,18 +1580,21 @@ class M_Chart_Admin {
 			return false;
 		}
 
-		$existing = m_chart()->get_chart_image_attachments( $post->ID );
+		$name = sanitize_title( $post->post_title . '-' . $post->ID ) . '.png';
 
-		// Write the new file before touching the old one, so a failed upload leaves the chart with the image it had
-		$file = wp_upload_bits( sanitize_title( $post->post_title . '-' . $post->ID ) . '.png', null, $decoded_img );
+		// The image is sideloaded, which never consults this filter
+		// It is how a multisite upload limit (or a plugin) refuses a file, so it gets asked before the old image is touched
+		$allowed = apply_filters(
+			'wp_upload_bits',
+			[
+				'name' => $name,
+				'bits' => $decoded_img,
+				'time' => null,
+			]
+		);
 
-		// wp_upload_bits() reports a failure in the array it returns
-		if ( ! empty( $file['error'] ) || empty( $file['file'] ) ) {
+		if ( ! is_array( $allowed ) ) {
 			return false;
-		}
-
-		foreach ( $existing as $attachment_id ) {
-			wp_delete_attachment( $attachment_id, true );
 		}
 
 		// These are only loaded on wp-admin screens, a save can also arrive over REST
@@ -1317,16 +1604,40 @@ class M_Chart_Admin {
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 		}
 
-		// media_sideload_image() only accepts URLs, so hand the already uploaded file to the step it would run next
+		$uploads = wp_upload_dir();
+
+		if ( ! empty( $uploads['error'] ) ) {
+			return false;
+		}
+
+		// Write the new image before touching the old one, so a failed write leaves the chart with the image it had
+		// It waits in the uploads folder, where the image ends up, so a folder that can't take it is found out here
+		// Under a name of its own, written under the image's name the sideload would find that taken and add a -1 to its copy
+		$temp = wp_tempnam( $name, trailingslashit( $uploads['path'] ) );
+
+		if ( ! $temp || strlen( $decoded_img ) !== file_put_contents( $temp, $decoded_img ) ) {
+			if ( $temp ) {
+				@unlink( $temp );
+			}
+
+			return false;
+		}
+
+		// The old image has the name the new one is about to take, so it goes first
+		foreach ( m_chart()->get_chart_image_attachments( $post->ID ) as $attachment_id ) {
+			wp_delete_attachment( $attachment_id, true );
+		}
+
+		// media_sideload_image() only accepts URLs, so hand the file to the step it would run next
 		$file_array = [
-			'name'     => basename( $file['file'] ),
-			'tmp_name' => $file['file'],
+			'name'     => $name,
+			'tmp_name' => $temp,
 		];
 
 		$img_id = media_handle_sideload( $file_array, $post->ID, $post->post_title );
 
 		if ( is_wp_error( $img_id ) ) {
-			@unlink( $file['file'] );
+			@unlink( $temp );
 			return $img_id;
 		}
 
@@ -1378,22 +1689,15 @@ class M_Chart_Admin {
 	 * @return array an array of the data from the imported CSV file ready for use in the chart meta
 	 */
 	public function ajax_import_csv() {
-		$post = get_post( absint( $_POST['post_id'] ?? 0 ) );
+		// Check the nonce and the permissions
+		$post = $this->check_edit_request( $_POST['nonce'] ?? '', $_POST['post_id'] ?? 0 );
+
+		if ( is_wp_error( $post ) ) {
+			wp_send_json_error( esc_html( $post->get_error_message() ) );
+		}
 
 		// Check post type
-		if ( ! isset( $post->post_type ) || m_chart()->slug !== $post->post_type ) {
-			wp_send_json_error( esc_html__( 'Wrong post type', 'm-chart' ) );
-		}
-
-		// Check the nonce
-		$nonce = $_POST['nonce'] ?? '';
-
-		if ( ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' ) ) {
-			wp_send_json_error( esc_html__( 'Invalid nonce', 'm-chart' ) );
-		}
-
-		// Check the permissions
-		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+		if ( ! $post instanceof WP_Post || m_chart()->slug !== $post->post_type ) {
 			wp_send_json_error( esc_html__( 'Wrong post type', 'm-chart' ) );
 		}
 
@@ -1477,18 +1781,13 @@ class M_Chart_Admin {
 	 * Converts data array into CSV and outputs it to the browser
 	 */
 	public function ajax_export_csv() {
-		$post_id = $_REQUEST['post_id'] ?? '';
-		$nonce   = $_REQUEST['nonce'] ?? '';
+		// Whatever is wrong with the request the answer is the same, a download has nowhere to show a reason
+		$post = $this->check_edit_request( $_REQUEST['nonce'] ?? '', $_REQUEST['post_id'] ?? 0 );
 
-		if (
-			   ! is_numeric( $post_id )
-			|| ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' )
-			|| ! current_user_can( 'edit_post', absint( $post_id ) )
-		) {
+		if ( ! $post instanceof WP_Post ) {
 			wp_die( esc_html__( 'Unauthorized access', 'm-chart' ), esc_html__( 'You do not have permission to do that', 'm-chart' ), [ 'response' => 401 ] );
 		}
 
-		$post     = get_post( absint( $post_id ) );
 		$set_name = is_string( $_REQUEST['set_name'] ?? null ) ? wp_unslash( $_REQUEST['set_name'] ) : '';
 
 		// If the user passed a data value in their request we'll use it after validation
@@ -1613,35 +1912,60 @@ class M_Chart_Admin {
 	}
 
 	/**
-	 * Returns JSON encoded chart args from $_POST values sent from the admin panel
+	 * Check that a request from the chart edit screen may act on the post it names
 	 *
-	 * @return string a JSON encoded string containing all of the chart args needed to update an active chart
+	 * Shared by everything the edit screen asks for: the chart preview, the description generator, the CSV import and the CSV export
+	 * They all send the nonce the edit screen was handed and the ID of the post it is editing
+	 *
+	 * @param mixed $nonce   the nonce the request carries
+	 * @param mixed $post_id the post the request is about, nothing or 0 for a chart that hasn't been saved yet
+	 *
+	 * @return WP_Post|null|WP_Error the post, or null for a chart that hasn't been saved yet
 	 */
-	public function ajax_get_chart_args() {
-		// Check the nonce
-		$nonce = $_POST['nonce'] ?? '';
-
+	private function check_edit_request( $nonce, $post_id ) {
 		if ( ! wp_verify_nonce( $nonce, m_chart()->slug . '-save-post' ) ) {
-			wp_send_json_error( esc_html__( 'Invalid nonce', 'm-chart' ) );
+			return new WP_Error( 'm_chart_invalid_nonce', __( 'Invalid nonce', 'm-chart' ) );
 		}
 
-		// Does the post exist? (post_id is 0 for new charts that haven't been saved yet)
-		$post_id = absint( $_POST['post_id'] ?? 0 );
+		// Anything that isn't a number names no post
+		$post_id = is_numeric( $post_id ) ? absint( $post_id ) : 0;
 
-		if ( $post_id ) {
-			if ( ! $post = get_post( $post_id ) ) {
-				wp_send_json_error( esc_html__( 'Invalid post', 'm-chart' ) );
-			}
+		// A chart that hasn't been saved yet has no post to check, the user has to be someone who could make one
+		if ( ! $post_id ) {
+			return current_user_can( 'edit_posts' ) ? null : new WP_Error( 'm_chart_permission', __( 'Permission error', 'm-chart' ) );
+		}
 
-			if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-				wp_send_json_error( esc_html__( 'Permission error', 'm-chart' ) );
-			}
-		} else {
-			// New chart — no saved post yet, build a stub so the library can compute chart args
-			if ( ! current_user_can( 'edit_posts' ) ) {
-				wp_send_json_error( esc_html__( 'Permission error', 'm-chart' ) );
-			}
+		$post = get_post( $post_id );
 
+		if ( ! $post ) {
+			return new WP_Error( 'm_chart_invalid_post', __( 'Invalid post', 'm-chart' ) );
+		}
+
+		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new WP_Error( 'm_chart_permission', __( 'Permission error', 'm-chart' ) );
+		}
+
+		return $post;
+	}
+
+	/**
+	 * Read and check an edit screen request that carries the chart as it stands in the editor, saved or not
+	 *
+	 * Shared by the chart preview and the description generator, which read the same unsaved chart
+	 * The request is flagged as a preview on the way through
+	 *
+	 * @return array|WP_Error [ 'post' => WP_Post (a stub with ID 0 for a new chart), 'library_slug' => string, 'library' => object, 'post_meta' => array ]
+	 */
+	public function get_chart_request() {
+		// Check the nonce and the permissions
+		$post = $this->check_edit_request( $_POST['nonce'] ?? '', $_POST['post_id'] ?? 0 );
+
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+
+		// New chart — no saved post yet, build a stub so the library can compute chart args
+		if ( ! $post ) {
 			$post = new WP_Post( (object) [
 				'ID'          => 0,
 				'post_title'  => '',
@@ -1654,14 +1978,14 @@ class M_Chart_Admin {
 		$library_slug = $_POST['library'] ?? '';
 
 		if ( ! m_chart()->is_valid_library( $library_slug ) ) {
-			wp_send_json_error( esc_html__( 'Invalid library', 'm-chart' ) );
+			return new WP_Error( 'm_chart_invalid_library', __( 'Invalid library', 'm-chart' ) );
 		}
 
 		$library = apply_filters( 'm_chart_library_class', m_chart()->library_class, $library_slug );
 
 		// Make sure a third-party filter didn't replace the library with something unusable
 		if ( ! is_object( $library ) || ! method_exists( $library, 'get_chart_args' ) ) {
-			wp_send_json_error( esc_html__( 'Invalid library', 'm-chart' ) );
+			return new WP_Error( 'm_chart_invalid_library', __( 'Invalid library', 'm-chart' ) );
 		}
 
 		// Plugins hooking the validation or the chart args can tell this apart from a real save
@@ -1677,7 +2001,29 @@ class M_Chart_Admin {
 		// The library checked above decides how text is treated, the same as on a real save
 		$submitted_meta['library'] = $library_slug;
 
-		$post_meta = wp_unslash( m_chart()->validate_post_meta( $submitted_meta, 'preview' ) );
+		return [
+			'post'         => $post,
+			'library_slug' => $library_slug,
+			'library'      => $library,
+			'post_meta'    => wp_unslash( m_chart()->validate_post_meta( $submitted_meta, 'preview' ) ),
+		];
+	}
+
+	/**
+	 * Returns JSON encoded chart args from $_POST values sent from the admin panel
+	 *
+	 * @return string a JSON encoded string containing all of the chart args needed to update an active chart
+	 */
+	public function ajax_get_chart_args() {
+		$request = $this->get_chart_request();
+
+		if ( is_wp_error( $request ) ) {
+			wp_send_json_error( esc_html( $request->get_error_message() ) );
+		}
+
+		$post      = $request['post'];
+		$library   = $request['library'];
+		$post_meta = $request['post_meta'];
 
 		// Libraries written against older versions set the instance state by hand
 		if ( ! method_exists( $library, 'get_chart_args_for_meta' ) ) {

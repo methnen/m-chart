@@ -3,6 +3,8 @@ import { ChartAdminProvider, useChartAdmin, useChartDispatch, setFormEnabled } f
 import ChartMetaBox         from './components/ChartMetaBox';
 import SpreadsheetMetaBox   from './components/SpreadsheetMetaBox';
 import SubtitleField        from './components/SubtitleField';
+import DescriptionGenerator from './components/DescriptionGenerator';
+import ShowDescriptionField from './components/ShowDescriptionField';
 import TypeAndThemeRow, { isSimple2DSeries } from './components/TypeAndThemeRow';
 import { spreadsheetAutoWidth } from './components/JspreadsheetWrapper';
 import { measureTextWidth } from './utils/measureTextWidth';
@@ -35,7 +37,7 @@ window.m_chart = {
 };
 
 /**
- * The admin UI spans multiple meta boxes and the title area
+ * The admin UI spans multiple meta boxes (ours and the excerpt box) and the title area
  * We use a single React root (in a hidden container) with portals to render into each mount point
  * This ensures all components share a single ChartAdminContext instance
  */
@@ -52,16 +54,20 @@ if ( window.Chart ) {
 	} );
 }
 
-const subtitleRoot    = document.getElementById( 'm-chart-subtitle-root' );
-const spreadsheetRoot = document.getElementById( 'm-chart-spreadsheet-root' );
-const chartRoot       = document.getElementById( 'm-chart-chart-root' );
+const subtitleRoot        = document.getElementById( 'm-chart-subtitle-root' );
+const spreadsheetRoot     = document.getElementById( 'm-chart-spreadsheet-root' );
+const chartRoot           = document.getElementById( 'm-chart-chart-root' );
+const showDescriptionRoot = document.getElementById( 'm-chart-show-description-root' );
+const descriptionRoot     = document.getElementById( 'm-chart-description-root' );
 
-if ( subtitleRoot || spreadsheetRoot || chartRoot ) {
+if ( subtitleRoot || spreadsheetRoot || chartRoot || showDescriptionRoot || descriptionRoot ) {
 	const App = () => (
 		<ChartAdminProvider>
-			{ subtitleRoot    && createPortal( <SubtitleField />,       subtitleRoot    ) }
-			{ spreadsheetRoot && createPortal( <SpreadsheetMetaBox />,  spreadsheetRoot ) }
-			{ chartRoot       && createPortal( <ChartMetaBox />,        chartRoot       ) }
+			{ subtitleRoot        && createPortal( <SubtitleField />,        subtitleRoot        ) }
+			{ spreadsheetRoot     && createPortal( <SpreadsheetMetaBox />,   spreadsheetRoot     ) }
+			{ chartRoot           && createPortal( <ChartMetaBox />,         chartRoot           ) }
+			{ showDescriptionRoot && createPortal( <ShowDescriptionField />, showDescriptionRoot ) }
+			{ descriptionRoot     && createPortal( <DescriptionGenerator />, descriptionRoot     ) }
 		</ChartAdminProvider>
 	);
 

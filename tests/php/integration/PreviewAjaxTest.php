@@ -108,4 +108,59 @@ final class PreviewAjaxTest extends WP_Ajax_UnitTestCase {
 
 		$this->assertContains( 'C:\\temp', $this->strings( $args ), 'a backslash the user typed is neither doubled nor stripped' );
 	}
+
+	/**
+	 * What the edit screen's request is answered with before any chart is built: the chart it may act on, or why not
+	 *
+	 * @param array $post what the request carries besides the library
+	 *
+	 * @return array|WP_Error
+	 */
+	private function request( array $post ) {
+		$_POST = wp_slash( array_merge( [ 'library' => 'chartjs' ], $post ) );
+
+		return m_chart()->admin()->get_chart_request();
+	}
+
+	private function nonce(): string {
+		return wp_create_nonce( m_chart()->slug . '-save-post' );
+	}
+
+	public function test_a_request_is_checked_for_its_nonce_then_the_post_then_the_user(): void {
+		$editor_id = self::factory()->user->create( [ 'role' => 'editor' ] );
+
+		wp_set_current_user( $editor_id );
+
+		$post_id = self::factory()->post->create( [ 'post_type' => m_chart()->slug, 'post_author' => $editor_id ] );
+
+		$this->assertSame( 'm_chart_invalid_nonce', $this->request( [ 'post_id' => $post_id ] )->get_error_code() );
+		$this->assertSame( 'm_chart_invalid_nonce', $this->request( [ 'post_id' => 999999, 'nonce' => 'this-is-not-a-valid-nonce' ] )->get_error_code(), 'The nonce comes first' );
+		$this->assertSame( 'Invalid nonce', $this->request( [ 'post_id' => $post_id, 'nonce' => wp_create_nonce( 'm-chart-save-settings' ) ] )->get_error_message() );
+
+		$this->assertSame( 'm_chart_invalid_post', $this->request( [ 'post_id' => 999999, 'nonce' => $this->nonce() ] )->get_error_code() );
+		$this->assertSame( 'Invalid post', $this->request( [ 'post_id' => 999999, 'nonce' => $this->nonce() ] )->get_error_message() );
+
+		$this->assertSame( $post_id, $this->request( [ 'post_id' => (string) $post_id, 'nonce' => $this->nonce() ] )['post']->ID );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
+
+		$this->assertSame( 'm_chart_permission', $this->request( [ 'post_id' => $post_id, 'nonce' => $this->nonce() ] )->get_error_code() );
+		$this->assertSame( 'Permission error', $this->request( [ 'post_id' => $post_id, 'nonce' => $this->nonce() ] )->get_error_message() );
+	}
+
+	public function test_a_chart_that_has_not_been_saved_yet_needs_a_user_who_could_make_one(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
+
+		foreach ( [ [], [ 'post_id' => '0' ], [ 'post_id' => '' ], [ 'post_id' => 'new' ] ] as $post ) {
+			$request = $this->request( $post + [ 'nonce' => $this->nonce() ] );
+
+			$this->assertIsArray( $request );
+			$this->assertSame( 0, $request['post']->ID, 'A stand-in for the chart that is not there yet' );
+			$this->assertSame( m_chart()->slug, $request['post']->post_type );
+		}
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+
+		$this->assertSame( 'm_chart_permission', $this->request( [ 'nonce' => $this->nonce() ] )->get_error_code() );
+	}
 }
