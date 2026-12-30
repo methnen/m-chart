@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T01:51:55+00:00\n"
+"POT-Creation-Date: 2026-12-30T20:37:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: m-chart\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: m-chart.php
 #: components/class-m-chart.php:362
-#: components/block-src/chart/edit.js:292
+#: components/block-src/chart/edit.js:297
 msgid "M Chart"
 msgstr ""
 
@@ -110,7 +110,7 @@ msgid "CNY"
 msgstr ""
 
 #: components/array-default-unit-terms.php:31
-#: components/settings-ui-src/tabs/AiTab.js:117
+#: components/settings-ui-src/tabs/AiTab.js:126
 msgid "Length"
 msgstr ""
 
@@ -179,7 +179,7 @@ msgid "Ounces"
 msgstr ""
 
 #: components/array-default-unit-terms.php:50
-#: components/class-m-chart.php:1588
+#: components/class-m-chart.php:1572
 #: components/settings-ui-src/utils/buildTabs.js:36
 msgid "Other"
 msgstr ""
@@ -230,41 +230,41 @@ msgstr ""
 msgid "CPM"
 msgstr ""
 
-#: components/class-m-chart-admin.php:125
+#: components/class-m-chart-admin.php:116
 #: components/templates/m-chart-settings.php:3
 msgid "M Chart Settings"
 msgstr ""
 
-#: components/class-m-chart-admin.php:126
+#: components/class-m-chart-admin.php:117
 msgid "Settings"
 msgstr ""
 
-#: components/class-m-chart-admin.php:195
+#: components/class-m-chart-admin.php:186
 msgid "Upgrade"
 msgstr ""
 
-#: components/class-m-chart-admin.php:224
+#: components/class-m-chart-admin.php:215
 msgid "Docs"
 msgstr ""
 
-#: components/class-m-chart-admin.php:439
+#: components/class-m-chart-admin.php:430
 msgid "General"
 msgstr ""
 
-#: components/class-m-chart-admin.php:443
+#: components/class-m-chart-admin.php:434
 msgid "Chart.js"
 msgstr ""
 
-#: components/class-m-chart-admin.php:447
+#: components/class-m-chart-admin.php:438
 msgid "AI Descriptions"
 msgstr ""
 
-#: components/class-m-chart-admin.php:711
+#: components/class-m-chart-admin.php:712
 msgid "Settings saved"
 msgstr ""
 
 #. translators: %d: number of Highcharts charts
-#: components/class-m-chart-admin.php:767
+#: components/class-m-chart-admin.php:768
 #, php-format
 msgid "The M Chart Highcharts Library is deprecated and will not receive further updates. You have %d chart built with it."
 msgid_plural "The M Chart Highcharts Library is deprecated and will not receive further updates. You have %d charts built with it."
@@ -272,233 +272,231 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of Highcharts charts
-#: components/class-m-chart-admin.php:780
+#: components/class-m-chart-admin.php:781
 #, php-format
 msgid "You have %d chart built with the Highcharts library, which is not active — that chart currently won't display. The M Chart Highcharts Library is deprecated and will not receive further updates."
 msgid_plural "You have %d charts built with the Highcharts library, which is not active — those charts currently won't display. The M Chart Highcharts Library is deprecated and will not receive further updates."
 msgstr[0] ""
 msgstr[1] ""
 
-#: components/class-m-chart-admin.php:793
+#: components/class-m-chart-admin.php:794
 msgid "You can migrate them to Chart.js with one click. The M Chart implementation of Chart.js now matches Highcharts feature-for-feature, supports additional chart types, works with M Chart Pro, is more performant, and isn't burdened by expensive commercial licensing requirements."
 msgstr ""
 
-#: components/class-m-chart-admin.php:798
+#: components/class-m-chart-admin.php:799
 msgid "Migrate charts to Chart.js"
 msgstr ""
 
-#: components/class-m-chart-admin.php:800
+#: components/class-m-chart-admin.php:801
 msgid "Dismiss"
 msgstr ""
 
-#: components/class-m-chart-admin.php:802
+#: components/class-m-chart-admin.php:803
 msgid "or install the M Chart Highcharts Library plugin"
 msgstr ""
 
-#: components/class-m-chart-admin.php:818
-#: components/class-m-chart-admin.php:906
-#: components/class-m-chart-admin.php:1930
+#: components/class-m-chart-admin.php:819
+#: components/class-m-chart-admin.php:907
 #: components/class-m-chart-admin.php:1935
+#: components/class-m-chart-admin.php:1945
 msgid "Permission error"
 msgstr ""
 
 #. translators: %d: number of migrated charts
-#: components/class-m-chart-admin.php:961
+#: components/class-m-chart-admin.php:962
 #, php-format
 msgid "Migrated %d chart to Chart.js. Chart images will refresh the next time each chart is saved."
 msgid_plural "Migrated %d charts to Chart.js. Chart images will refresh the next time each chart is saved."
 msgstr[0] ""
 msgstr[1] ""
 
-#: components/class-m-chart-admin.php:1275
+#: components/class-m-chart-admin.php:1269
 msgid "Data"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1285
+#: components/class-m-chart-admin.php:1279
 #: components/class-m-chart.php:365
-#: components/block-src/chart/edit.js:246
+#: components/block-src/chart/edit.js:251
 msgid "Chart"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1299
-#: components/class-m-chart-admin.php:1330
+#: components/class-m-chart-admin.php:1293
+#: components/class-m-chart-admin.php:1324
 msgid "Chart Description"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1332
+#: components/class-m-chart-admin.php:1326
 msgid "A short sentence or paragraph of text describing the chart for visitors who are unable to see it"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1411
+#: components/class-m-chart-admin.php:1405
 msgid "Library not found"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1453
+#: components/class-m-chart-admin.php:1447
 #: components/admin-ui-src/components/TypeAndThemeRow.js:103
 msgid "Type"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1456
+#: components/class-m-chart-admin.php:1450
 msgid "Library"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1675
-#: components/class-m-chart-admin.php:1687
+#: components/class-m-chart-admin.php:1701
 msgid "Wrong post type"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1682
-#: components/class-m-chart-admin.php:1918
-msgid "Invalid nonce"
-msgstr ""
-
-#: components/class-m-chart-admin.php:1692
+#: components/class-m-chart-admin.php:1706
 msgid "No file to import"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1697
+#: components/class-m-chart-admin.php:1711
 msgid "File upload error"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1701
+#: components/class-m-chart-admin.php:1715
 msgid "Invalid upload"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1712
+#: components/class-m-chart-admin.php:1726
 msgid "Only CSV files can be imported"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1719
+#: components/class-m-chart-admin.php:1733
 msgid "File path not found"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1724
+#: components/class-m-chart-admin.php:1738
 msgid "CSV file too large (max 2MB)"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1730
+#: components/class-m-chart-admin.php:1744
 msgid "CSV file was empty"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1778
+#: components/class-m-chart-admin.php:1788
 msgid "Unauthorized access"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1778
+#: components/class-m-chart-admin.php:1788
 msgid "You do not have permission to do that"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1926
+#: components/class-m-chart-admin.php:1927
+msgid "Invalid nonce"
+msgstr ""
+
+#: components/class-m-chart-admin.php:1941
 msgid "Invalid post"
 msgstr ""
 
-#: components/class-m-chart-admin.php:1950
-#: components/class-m-chart-admin.php:1957
+#: components/class-m-chart-admin.php:1981
+#: components/class-m-chart-admin.php:1988
 msgid "Invalid library"
 msgstr ""
 
-#: components/class-m-chart-ai.php:264
+#: components/class-m-chart-ai.php:289
 msgid "General audience"
 msgstr ""
 
-#: components/class-m-chart-ai.php:265
+#: components/class-m-chart-ai.php:290
 msgid "Plain language at about an 8th grade reading level, with short sentences and specialist terms explained"
 msgstr ""
 
-#: components/class-m-chart-ai.php:269
+#: components/class-m-chart-ai.php:294
 msgid "Simple language"
 msgstr ""
 
-#: components/class-m-chart-ai.php:270
+#: components/class-m-chart-ai.php:295
 msgid "Very simple language at about a 5th grade reading level, with everyday words and round numbers"
 msgstr ""
 
-#: components/class-m-chart-ai.php:274
+#: components/class-m-chart-ai.php:299
 msgid "Expert"
 msgstr ""
 
-#: components/class-m-chart-ai.php:275
+#: components/class-m-chart-ai.php:300
 msgid "The chart's own terms and exact figures, with no basic concepts explained"
 msgstr ""
 
-#: components/class-m-chart-ai.php:299
+#: components/class-m-chart-ai.php:324
 msgid "Brief"
 msgstr ""
 
-#: components/class-m-chart-ai.php:300
+#: components/class-m-chart-ai.php:325
 msgid "One sentence of up to 30 words"
 msgstr ""
 
-#: components/class-m-chart-ai.php:304
+#: components/class-m-chart-ai.php:329
 msgid "Standard"
 msgstr ""
 
-#: components/class-m-chart-ai.php:305
+#: components/class-m-chart-ai.php:330
 msgid "Two or three sentences, about 50 to 70 words in all"
 msgstr ""
 
-#: components/class-m-chart-ai.php:309
+#: components/class-m-chart-ai.php:334
 msgid "Detailed"
 msgstr ""
 
-#: components/class-m-chart-ai.php:310
+#: components/class-m-chart-ai.php:335
 msgid "A short paragraph of four to six sentences, up to 150 words"
 msgstr ""
 
-#: components/class-m-chart-ai.php:564
+#: components/class-m-chart-ai.php:573
 msgid "This chart has no data to describe yet"
 msgstr ""
 
-#: components/class-m-chart-ai.php:589
+#: components/class-m-chart-ai.php:598
 msgid "The AI model returned an empty description, try again"
 msgstr ""
 
-#: components/class-m-chart-ai.php:612
+#: components/class-m-chart-ai.php:621
 msgid "No AI model is set up on this site"
 msgstr ""
 
-#: components/class-m-chart-ai.php:690
+#: components/class-m-chart-ai.php:696
 msgid "AI features are turned off on this site"
 msgstr ""
 
-#: components/class-m-chart-ai.php:694
+#: components/class-m-chart-ai.php:700
 msgid "The AI provider could not be reached, try again in a moment"
 msgstr ""
 
-#: components/class-m-chart-ai.php:698
+#: components/class-m-chart-ai.php:704
 msgid "This chart has more data than the AI model can read"
 msgstr ""
 
-#: components/class-m-chart-ai.php:702
+#: components/class-m-chart-ai.php:708
 msgid "The AI provider had a problem, try again in a moment"
 msgstr ""
 
-#: components/class-m-chart-ai.php:706
+#: components/class-m-chart-ai.php:712
 msgid "The AI provider turned the request down, check its API key under Settings > Connectors"
 msgstr ""
 
-#: components/class-m-chart-ai.php:710
+#: components/class-m-chart-ai.php:716
 msgid "The AI provider is limiting requests right now, try again in a moment"
 msgstr ""
 
 #. translators: %s is the error message from the AI provider
 #. translators: %s: the underlying error message
-#: components/class-m-chart-ai.php:714
-#: components/admin-ui-src/components/DescriptionGenerator.js:223
+#: components/class-m-chart-ai.php:720
+#: components/admin-ui-src/components/DescriptionGenerator.js:229
 #, php-format,js-format
 msgid "The description could not be generated: %s"
 msgstr ""
 
-#: components/class-m-chart-ai.php:1054
+#: components/class-m-chart-ai.php:1073
 msgid "The description could not be generated after several tries"
 msgstr ""
 
-#: components/class-m-chart-ai.php:1318
+#: components/class-m-chart-ai.php:1345
 msgid "Generate Descriptions"
 msgstr ""
 
 #. translators: %d: number of charts
-#: components/class-m-chart-ai.php:1399
+#: components/class-m-chart-ai.php:1426
 #, php-format
 msgid "%d chart queued for a description, it will appear in the next few minutes."
 msgid_plural "%d charts queued for descriptions, they will appear over the next few minutes."
@@ -506,7 +504,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of charts
-#: components/class-m-chart-ai.php:1412
+#: components/class-m-chart-ai.php:1439
 #, php-format
 msgid "%d chart was left alone because it already has an excerpt."
 msgid_plural "%d charts were left alone because they already have an excerpt."
@@ -514,24 +512,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of charts
-#: components/class-m-chart-ai.php:1425
+#: components/class-m-chart-ai.php:1452
 #, php-format
 msgid "%d chart was skipped: it is password protected, is not drawn by Chart.js, or you cannot edit it."
 msgid_plural "%d charts were skipped: they are password protected, are not drawn by Chart.js, or you cannot edit them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: components/class-m-chart-ai.php:1468
+#: components/class-m-chart-ai.php:1495
 msgid "Description queued"
 msgstr ""
 
-#: components/class-m-chart-ai.php:1471
+#: components/class-m-chart-ai.php:1498
 msgid "Description failed"
 msgstr ""
 
-#: components/class-m-chart-block.php:186
-#: components/class-m-chart-block.php:191
-#: components/class-m-chart.php:1706
+#: components/class-m-chart-block.php:188
+#: components/class-m-chart-block.php:193
+#: components/class-m-chart.php:1690
 msgid "Chart not found"
 msgstr ""
 
@@ -612,7 +610,7 @@ msgid "Euler"
 msgstr ""
 
 #. translators: 1: the number of cells in the CSV, 2: the most cells allowed
-#: components/class-m-chart-parse.php:626
+#: components/class-m-chart-parse.php:619
 #, php-format
 msgid "The CSV is too large: %1$s cells, the limit is %2$s"
 msgstr ""
@@ -723,27 +721,27 @@ msgstr ""
 msgid "Chart Unit Name"
 msgstr ""
 
-#: components/class-m-chart.php:1705
+#: components/class-m-chart.php:1689
 msgid "The chart could not be found"
 msgstr ""
 
-#: components/class-m-chart.php:1715
+#: components/class-m-chart.php:1699
 msgid "Embeds of this type are not enabled"
 msgstr ""
 
-#: components/class-m-chart.php:1716
+#: components/class-m-chart.php:1700
 msgid "Embeds disabled"
 msgstr ""
 
-#: components/class-m-chart.php:1725
+#: components/class-m-chart.php:1709
 msgid "This chart is password protected"
 msgstr ""
 
-#: components/class-m-chart.php:1726
+#: components/class-m-chart.php:1710
 msgid "Chart is password protected"
 msgstr ""
 
-#: components/class-m-chart.php:2220
+#: components/class-m-chart.php:2224
 msgid "Source:"
 msgstr ""
 
@@ -765,25 +763,25 @@ msgid "Learn More"
 msgstr ""
 
 #. translators: %s is the chart type (line, bar, pie, etc)
-#: components/templates/chartjs-chart.php:57
+#: components/templates/chartjs-chart.php:65
 #, php-format
 msgid "%s chart."
 msgstr ""
 
 #. translators: %s is the chart's data source name
-#: components/templates/chartjs-chart.php:65
+#: components/templates/chartjs-chart.php:73
 #, php-format
 msgid "Source: %s."
 msgstr ""
 
 #. translators: %d is the number of data tables
-#: components/templates/chartjs-chart.php:75
+#: components/templates/chartjs-chart.php:83
 #, php-format
 msgid "%d data tables follow."
 msgstr ""
 
 #. translators: 1: number of rows 2: number of columns
-#: components/templates/chartjs-chart.php:97
+#: components/templates/chartjs-chart.php:92
 #, php-format
 msgid "Data table with %1$d rows and %2$d columns follows."
 msgstr ""
@@ -901,45 +899,45 @@ msgstr ""
 msgid "Generating description"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:210
+#: components/admin-ui-src/components/DescriptionGenerator.js:216
 msgid "The description could not be generated"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:219
+#: components/admin-ui-src/components/DescriptionGenerator.js:225
 msgid "Description generated and placed in the excerpt field"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:240
+#: components/admin-ui-src/components/DescriptionGenerator.js:249
 msgid "Regenerate Description"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:240
+#: components/admin-ui-src/components/DescriptionGenerator.js:249
 msgid "Generate Description"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:244
+#: components/admin-ui-src/components/DescriptionGenerator.js:253
 msgid "Generating…"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:252
+#: components/admin-ui-src/components/DescriptionGenerator.js:261
 msgid "Generate a description with AI"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:260
+#: components/admin-ui-src/components/DescriptionGenerator.js:269
 msgid "AI Model Instructions"
 msgstr ""
 
 #. translators: %s: the name of an AI model, or "the AI model" when it isn't known
-#: components/admin-ui-src/components/DescriptionGenerator.js:263
+#: components/admin-ui-src/components/DescriptionGenerator.js:272
 #, js-format
 msgid "Additional instructions for %s when generating the description (e.g. focus on the last five years)"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:264
+#: components/admin-ui-src/components/DescriptionGenerator.js:273
 msgid "the AI model"
 msgstr ""
 
-#: components/admin-ui-src/components/DescriptionGenerator.js:284
+#: components/admin-ui-src/components/DescriptionGenerator.js:293
 msgid "Edit AI Model Instructions"
 msgstr ""
 
@@ -1018,29 +1016,29 @@ msgstr ""
 msgid "New sheet added"
 msgstr ""
 
-#: components/admin-ui-src/components/SheetTabs.js:86
+#: components/admin-ui-src/components/SheetTabs.js:90
 msgid "Spreadsheet sheets"
 msgstr ""
 
-#: components/admin-ui-src/components/SheetTabs.js:94
+#: components/admin-ui-src/components/SheetTabs.js:98
 msgid "Add Sheet"
 msgstr ""
 
 #. translators: %d: the sheet's 1-based ordinal (e.g. "Sheet 2")
-#: components/admin-ui-src/components/SheetTabs.js:106
+#: components/admin-ui-src/components/SheetTabs.js:110
 #, js-format
 msgid "Sheet %d"
 msgstr ""
 
-#: components/admin-ui-src/components/ShortcodeAndImageRow.js:17
+#: components/admin-ui-src/components/ShortcodeAndImageRow.js:18
 msgid "Image generation is disabled"
 msgstr ""
 
-#: components/admin-ui-src/components/ShortcodeAndImageRow.js:18
+#: components/admin-ui-src/components/ShortcodeAndImageRow.js:19
 msgid "Save/Update this post to generate the image version"
 msgstr ""
 
-#: components/admin-ui-src/components/ShortcodeAndImageRow.js:25
+#: components/admin-ui-src/components/ShortcodeAndImageRow.js:26
 msgid "Shortcode copied to clipboard"
 msgstr ""
 
@@ -1057,11 +1055,12 @@ msgid "Copy"
 msgstr ""
 
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:52
-#: components/block-src/chart/edit.js:247
+#: components/block-src/chart/edit.js:252
 msgid "Image"
 msgstr ""
 
 #: components/admin-ui-src/components/ShortcodeAndImageRow.js:72
+#: components/settings-ui-src/tabs/AiTab.js:83
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -1114,61 +1113,61 @@ msgid "Chart image generated"
 msgstr ""
 
 #. translators: %s: the chart's title
-#: components/block-src/chart/edit.js:201
+#: components/block-src/chart/edit.js:206
 #, js-format
 msgid "Select chart: %s"
 msgstr ""
 
-#: components/block-src/chart/edit.js:241
+#: components/block-src/chart/edit.js:246
 msgid "Display settings"
 msgstr ""
 
-#: components/block-src/chart/edit.js:243
+#: components/block-src/chart/edit.js:248
 msgid "Show"
 msgstr ""
 
-#: components/block-src/chart/edit.js:248
+#: components/block-src/chart/edit.js:253
 msgid "Table"
 msgstr ""
 
-#: components/block-src/chart/edit.js:258
+#: components/block-src/chart/edit.js:263
 msgid "New chart"
 msgstr ""
 
-#: components/block-src/chart/edit.js:262
+#: components/block-src/chart/edit.js:267
 msgid "Edit chart"
 msgstr ""
 
-#: components/block-src/chart/edit.js:263
+#: components/block-src/chart/edit.js:268
 msgid "Replace"
 msgstr ""
 
-#: components/block-src/chart/edit.js:303
-#: components/block-src/chart/edit.js:335
+#: components/block-src/chart/edit.js:308
+#: components/block-src/chart/edit.js:342
 msgid "No charts found"
 msgstr ""
 
-#: components/block-src/chart/edit.js:306
+#: components/block-src/chart/edit.js:312
 msgid "Create a new chart"
 msgstr ""
 
-#: components/block-src/chart/edit.js:319
+#: components/block-src/chart/edit.js:326
 msgid "Search by title"
 msgstr ""
 
 #. translators: %d: number of charts found
-#: components/block-src/chart/edit.js:326
+#: components/block-src/chart/edit.js:333
 #, js-format
 msgid "%d chart found"
 msgid_plural "%d charts found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: components/block-src/chart/edit.js:332
+#: components/block-src/chart/edit.js:339
 msgid "There was a problem loading charts"
 msgstr ""
 
-#: components/block-src/chart/edit.js:349
+#: components/block-src/chart/edit.js:356
 msgid "Load more results"
 msgstr ""
 
@@ -1176,69 +1175,69 @@ msgstr ""
 msgid "Save Changes"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:23
+#: components/settings-ui-src/tabs/AiTab.js:24
 msgid "Let WordPress choose"
 msgstr ""
 
 #. translators: %s: the ID of an AI model
-#: components/settings-ui-src/tabs/AiTab.js:38
+#: components/settings-ui-src/tabs/AiTab.js:39
 #, js-format
 msgid "%s (not offered at the moment)"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:62
-msgid "M Chart can have an AI model write the description of a chart that screen readers read out. This needs WordPress 7.0 or later and an AI provider set up under Settings > Connectors."
-msgstr ""
-
-#: components/settings-ui-src/tabs/AiTab.js:66
-msgid "Set up a connector"
-msgstr ""
-
-#: components/settings-ui-src/tabs/AiTab.js:91
+#: components/settings-ui-src/tabs/AiTab.js:65
 msgid "Descriptions of your charts and data automatically written by the AI provider of your choice set up in <a>Connectors</a> so every chart is accessible:"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:102
+#: components/settings-ui-src/tabs/AiTab.js:82
+msgid "Set up a Connector"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:88
+msgid "This feature requires WordPress 7.0 or later"
+msgstr ""
+
+#: components/settings-ui-src/tabs/AiTab.js:111
 msgid "Audience"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:112
+#: components/settings-ui-src/tabs/AiTab.js:121
 msgid "Readers' Field"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:113
+#: components/settings-ui-src/tabs/AiTab.js:122
 msgid "The field your readers work in, for example \"public health\" or \"commercial real estate\". Leave empty when it varies from chart to chart."
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:120
+#: components/settings-ui-src/tabs/AiTab.js:129
 msgid "A screen reader reads the description in one go, shorter is easier to follow. The full data table is always available after it."
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:126
+#: components/settings-ui-src/tabs/AiTab.js:135
 msgid "Extra Instructions"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:127
+#: components/settings-ui-src/tabs/AiTab.js:136
 msgid "Optional guidance added to every description, for example \"Use British spelling\" or \"Always name the most recent year\""
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:131
+#: components/settings-ui-src/tabs/AiTab.js:140
 msgid "On Publish"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:132
+#: components/settings-ui-src/tabs/AiTab.js:141
 msgid "Automatically generate a description when a chart is published"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:133
+#: components/settings-ui-src/tabs/AiTab.js:142
 msgid "Generation is done in the background and becomes available as soon as it's finished"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:137
+#: components/settings-ui-src/tabs/AiTab.js:146
 msgid "Preferred Model"
 msgstr ""
 
-#: components/settings-ui-src/tabs/AiTab.js:139
+#: components/settings-ui-src/tabs/AiTab.js:148
 msgid "A small, inexpensive model is generally plenty; WordPress will choose another if the one being used becomes unavailable"
 msgstr ""
 
