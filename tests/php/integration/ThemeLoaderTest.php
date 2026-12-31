@@ -64,4 +64,46 @@ final class ThemeLoaderTest extends WP_UnitTestCase {
 			$this->assertContains( $bundled, $slugs );
 		}
 	}
+
+	public static function bundled_themes(): array {
+		return [
+			'M Chart'          => [ '_default' ],
+			'Chart.js'         => [ 'chartjs' ],
+			'Chart.js 3.x'     => [ 'chartjs-v3' ],
+			'Color Blind Safe' => [ 'color-blind-safe' ],
+			'Highcharts 4.x'   => [ 'highcharts-v4' ],
+		];
+	}
+
+	/**
+	 * @dataProvider bundled_themes
+	 */
+	public function test_a_bundled_theme_draws_its_points_with_the_default_styles( string $theme ): void {
+		$editor_id = self::factory()->user->create( [ 'role' => 'editor' ] );
+
+		wp_set_current_user( $editor_id );
+
+		$post_id = self::factory()->post->create( [ 'post_type' => m_chart()->slug, 'post_status' => 'publish', 'post_author' => $editor_id ] );
+
+		m_chart()->update_post_meta( $post_id, [
+			'library'   => 'chartjs',
+			'type'      => 'line',
+			'parse_in'  => 'rows',
+			'theme'     => $theme,
+			// More series than there are styles, the styles start over
+			'data'      => [ 'sets' => [ [ [ '', 'a', 'b' ], [ 'One', 1, 2 ], [ 'Two', 2, 3 ], [ 'Three', 3, 4 ], [ 'Four', 4, 5 ], [ 'Five', 5, 6 ], [ 'Six', 6, 7 ] ] ] ],
+			'set_names' => [ 'Sheet 1' ],
+			'height'    => 400,
+		] );
+
+		$datasets = m_chart()->library( 'chartjs' )->get_chart_args_for_meta( $post_id, m_chart()->get_post_meta( $post_id ) )['data']['datasets'];
+		$defaults = M_Chart_Chartjs::get_points_defaults();
+
+		$this->assertCount( 6, $datasets );
+
+		foreach ( $datasets as $index => $dataset ) {
+			// The defaults come with hover and hit targets large enough to land on
+			$this->assertSame( $defaults[ $index % count( $defaults ) ], $dataset['elements'], "series {$index} of the {$theme} theme" );
+		}
+	}
 }

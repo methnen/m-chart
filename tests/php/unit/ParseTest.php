@@ -337,4 +337,49 @@ final class ParseTest extends TestCase {
 		$this->assertSame( 1e300, $this->parser->clean_data_point( $big ) );
 		$this->assertSame( 1e300, $this->parser->parse_data_point( $big )->value );
 	}
+
+	public function test_empty_rows_are_dropped_wherever_they_are(): void {
+		$sheet = [
+			[ '', 'Jan', 'Feb', '' ],
+			[ '', '', '', '' ],
+			[ 'Dill', 3, 0, '' ],
+			[ ' ', "\t", '', '' ],
+			[ 'Kraut', '', '', '' ],
+			[],
+			[ '', '', '', '' ],
+		];
+
+		$this->assertSame(
+			[
+				[ '', 'Jan', 'Feb', '' ],
+				// A zero is a value
+				[ 'Dill', 3, 0, '' ],
+				[ 'Kraut', '', '', '' ],
+			],
+			M_Chart_Parse::strip_empty_rows( $sheet ),
+			'The rows that hold something, in order and numbered from 0, with their cells as they were'
+		);
+	}
+
+	public function test_only_rows_are_rows(): void {
+		$this->assertSame( [ [ 'Dill', 3 ] ], M_Chart_Parse::strip_empty_rows( [ 'stray', null, 7, [ 'Dill', 3 ], [ null, null ] ] ) );
+		$this->assertSame( [], M_Chart_Parse::strip_empty_rows( [] ) );
+	}
+
+	public function test_a_sheet_is_as_wide_as_its_widest_row_of_real_data(): void {
+		$this->assertSame( 3, M_Chart_Parse::effective_max_columns( [
+			[ '', 'Jan', '', '', '' ],
+			[ 'Dill', '', 4, ' ', '' ],
+			[ '', '', '', '', '' ],
+		] ) );
+
+		// A column with nothing in it still counts when there is data to its right
+		$this->assertSame( 3, M_Chart_Parse::effective_max_columns( [ [ 'Dill', '', 5 ] ] ) );
+
+		// Rows of different lengths, a cell that isn't there and something that isn't a row
+		$this->assertSame( 2, M_Chart_Parse::effective_max_columns( [ [ 'Dill' ], [], 'stray', [ 'Kraut', 0, null ] ] ) );
+
+		$this->assertSame( 0, M_Chart_Parse::effective_max_columns( [ [ '', ' ' ], [] ] ) );
+		$this->assertSame( 0, M_Chart_Parse::effective_max_columns( [] ) );
+	}
 }

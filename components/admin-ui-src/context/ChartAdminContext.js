@@ -141,6 +141,16 @@ const initialState = {
 	chartTypes:      m_chart_admin.chart_types        || {},
 	multiSheetTypes: m_chart_admin.multi_sheet_types  || [],
 	heightRange:     m_chart_admin.height_range       || { min: 300, max: 1500 },
+
+	// AI descriptions: whether the site can generate them, the instructions the chart is described with (its own, or the
+	// Extra Instructions setting), the name of the model they are for, and what the queue said if it failed to write a
+	// description for this chart
+	ai: {
+		available:    !! m_chart_admin.ai?.available,
+		instructions: m_chart_admin.ai?.instructions || '',
+		model:        m_chart_admin.ai?.model || '',
+		error:        m_chart_admin.ai?.error || '',
+	},
 };
 
 export function reducer( state, action ) {

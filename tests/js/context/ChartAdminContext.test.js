@@ -436,3 +436,60 @@ describe( 'REPLACE_SHEETS', () => {
 		expect( next.activeSheet ).toBe( 0 );
 	} );
 } );
+
+describe( 'AI description state', () => {
+	test( 'the reducer never touches it', () => {
+		const state = { ...baseState, ai: { available: true, error: 'Failed' } };
+
+		expect( reducer( state, { type: 'SET_POST_META', payload: { type: 'bar' } } ).ai ).toBe( state.ai );
+	} );
+
+	test( 'an editor that was told nothing about AI treats it as unavailable', () => {
+		let state;
+
+		function Capture() {
+			( { state } = useChartAdmin() );
+
+			return null;
+		}
+
+		render( <ChartAdminProvider><Capture /></ChartAdminProvider> );
+
+		expect( state.ai ).toEqual( { available: false, instructions: '', model: '', error: '' } );
+	} );
+
+	test( 'what the site says about AI reaches the editor, the chart\'s instructions and the model\'s name included', () => {
+		const told = global.m_chart_admin.ai;
+		let state;
+
+		global.m_chart_admin.ai = { available: true, instructions: 'Use British spelling', model: 'Claude Haiku 5.5', error: 'Failed' };
+
+		try {
+			// The page data is read when the module loads, so the module is loaded afresh
+			// That copy comes with a React of its own, which is why it is rendered by a renderer loaded alongside it
+			jest.isolateModules( () => {
+				const context = require( '../../../components/admin-ui-src/context/ChartAdminContext' );
+				// React itself, the copy the fresh module got: @wordpress/element has no act to hand out
+				// eslint-disable-next-line import/no-extraneous-dependencies
+				const { createRoot } = require( 'react-dom/client' );
+				// eslint-disable-next-line import/no-extraneous-dependencies
+				const { act: actAlongside } = require( 'react' );
+
+				function Capture() {
+					( { state } = context.useChartAdmin() );
+
+					return null;
+				}
+
+				const root = createRoot( document.createElement( 'div' ) );
+
+				actAlongside( () => root.render( <context.ChartAdminProvider><Capture /></context.ChartAdminProvider> ) );
+				actAlongside( () => root.unmount() );
+			} );
+		} finally {
+			global.m_chart_admin.ai = told;
+		}
+
+		expect( state.ai ).toEqual( { available: true, instructions: 'Use British spelling', model: 'Claude Haiku 5.5', error: 'Failed' } );
+	} );
+} );

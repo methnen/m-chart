@@ -48,6 +48,7 @@ const PAGE_SIZE = 9;
 
 const OPTIONS = {
 	siteurl:         SITE_URL,
+	admin_url:       `${ SITE_URL }/wp-admin/`,
 	image_support:   true,
 	posts_available: true,
 };
@@ -356,6 +357,32 @@ describe( 'M Chart block loading the picker', () => {
 		expect( openWindow ).toHaveBeenCalledWith( `${ SITE_URL }/wp-admin/post-new.php?post_type=m-chart`, '_blank' );
 		expect( within( toolbar ).queryByRole( 'button', { name: 'Edit chart' } ) ).toBeNull();
 		expect( within( toolbar ).queryByRole( 'button', { name: 'Replace' } ) ).toBeNull();
+	} );
+
+	test( 'links to wp-admin at the address WordPress gives, which is not always the site address with /wp-admin on the end', async () => {
+		mockSite( { options: { ...OPTIONS, admin_url: 'https://admin.example.org/dashboard/' } } );
+
+		await renderPicker();
+
+		fireEvent.click( within( screen.getByRole( 'toolbar', { name: 'Block tools' } ) ).getByRole( 'button', { name: 'New chart' } ) );
+
+		expect( openWindow ).toHaveBeenCalledWith( 'https://admin.example.org/dashboard/post-new.php?post_type=m-chart', '_blank' );
+	} );
+
+	test( 'New chart goes nowhere until the address of wp-admin has arrived', async () => {
+		// The options never arrive
+		mockSite( { options: new Promise( () => {} ) } );
+
+		renderBlock();
+
+		const button = await within( await screen.findByRole( 'toolbar', { name: 'Block tools' } ) ).findByRole( 'button', { name: 'New chart' } );
+
+		// Still there for a keyboard to land on, and says that it does nothing yet
+		expect( button ).toHaveAttribute( 'aria-disabled', 'true' );
+
+		fireEvent.click( button );
+
+		expect( openWindow ).not.toHaveBeenCalled();
 	} );
 
 	test( 'has no display setting until a chart is selected', async () => {

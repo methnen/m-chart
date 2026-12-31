@@ -25,6 +25,28 @@
 	}
 }
 
+// The hover of a button that takes something away: red, on a faint red disc
+@mixin destructive-hover {
+	color: $wp-admin-alert-red;
+	background-color: color-mix( in srgb, var( --m-chart-alert-error ) 8%, transparent );
+	border-radius: 25px;
+}
+
+// Every chart type, in the order of M_Chart_Chartjs::$type_options
+// Each has an icon in images/types that is named after it
+$chart-types: line, spline, area, column, stacked-column, bar, stacked-bar, pie, doughnut, scatter, bubble, radar, radar-area, polar, treemap, boxplot, violin, venn, euler;
+
+// The icon of every chart type, for an element that carries the type as a class
+// $images is the path of the images folder as seen from the stylesheet the rules end up in
+// $part is the pseudo element the icon is the background of
+@mixin chart-type-icons( $images, $part: '::after' ) {
+	@each $type in $chart-types {
+		&.#{$type}#{$part} {
+			background-image: url( '#{$images}/types/#{$type}.svg' );
+		}
+	}
+}
+
 $rem-base: 16;
 
 @function rem-calc( $values, $base-value: $rem-base ) {
@@ -46,7 +68,9 @@ $rem-base: 16;
 }
 
 // m-chart's design tokens, exposed as CSS custom properties so library plugins and theme authors can override our look without recompiling SASS
-// Only --m-chart-accent chains through to a WordPress custom property (the admin theme color, which is the one var() WP reliably emits on :root)
+// Only --m-chart-accent asks for a WordPress custom property (the admin theme color)
+// It does not follow an admin color scheme: WordPress sets the scheme's color on the body, a property on :root is worked out before that value can reach it
+// So it holds the default blue unless something sets it, $wp-admin-accent further down is what follows the scheme
 // The rest hold hex defaults because @wordpress/components inlines its gray/foreground/alert palette at build time
 // These aren't exposed as usable custom properties at runtime
 // If WP ever publishes more :root-level tokens, swap the hex for var( --wp-…, #fallback ) one line at a time
@@ -73,12 +97,12 @@ $wp-admin-black:                     var( --m-chart-text );
 $wp-admin-border-color:              var( --m-chart-border );
 $wp-admin-meta-border-color:         var( --m-chart-border-strong );
 $wp-admin-dark-background-color:     var( --m-chart-bg-sectioned );
-$wp-admin-icon-color:                var( --m-chart-icon );
 $wp-admin-description-color:         var( --m-chart-text-muted );
-$wp-admin-inactive-text-color:       var( --m-chart-text-inactive );
-$wp-admin-inactive-icon-color:       var( --m-chart-icon-inactive );
-$wp-admin-outline-button-hover-blue: color-mix(in srgb, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9)) 4%, #fff);
-$wp-admin-alert-green:               var( --m-chart-alert-success );
-$wp-admin-alert-yellow:              var( --m-chart-alert-warning );
 $wp-admin-alert-red:                 var( --m-chart-alert-error );
 $m-chart-disabled-button:            var( --m-chart-disabled );
+
+// The accent color of the admin, the way WordPress' own components ask for it
+// Read where it is used and not through --m-chart-accent: WordPress sets the color scheme on the body,
+// and a custom property on :root is worked out before the body's value can reach it
+$wp-admin-accent:                    var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+$wp-admin-outline-button-hover-blue: color-mix(in srgb, $wp-admin-accent 4%, #fff);

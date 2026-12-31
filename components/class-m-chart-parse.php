@@ -185,11 +185,13 @@ class M_Chart_Parse {
 	 * Rightmost non-empty cell index + 1, taken as a max over all rows
 	 * Trailing empty cells (typical of Jspreadsheet's minDimensions padding) don't count
 	 *
+	 * Public so that everything that needs to know how wide a sheet really is asks here
+	 *
 	 * @param array $data the raw two-dimensional data array
 	 *
 	 * @return int
 	 */
-	private static function effective_max_columns( array $data ): int {
+	public static function effective_max_columns( array $data ): int {
 		$max = 0;
 
 		foreach ( $data as $row ) {
@@ -240,6 +242,35 @@ class M_Chart_Parse {
 	}
 
 	/**
+	 * A sheet without the rows that hold nothing
+	 * Empty rows are what Jspreadsheet pads a sheet with, and what is left between two blocks of data
+	 * Anything in the sheet that isn't a row goes as well
+	 *
+	 * @param array $data the raw two-dimensional data array
+	 *
+	 * @return array the rows that hold at least one non-empty cell, numbered from 0
+	 */
+	public static function strip_empty_rows( array $data ): array {
+		$rows = [];
+
+		foreach ( $data as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			foreach ( $row as $cell ) {
+				if ( '' !== trim( (string) ( $cell ?? '' ) ) ) {
+					$rows[] = $row;
+
+					break;
+				}
+			}
+		}
+
+		return $rows;
+	}
+
+	/**
 	 * Helper function cleans data point values
 	 *
 	 * @param mixed $data_point a data point that may need to be cleaned or typed as an int
@@ -247,19 +278,18 @@ class M_Chart_Parse {
 	 * @return float|string a float of the cleaned data point or string if the cleaned value was not numeric
 	 */
 	public function clean_data_point( mixed $data_point ): float|string {
-		$data_point = trim( (string) $data_point );
+		return self::plain_value( $this->parse_data_point( $data_point ) );
+	}
 
-		if ( preg_match( '/-?\d[\d,]*(?:\.\d+)?/', $data_point, $matches ) ) {
-			$number = floatval( str_replace( ',', '', $matches[0] ) );
-
-			// A run of several hundred digits overflows to INF, which can't be JSON encoded and takes the whole chart down
-			// It isn't a number anyone can plot, so it is left as the text it was typed as
-			if ( is_finite( $number ) ) {
-				return $number;
-			}
-		}
-
-		return $data_point;
+	/**
+	 * A parsed data point without its prefix and suffix: the number when it holds one, otherwise the text of the cell
+	 *
+	 * @param M_Chart_Parsed_Data_Point $point a parsed data point
+	 *
+	 * @return float|string
+	 */
+	private static function plain_value( M_Chart_Parsed_Data_Point $point ): float|string {
+		return $point->is_numeric() ? $point->value : $point->text;
 	}
 
 	/**
@@ -279,7 +309,8 @@ class M_Chart_Parse {
 			$offset = $matches[1][1];
 			$value  = floatval( str_replace( ',', '', $number ) );
 
-			// See clean_data_point(), a number too large to be a float stays text
+			// A run of several hundred digits overflows to INF, which can't be JSON encoded and takes the whole chart down
+			// It isn't a number anyone can plot, so it is left as the text it was typed as
 			if ( is_finite( $value ) ) {
 				return M_Chart_Parsed_Data_Point::numeric(
 					$value,
@@ -330,9 +361,9 @@ class M_Chart_Parse {
 		if ( self::PARSE_ROWS == $this->parse_in && self::LABELS_FIRST_COLUMN == $this->value_labels_position ) {
 			[ $set_data_array, $raw_data_array ] = $this->collect_rows_first_column();
 		} elseif ( self::PARSE_ROWS == $this->parse_in && self::LABELS_BOTH == $this->value_labels_position ) {
-			[ $set_data_array, $raw_data_array ] = $this->collect_rows_both();
+			[ $set_data_array, $raw_data_array ] = $this->collect_both( false );
 		} elseif ( self::PARSE_COLUMNS == $this->parse_in && self::LABELS_BOTH == $this->value_labels_position ) {
-			[ $set_data_array, $raw_data_array ] = $this->collect_columns_both();
+			[ $set_data_array, $raw_data_array ] = $this->collect_both( true );
 		} else {
 			[ $set_data_array, $raw_data_array ] = $this->collect_default();
 		}
@@ -363,8 +394,10 @@ class M_Chart_Parse {
 					continue;
 				}
 
-				$set_data_array[] = $this->clean_data_point( $column );
-				$raw_data_array[] = $this->parse_data_point( $column );
+				$point = $this->parse_data_point( $column );
+
+				$set_data_array[] = self::plain_value( $point );
+				$raw_data_array[] = $point;
 			}
 		}
 
@@ -372,11 +405,15 @@ class M_Chart_Parse {
 	}
 
 	/**
-	 * Collects data when parsing rows with labels in both the first row and first column
+	 * Collects data when there are labels in both the first row and first column
+	 *
+	 * Parsed by rows a row is a set of data, parsed by columns a column is
+	 *
+	 * @param bool $by_columns whether the sheet is parsed by columns
 	 *
 	 * @return array {0: array, 1: array} Two-element array of [set_data, raw_data]
 	 */
-	private function collect_rows_both(): array {
+	private function collect_both( bool $by_columns ): array {
 		$set_data_array = [];
 		$raw_data_array = [];
 		$limit          = count( $this->data );
@@ -389,74 +426,28 @@ class M_Chart_Parse {
 			}
 
 			foreach ( $this->data[ $i ] as $c_key => $column ) {
-				if ( 0 != $c_key ) {
-					$data_point = $this->clean_data_point( $column );
-					$key        = $i - 1;
-
-					if ( ! isset( $this_sets[ $key ]['is_null'] ) ) {
-						$this_sets[ $key ]['is_null'] = true;
-					}
-
-					if ( is_numeric( $data_point ) ) {
-						$this_sets[ $key ]['is_null'] = false;
-					}
-
-					$this_sets[ $key ]['data'][] = $data_point;
-					$this_raw[ $key ][]          = $this->parse_data_point( $column );
-				}
-			}
-		}
-
-		foreach ( $this_sets as $key => $set ) {
-			if ( false == $set['is_null'] ) {
-				$set_data_array[ $key ] = $set['data'];
-				$raw_data_array[ $key ] = $this_raw[ $key ];
-			} else {
-				$this->dropped_sets[] = $key;
-			}
-		}
-
-		return [ $set_data_array, $raw_data_array ];
-	}
-
-	/**
-	 * Collects data when parsing columns with labels in both the first row and first column
-	 *
-	 * @return array {0: array, 1: array} Two-element array of [set_data, raw_data]
-	 */
-	private function collect_columns_both(): array {
-		$set_data_array = [];
-		$raw_data_array = [];
-		$limit          = count( $this->data );
-		$this_sets      = [];
-		$this_raw       = [];
-
-		for ( $i = 1; $i < $limit; $i++ ) {
-			if ( ! is_array( $this->data[ $i ] ) ) {
-				continue;
-			}
-
-			foreach ( $this->data[ $i ] as $key => $column ) {
-				if ( 0 == $key ) {
+				if ( 0 == $c_key ) {
 					continue;
 				}
 
-				$data_point = $this->clean_data_point( $column );
-				$a_key      = $key - 1;
+				$point      = $this->parse_data_point( $column );
+				$data_point = self::plain_value( $point );
+				$key        = ( $by_columns ? $c_key : $i ) - 1;
 
-				if ( ! isset( $this_sets[ $a_key ]['is_null'] ) ) {
-					$this_sets[ $a_key ]['is_null'] = true;
+				if ( ! isset( $this_sets[ $key ]['is_null'] ) ) {
+					$this_sets[ $key ]['is_null'] = true;
 				}
 
 				if ( is_numeric( $data_point ) ) {
-					$this_sets[ $a_key ]['is_null'] = false;
+					$this_sets[ $key ]['is_null'] = false;
 				}
 
-				$this_sets[ $a_key ]['data'][] = $data_point;
-				$this_raw[ $a_key ][]          = $this->parse_data_point( $column );
+				$this_sets[ $key ]['data'][] = $data_point;
+				$this_raw[ $key ][]          = $point;
 			}
 		}
 
+		// A set without a single number in it is left out
 		foreach ( $this_sets as $key => $set ) {
 			if ( false == $set['is_null'] ) {
 				$set_data_array[ $key ] = $set['data'];
@@ -492,8 +483,10 @@ class M_Chart_Parse {
 					continue;
 				}
 
-				$set_data_array[] = $this->clean_data_point( $column );
-				$raw_data_array[] = $this->parse_data_point( $column );
+				$point = $this->parse_data_point( $column );
+
+				$set_data_array[] = self::plain_value( $point );
+				$raw_data_array[] = $point;
 			}
 		}
 

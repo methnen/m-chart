@@ -8,7 +8,7 @@
 
 const fs   = require( 'fs' );
 const path = require( 'path' );
-const { test, expect, step, createCharts, watchPage, expectNoPageErrors } = require( './fixtures' );
+const { test, expect, step, createCharts, trackChartRender, expectChartRendered, watchPage, expectNoPageErrors } = require( './fixtures' );
 
 const FIXTURES = path.join( __dirname, '..', 'fixtures', 'charts' );
 
@@ -87,6 +87,64 @@ test.describe( 'Chart types', () => {
 					page.removeAllListeners( 'dialog' );
 					page.removeAllListeners( 'pageerror' );
 					page.removeAllListeners( 'console' );
+				} );
+			}
+		} finally {
+			for ( const id of ids ) {
+				await requestUtils.rest( { method: 'DELETE', path: `/wp/v2/m-chart/${ id }`, params: { force: true } } ).catch( () => {} );
+			}
+		}
+	} );
+
+	// PHP sends the cells as typed beside the points and the helper writes each label from the cells of its own point
+	// Read by columns the cells used to arrive a column at a time, so a label was written from another point's cell
+	test( 'scatter and bubble data labels are written from their own point, whichever way the sheet is read', async ( { page, requestUtils } ) => {
+		const sheet = [
+			[ '', 'Days', 'pH', 'Jars' ],
+			[ 'Dill', '3', '4.7 pH', '$20' ],
+			[ 'Kimchi', '5', '4.4 pH', '$80' ],
+			[ 'Kraut', '7', '3.6 pH', '$5' ],
+			[ 'Olives', '9', '3.9 pH', '$12' ],
+		];
+
+		// A scatter label is the point's y value, a bubble's is its size
+		const expected = {
+			scatter: [ '4.7 pH', '4.4 pH', '3.6 pH', '3.9 pH' ],
+			bubble:  [ '$20', '$80', '$5', '$12' ],
+		};
+
+		const cases = [];
+
+		for ( const type of [ 'scatter', 'bubble' ] ) {
+			for ( const parseIn of [ 'rows', 'columns' ] ) {
+				cases.push( { type, parseIn } );
+			}
+		}
+
+		const ids = createCharts( cases.map( ( { type, parseIn } ) => ( {
+			title: `Labels ${ type } ${ parseIn }`,
+			meta:  { library: 'chartjs', type, parse_in: parseIn, theme: '_default', height: 400, labels: true, set_names: [ 'Sheet 1' ], data: { sets: [ sheet ] } },
+		} ) ) );
+
+		try {
+			await trackChartRender( page );
+
+			for ( const [ index, { type, parseIn } ] of cases.entries() ) {
+				await step( `Read the labels of a ${ type } chart read by ${ parseIn }`, async () => {
+					await page.goto( `/?post_type=m-chart&p=${ ids[ index ] }` );
+					await expectChartRendered( page );
+
+					const labels = await page.evaluate( () => {
+						const chart   = window.Chart.getChart( document.querySelector( 'canvas.m-chart' ) );
+						const dataset = chart.data.datasets[ 0 ];
+
+						// Read from the config as given: asked for through chart.options, Chart.js calls the function itself
+						const { formatter } = chart.config.options.plugins.datalabels;
+
+						return dataset.data.map( ( point, dataIndex ) => formatter( point, { dataset, dataIndex } ) );
+					} );
+
+					expect( labels, `the data labels of a ${ type } chart read by ${ parseIn }` ).toEqual( expected[ type ] );
 				} );
 			}
 		} finally {

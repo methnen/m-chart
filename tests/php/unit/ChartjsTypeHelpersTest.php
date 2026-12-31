@@ -106,6 +106,11 @@ final class ChartjsTypeHelpersTest extends TestCase {
 		$this->assertTrue( $traits['column']['simple_2d_required'] );
 		$this->assertSame( 'bar', $traits['column']['native'] );
 		$this->assertSame( 3, $traits['bubble']['data_lines'] );
+
+		$this->assertTrue( $traits['stacked-column']['stacked'] );
+		$this->assertTrue( $traits['stacked-bar']['stacked'] );
+		$this->assertFalse( $traits['column']['stacked'] );
+		$this->assertFalse( $traits['area']['stacked'] );
 	}
 
 	public function test_type_has_trait_falls_back_to_defaults_for_unknown_types(): void {

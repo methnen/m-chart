@@ -1,5 +1,6 @@
 .m-chart-container .screen-reader-text,
-.m-chart-image-figure .screen-reader-text {
+.m-chart-image-figure .screen-reader-text,
+.m-chart-embed .screen-reader-text {
   display: block;
   position: absolute;
   width: 1px;
@@ -13,7 +14,8 @@
 }
 
 .m-chart-container .m-chart-source.screen-reader-text:focus-within,
-.m-chart-image-figure .m-chart-source.screen-reader-text:focus-within {
+.m-chart-image-figure .m-chart-source.screen-reader-text:focus-within,
+.m-chart-embed .m-chart-source.screen-reader-text:focus-within {
   position: static;
   width: auto;
   height: auto;

@@ -140,4 +140,52 @@ final class CoreApiTest extends M_Chart_Integration_Test_Case {
 		$this->assertIsString( m_chart()->admin()->settings_hook_suffix );
 		$this->assertStringEndsWith( '_page_m-chart-settings', m_chart()->admin()->settings_hook_suffix );
 	}
+
+	public function test_array_merge_recursive_lays_a_theme_over_chart_args(): void {
+		$args = [
+			'type'    => 'line',
+			'options' => [
+				'plugins' => [
+					'legend' => [ 'position' => 'bottom', 'labels' => [ 'color' => '#222222' ] ],
+					'title'  => [ 'display' => true ],
+				],
+				'scales'  => null,
+			],
+			'colors'  => [ '#111111', '#222222', '#333333' ],
+		];
+
+		$theme = [
+			'options' => [
+				'plugins' => [
+					'legend' => [ 'position' => 'top', 'labels' => [ 'font' => [ 'weight' => 'bold' ] ] ],
+					// A value that isn't an array takes the place of one that is
+					'title'  => false,
+				],
+				// And an array takes the place of a value that isn't one
+				'scales'  => [ 'x' => [ 'stacked' => true ] ],
+			],
+			// A list is laid over by position, what the theme has no entry for is kept
+			'colors'  => [ '#aaaaaa', '#bbbbbb' ],
+			'added'   => 'by the theme',
+		];
+
+		$expected = [
+			'type'    => 'line',
+			'options' => [
+				'plugins' => [
+					'legend' => [ 'position' => 'top', 'labels' => [ 'color' => '#222222', 'font' => [ 'weight' => 'bold' ] ] ],
+					'title'  => false,
+				],
+				'scales'  => [ 'x' => [ 'stacked' => true ] ],
+			],
+			'colors'  => [ '#aaaaaa', '#bbbbbb', '#333333' ],
+			'added'   => 'by the theme',
+		];
+
+		$this->assertSame( $expected, m_chart()->array_merge_recursive( $args, $theme ) );
+		$this->assertSame( $expected, $args, 'the first array is changed as well, library plugins may count on that' );
+
+		// Something that isn't an array is nothing to lay over the first
+		$this->assertSame( $expected, m_chart()->array_merge_recursive( $args, null ) );
+	}
 }

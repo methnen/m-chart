@@ -147,19 +147,28 @@ function axisName( chart, index ) {
 function horizontalLayoutPadding( chart ) {
 	const padding = chart.options?.layout?.padding;
 
-	if ( 'number' === typeof padding ) {
-		return padding * 2;
-	}
-
-	if ( padding && 'object' === typeof padding ) {
-		const left  = Number( padding.left  ?? padding.x ?? 0 );
-		const right = Number( padding.right ?? padding.x ?? 0 );
-
-		return left + right;
-	}
-
 	// Match the default options.layout.padding (16) in get_chart_options_defaults()
-	return 32;
+	if ( 'number' !== typeof padding && ( ! padding || 'object' !== typeof padding ) ) {
+		return 32;
+	}
+
+	return Chart.helpers.toPadding( padding ).width;
+}
+
+/**
+ * The font Chart.js draws a piece of text in, as it resolves it from that text's font options
+ *
+ * Anything the options leave out comes from Chart.defaults.font, which is where Chart.js itself looks
+ * Measuring with the string this returns is what keeps a wrap decision in step with the text as drawn, style included
+ *
+ * @param {Object} font          The font options (size, family, weight, style, lineHeight), may be undefined
+ * @param {number} [defaultSize] The size to use when the options carry none, Chart.js's own default when omitted
+ * @return {Object} The resolved font, its `string` is ready for ctx.font
+ */
+function resolveFont( font, defaultSize ) {
+	const fallback = defaultSize ? Object.assign( {}, Chart.defaults.font, { size: defaultSize } ) : undefined;
+
+	return Chart.helpers.toFont( font, fallback );
 }
 
 /**
@@ -237,32 +246,6 @@ function tooltipLine( name, value ) {
 }
 
 /**
- * Tooltip label for bubble charts
- *
- * @param {Object} item Chart.js tooltip item
- * @return {string[]} Tooltip lines (label, x, y, value)
- */
-function bubbleChartTooltipLabel( item ) {
-	const chart  = item.chart;
-	const locale = chart.options.locale;
-	const lines  = [];
-
-	// Dataset label lives in the tooltip title (see MChartHelper.beforeUpdate)
-	// First body line is the per-point label when present (country name, etc)
-	if ( item.raw?.label ) {
-		lines.push( item.raw.label );
-	}
-
-	lines.push(
-		tooltipLine( axisName( chart, 0 ), safeNumberFormat( item.parsed.x, locale ) ),
-		tooltipLine( axisName( chart, 1 ), safeNumberFormat( item.parsed.y, locale ) ),
-		tooltipLine( axisName( chart, 2 ), safeNumberFormat( item.raw.original, locale ) ),
-	);
-
-	return lines.filter( ( line ) => null !== line );
-}
-
-/**
  * Tooltip label for scatter charts
  *
  * @param {Object} item Chart.js tooltip item
@@ -285,6 +268,24 @@ function scatterChartTooltipLabel( item ) {
 	);
 
 	return lines.filter( ( line ) => null !== line );
+}
+
+/**
+ * Tooltip label for bubble charts
+ *
+ * @param {Object} item Chart.js tooltip item
+ * @return {string[]} Tooltip lines (label, x, y, value)
+ */
+function bubbleChartTooltipLabel( item ) {
+	// A bubble is a scatter point with a size, which is the value it was given before the radii were scaled
+	const lines = scatterChartTooltipLabel( item );
+	const size  = tooltipLine( axisName( item.chart, 2 ), safeNumberFormat( item.raw.original, item.chart.options.locale ) );
+
+	if ( null !== size ) {
+		lines.push( size );
+	}
+
+	return lines;
 }
 
 /**
@@ -574,13 +575,8 @@ function wrapPluginText( chart, key, maxWidth, originalProp ) {
 		return;
 	}
 
-	const defaultSize = 'title' === key ? 21 : 18;
-	const fontSize    = opt.font?.size || defaultSize;
-	const family      = opt.font?.family || ( window.Chart && window.Chart.defaults?.font?.family ) || 'sans-serif';
-	const weight      = opt.font?.weight || '';
-
 	chart.ctx.save();
-	chart.ctx.font = ( weight ? weight + ' ' : '' ) + fontSize + 'px ' + family;
+	chart.ctx.font = resolveFont( opt.font, 'title' === key ? 21 : 18 ).string;
 
 	// ctx.measureText returns widths in CSS pixels because Chart.js applies the devicePixelRatio transform to chart.ctx
 	// chart.width is also CSS pixels, so the comparison below is apples-to-apples even when image generation overrides the ratio
@@ -637,12 +633,8 @@ function wrapTreemapLabel( chart, ctx, text ) {
 	const padding  = Number.isFinite( labels.padding ) ? labels.padding : 3;
 	const maxWidth = raw.w - 2 * padding;
 
-	const fontSize = labels.font?.size || ( window.Chart && window.Chart.defaults?.font?.size ) || 12;
-	const family   = labels.font?.family || ( window.Chart && window.Chart.defaults?.font?.family ) || 'sans-serif';
-	const weight   = labels.font?.weight || '';
-
 	chart.ctx.save();
-	chart.ctx.font = ( weight ? weight + ' ' : '' ) + fontSize + 'px ' + family;
+	chart.ctx.font = resolveFont( labels.font ).string;
 
 	let result = text;
 
@@ -704,12 +696,9 @@ function decideTreemapCaptionLines( chart, ds, leafLevel, captionText ) {
 
 	const captions = ds.captions || {};
 	const padding  = Number.isFinite( captions.padding ) ? captions.padding : 3;
-	const fontSize = captions.font?.size || ( window.Chart && window.Chart.defaults?.font?.size ) || 12;
-	const family   = captions.font?.family || ( window.Chart && window.Chart.defaults?.font?.family ) || 'sans-serif';
-	const weight   = captions.font?.weight || '';
 
 	chart.ctx.save();
-	chart.ctx.font = ( weight ? weight + ' ' : '' ) + fontSize + 'px ' + family;
+	chart.ctx.font = resolveFont( captions.font ).string;
 
 	let lines = 1;
 
@@ -766,9 +755,8 @@ function paintTreemapCaptions( chart ) {
 
 	const padding    = Number.isFinite( captions.padding ) ? captions.padding : 3;
 	const spacing    = Number.isFinite( ds.spacing ) ? ds.spacing : 3;
-	const fontSize   = captions.font?.size || ( window.Chart && window.Chart.defaults?.font?.size ) || 12;
-	const family     = captions.font?.family || ( window.Chart && window.Chart.defaults?.font?.family ) || 'sans-serif';
-	const weight     = captions.font?.weight || '';
+	const font       = resolveFont( captions.font );
+	const fontSize   = font.size;
 	const align      = captions.align || 'left';
 	const color      = captions.color || '#000000';
 	const hoverColor = captions.hoverColor || color;
@@ -779,7 +767,7 @@ function paintTreemapCaptions( chart ) {
 	const ctx = chart.ctx;
 
 	ctx.save();
-	ctx.font         = ( weight ? weight + ' ' : '' ) + fontSize + 'px ' + family;
+	ctx.font         = font.string;
 	ctx.textBaseline = 'middle';
 	ctx.textAlign    = align;
 
@@ -950,7 +938,7 @@ function wireTreemap( chart ) {
 			const suffix  = isLeaf ? ( leafRaw.suffix || datasetSuffix ) : datasetSuffix;
 
 			// raw.v is the leaf value at leaves and the aggregated (summed) value at parent rectangles
-			return prefix + numberFormat( raw.v, locale ) + suffix;
+			return formatAffixed( raw.v, locale, prefix, suffix );
 		};
 
 		ds.captions = ds.captions || {};
@@ -1311,11 +1299,7 @@ const MChartHelper = {
 
 			if ( 'bubble' === type ) {
 				// Use prefix/suffix stored by preprocessBubbleData; show the original (pre-scaled) r value
-				const prefix = label.originalPrefix || '';
-				const suffix = label.originalSuffix || '';
-				const value  = safeNumberFormat( label.original, locale );
-
-				return value ? prefix + value + suffix : '';
+				return formatAffixed( label.original, locale, label.originalPrefix, label.originalSuffix );
 			}
 
 			if ( 'scatter' === type ) {
@@ -1330,15 +1314,8 @@ const MChartHelper = {
 					rawY = rawData && rawData[ dataIndex * 2 + 1 ];
 				}
 
-				if ( rawY && null !== rawY.value ) {
-					return ( rawY.prefix || '' ) + numberFormat( rawY.value, locale ) + ( rawY.suffix || '' );
-				}
-
-				if ( rawY && rawY.text ) {
-					return rawY.text;
-				}
-
-				return safeNumberFormat( label.y, locale );
+				// A cell with nothing in it falls back to the plotted value
+				return formatParsed( rawY, locale ) || safeNumberFormat( label.y, locale );
 			}
 
 			// Standard charts: use the raw data struct (prefix + localized number + suffix)
@@ -1443,17 +1420,21 @@ const MChartHelper = {
 		const overrideFont = opts.font     || {};
 		const position     = opts.position || {};
 
-		const defaultFamily = ( window.Chart && window.Chart.defaults?.font?.family ) || 'sans-serif';
-		const defaultColor  = ( window.Chart && window.Chart.defaults?.color )        || '#666666';
+		const defaultColor = ( window.Chart && window.Chart.defaults?.color ) || '#666666';
 
-		const family = useOverride && overrideFont.family ? overrideFont.family : defaultFamily;
-		const size   = useOverride && overrideFont.size   ? Number( overrideFont.size ) : 12;
-		const weight = useOverride && overrideFont.weight ? overrideFont.weight : 'normal';
-		const style  = useOverride && overrideFont.style  ? overrideFont.style  : 'normal';
-		const color  = useOverride && overrideFont.color  ? overrideFont.color  : defaultColor;
+		// An override left empty counts as not set, so each one is checked before Chart.js resolves the font
+		const font = resolveFont( {
+			family: ( useOverride && overrideFont.family ) || undefined,
+			size:   ( useOverride && Number( overrideFont.size ) ) || 12,
+			weight: ( useOverride && overrideFont.weight ) || 'normal',
+			style:  ( useOverride && overrideFont.style ) || 'normal',
+		} );
+
+		const size  = font.size;
+		const color = useOverride && overrideFont.color ? overrideFont.color : defaultColor;
 
 		ctx.save();
-		ctx.font         = `${ style } ${ weight } ${ size }px ${ family }`;
+		ctx.font         = font.string;
 		ctx.fillStyle    = color;
 		ctx.textAlign    = 'left';
 		// textBaseline:'top' so drawY is the top edge of the text block — simpler position math (matches m-chart-pro's text-element paintText)

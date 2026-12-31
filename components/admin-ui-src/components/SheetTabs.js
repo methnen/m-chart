@@ -1,7 +1,7 @@
 import { Button } from '@wordpress/components';
 import { useEffect } from '@wordpress/element';
 import { speak } from '@wordpress/a11y';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, sprintf, isRTL } from '@wordpress/i18n';
 import { useChartAdmin } from '../context/ChartAdminContext';
 import { circlePlus } from '../icons';
 import SheetTab from './SheetTab';
@@ -44,10 +44,14 @@ export default function SheetTabs() {
 			const last = sheetIds.length - 1;
 			let target = fromIndex;
 
-			if ( 'ArrowLeft' === key ) {
+			// The tabs run the other way in a language read from right to left, and so do the arrows
+			const forward  = isRTL() ? 'ArrowLeft' : 'ArrowRight';
+			const backward = isRTL() ? 'ArrowRight' : 'ArrowLeft';
+
+			if ( backward === key ) {
 				target = fromIndex > 0 ? fromIndex - 1 : last;
 			}
-			if ( 'ArrowRight' === key ) {
+			if ( forward === key ) {
 				target = fromIndex < last ? fromIndex + 1 : 0;
 			}
 			if ( 'Home' === key ) {
