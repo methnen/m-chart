@@ -13,6 +13,13 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.10\n"
 "X-Domain: m-chart\n"
+"X-Poedit-Basepath: ../..\n"
+"X-Poedit-WPHeader: m-chart.php\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: *.min.js\n"
+"X-Poedit-SearchPathExcluded-1: node_modules\n"
+"X-Poedit-SearchPathExcluded-2: components/external\n"
 
 #. Plugin Name of the plugin
 #: m-chart.php components/class-m-chart.php:362
